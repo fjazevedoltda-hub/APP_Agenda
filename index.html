@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Painel Agenda">
+<meta name="theme-color" content="#17233f">
+<meta name="robots" content="noindex">
+<title>Painel Agenda</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--azul:#17233f;--acc:#1b5ea8;--fundo:#f3f5f8;--linha:#e3e8ef;--txt:#1c2533;--sub:#5c6873;--muted:#8b96a3;--ok:#0b6b47;--perigo:#b42318;--aviso:#8a5a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+header .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .sub{font-size:12px;opacity:.8}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:#f6c344;color:#3d2a00;font-weight:600;border:0}
+.pill.ro{background:#dfe6ef;color:#2b3a4f}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 90px)}
+button,input,select{font:inherit}
+.btn{border:1px solid var(--linha);background:#fff;color:var(--txt);border-radius:10px;padding:10px 14px;font-size:15px}
+.btn.pri{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.dan{color:var(--perigo)}
+.btn.full{width:100%}
+.linha{display:flex;gap:8px}.linha>.btn{flex:1;min-width:0;width:auto}
+html,body{overflow-x:hidden}.tela main,.campo,.chips{max-width:100%;min-width:0}
+.dias{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.dias .d{flex:1;text-align:center;padding:7px 0;border-radius:10px;background:#fff;border:1px solid var(--linha);font-size:12px;color:var(--sub)}
+.dias .d b{display:block;font-size:16px;color:var(--txt)}
+.dias .d.on{background:var(--azul);border-color:var(--azul);color:#fff}.dias .d.on b{color:#fff}
+.dias .d.hj{border-color:var(--acc)}
+.dias .nav{border:0;background:none;font-size:22px;color:var(--acc);padding:0 4px}
+.busca{width:100%;height:42px;border-radius:10px;border:1px solid var(--linha);padding:0 12px;margin-bottom:10px;background:#fff}
+.filtros{display:flex;gap:8px;margin-bottom:10px}.filtros select{flex:1;min-width:0;width:50%;height:38px;border-radius:10px;border:1px solid var(--linha);background:#fff;padding:0 8px;font-size:14px}
+.grp{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:14px 2px 6px}
+.card{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--acc);border-radius:4px 12px 12px 4px;padding:10px 12px;margin-bottom:8px}
+.card .t{font-weight:600;font-size:15px}.card .m{font-size:13px;color:var(--sub);margin-top:2px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--sub);margin:5px 4px 0 0}
+.tag.mod{background:#e2eefc;color:var(--acc)}.tag.nv{background:#dcf3e8;color:var(--ok)}.tag.ex{background:#fde2e1;color:var(--perigo)}
+.card.excl{opacity:.55}.card.excl .t{text-decoration:line-through}
+.vazio{text-align:center;color:var(--muted);padding:30px 10px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;z-index:5}
+.barra .btn{flex:1}
+.tela{position:fixed;inset:0;background:var(--fundo);z-index:10;overflow:auto;display:none}
+.tela.on{display:block}
+.tela header{display:flex;justify-content:space-between;align-items:center}
+.tela header button{background:none;border:0;color:#fff;font-size:16px;padding:4px}
+.campo{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--sub)}
+.campo input,.campo select{height:44px;border-radius:10px;border:1px solid var(--linha);padding:0 10px;background:#fff;color:var(--txt);font-size:16px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:6px 11px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-size:14px;color:var(--txt)}
+.chips span.on{background:#e2eefc;border-color:#b2cff2;color:var(--acc);font-weight:600}
+.ro .chips span{pointer-events:none}
+.chg{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.chg small{color:var(--sub)}
+.inicio{max-width:420px;margin:12vh auto 0;text-align:center;padding:0 18px}
+.inicio h2{font-size:22px;margin:10px 0 6px}.inicio p{color:var(--sub);font-size:15px}
+.logo{width:72px;height:72px;border-radius:18px;background:var(--azul);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
+.msg{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 80px);background:#1c2533;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:30;display:none}
+.msg.on{display:block}
+.err{color:var(--perigo);font-size:14px;min-height:20px;margin-top:8px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="arq" type="file" hidden>
+<div class="msg" id="msg"></div>
+<div id="novaVersao" style="display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:#fff8e6;border:1px solid #e8c26b;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)"><b>Nova versão do app disponível</b> <span id="novaVersaoTxt"></span><div style="display:flex;gap:8px;margin-top:8px"><button class="btn full" type="button" onclick="this.closest('#novaVersao').style.display='none'">Depois</button><button class="btn pri full" type="button" onclick="atualizarApp()">Atualizar</button></div></div>
+<dialog id="dlgCodigo"><h3 style="margin:0 0 6px">Código de acesso</h3><p style="margin:0 0 12px;color:var(--sub);font-size:14px" id="dlgCodigoTxt">Digite o código pessoal que o administrador do Painel passou para você.</p><input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;height:46px;font-size:20px;letter-spacing:3px;text-transform:uppercase;border:1px solid var(--linha);border-radius:10px;padding:0 12px"><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--sub)"><input type="checkbox" id="lembrar"> Lembrar neste iPhone</label><div class="err" id="codigoErr"></div><div class="linha" style="margin-top:8px"><button class="btn full" id="codCancelar" type="button">Cancelar</button><button class="btn pri full" id="codOk" type="button">Abrir</button></div></dialog>
+<script>
+'use strict';
+/* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
+   Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
+const APP_VER='1.0.0';
+const K={env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
+let S={env:null,dados:null,codigo:'',pend:{},dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hoje(){let d=new Date();return iso(d)}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function br(s){if(!s)return'';let [y,m,d]=s.slice(0,10).split('-');return `${d}/${m}/${y}`}
+function quando(s){if(!s)return'—';let d=new Date(s);return isNaN(d)?s:d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function msg(t,ms=3500){let m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),ms)}
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- cifra: AES-256-GCM com chave PBKDF2-SHA256 (igual ao Painel) ---------- */
+const b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function chave(codigo,salt,it){let k=await crypto.subtle.importKey('raw',new TextEncoder().encode(codigo.trim().toUpperCase()),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function abrir(env,codigo){let k=await chave(codigo,ub64(env.salt),env.iteracoes||310000);let p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(env.iv)},k,ub64(env.dados));return JSON.parse(new TextDecoder().decode(p))}
+async function fechar(obj,codigo,meta={}){let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));let k=await chave(codigo,salt,310000);let d=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return {formato:'painel-agenda-cifrado',versao:1,...meta,kdf:'PBKDF2-SHA256',iteracoes:310000,salt:b64(salt),iv:b64(iv),dados:b64(d)}}
+
+/* ---------- abrir a cópia ---------- */
+function pedirCodigo(texto){return new Promise(res=>{$('dlgCodigoTxt').textContent=texto||'Digite o código pessoal que o administrador do Painel passou para você.';$('codigo').value='';$('codigoErr').textContent='';$('lembrar').checked=!!ls.get(K.cod);let d=$('dlgCodigo');d.showModal();setTimeout(()=>$('codigo').focus(),100);$('codOk').onclick=()=>{let v=$('codigo').value.trim();if(v.length<6){$('codigoErr').textContent='Digite o código completo.';return}d.close();res(v)};$('codCancelar').onclick=()=>{d.close();res(null)}})}
+async function desbloquear(env,motivo){let salvo=ls.get(K.cod);if(salvo){try{return {dados:await abrir(env,salvo),codigo:salvo}}catch(e){ls.del(K.cod)}}for(let i=0;i<5;i++){let c=await pedirCodigo(i?'Código não confere. Confira e digite de novo.':motivo);if(!c)return null;try{let dados=await abrir(env,c);if($('lembrar').checked)ls.set(K.cod,c.toUpperCase());else ls.del(K.cod);return {dados,codigo:c.toUpperCase()}}catch(e){}}return null}
+$('arq').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)return;let env;try{env=JSON.parse(await f.text())}catch(e){msg('Arquivo inválido. Escolha o arquivo agenda.painel da sua pasta.');return}if(env.formato!=='painel-agenda-cifrado'||!env.dados){msg('Este não é o arquivo agenda.painel gerado pelo Painel.');return}if(Object.keys(S.pend).length&&S.env&&env.gerado_em!==S.env.gerado_em&&!confirm('Você tem alterações que ainda não foram enviadas. Elas continuam guardadas e serão comparadas com a cópia nova. Continuar?'))return;let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)} para ${env.para||''}. Digite o seu código.`);if(!r)return;if(r.dados.formato!=='painel-agenda-celular'){msg('Arquivo não reconhecido.');return}S.env=env;S.dados=r.dados;S.codigo=r.codigo;if(!ls.set(K.env,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar a cópia; ela vale só até fechar o app.');await carregarPend();msg(`Agenda carregada: ${S.dados.cartoes.length} cartões.`);render()};
+async function carregarPend(){S.pend={};let raw=ls.get(K.pend);if(!raw)return;try{let env=JSON.parse(raw);let p=await abrir(env,S.codigo);if(p.usuario===S.dados.usuario?.id)S.pend=p.itens||{}}catch(e){}}
+async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend},S.codigo);ls.set(K.pend,JSON.stringify(env))}
+
+/* ---------- dados ---------- */
+const L=()=>S.dados.listas;
+const nome=(lista,id)=>(L()[lista].find(x=>x.id===id)||{}).nome||'—';
+const orc=n=>{let o=L().orcamentos.find(x=>x.numero===n);return o&&o.nome?`${n} · ${o.nome}`:n};
+const edita=()=>S.dados?.modo==='edicao';
+const CAMPOS=['numero_orcamento','nome_atividade_id','etapa_id','data_atividade','status_id','disciplinas','pessoas'];
+const base=c=>Object.fromEntries(CAMPOS.map(k=>[k,Array.isArray(c[k])?[...c[k]].sort((a,b)=>a-b):c[k]]));
+const igual=(a,b)=>JSON.stringify(base(a))===JSON.stringify(base(b));
+function cartoes(){let out=S.dados.cartoes.map(c=>{let p=S.pend['e'+c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'ex'};return {...c,...p.depois,_st:'mod'}});for(let [k,p] of Object.entries(S.pend))if(p.tipo==='novo')out.push({...p.depois,id:k,_st:'nv'});return out}
+/* Cores dos cartões iguais às da Agenda do Painel: pela etapa (cor cadastrada ou padrão da etapa). */
+const STAGE_VISUALS=[
+ {match:['em elaboracao','proposta em elaboracao'],color:'#fff4b3',accent:'#c9a900'},
+ {match:['revisao de proposta','revisao da proposta'],color:'#e2dcf7',accent:'#7f69b5'},
+ {match:['aguardando cliente','aguardando'],color:'#f8d5dc',accent:'#c05a74'},
+ {match:['definir participacao'],color:'#cee7b8',accent:'#568f32'},
+ {match:['reuniao ou visita','reunioes visitas','reuniao visita'],color:'#f6d2ad',accent:'#bd6d25'},
+ {match:['feriados','feriado'],color:'#d8f0f1',accent:'#4f9ea2'},
+ {match:['outro','outros'],color:'#e8ebf0',accent:'#7c8798'}];
+const normStage=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function stageAccent(color,fallback='#7c8798'){let h=String(color||'').trim().replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');if(!/^[0-9a-f]{6}$/i.test(h))return fallback;return '#'+[0,2,4].map(i=>Math.max(0,Math.round(parseInt(h.slice(i,i+2),16)*.68)).toString(16).padStart(2,'0')).join('')}
+function corEtapa(id){let e=L().etapas.find(x=>x.id===id)||{},n=normStage(e.nome),v=STAGE_VISUALS.find(s=>s.match.some(m=>n===m||n.includes(m))),cad=/^#?[0-9a-f]{3,6}$/i.test(e.cor||'')?(e.cor.startsWith('#')?e.cor:'#'+e.cor):'';let color=cad||v?.color||'#e8ebf0';return {fundo:color,borda:cad?stageAccent(color,v?.accent):(v?.accent||stageAccent(color))}}
+
+/* ---------- telas ---------- */
+function render(){if(!S.dados){$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>Abra a cópia da Agenda que o Painel salvou na sua pasta do OneDrive (arquivo <b>agenda.painel</b>). Você vai precisar do seu código pessoal.</p><button class="btn pri full" onclick="$('arq').click()">Abrir Agenda</button><p style="font-size:12px;color:var(--muted)">Versão ${APP_VER}</p><p style="font-size:13px;margin-top:18px">No iPhone: Arquivos › OneDrive › a sua pasta › agenda.painel. Para instalar: Safari › Compartilhar › Adicionar à Tela de Início.</p></div>`;return}
+let n=Object.keys(S.pend).length,d=S.dados;
+let semana=[];let ref=new Date(S.dia+'T12:00');let seg=new Date(ref);seg.setDate(ref.getDate()-((ref.getDay()+6)%7));for(let i=0;i<7;i++){let x=new Date(seg);x.setDate(seg.getDate()+i);semana.push(x)}
+let nomesDia=['dom','seg','ter','qua','qui','sex','sáb'];
+let todos=cartoes(),q=S.busca.trim().toLowerCase();
+let lista=todos.filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fPessoa||(c.pessoas||[]).includes(+S.fPessoa))&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id),nome('status',c.status_id),...(c.pessoas||[]).map(p=>nome('pessoas',p))].join(' ').toLowerCase().includes(q)));
+lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
+let grupos={};for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);(grupos[g]=grupos[g]||[]).push(c)}
+$('app').innerHTML=`<header><div class="l1"><div><h1>Agenda</h1><div class="sub">${esc(d.usuario?.nome||'')} · cópia de ${esc(quando(d.gerado_em))}</div></div>${edita()?`<button class="pill" onclick="telaEnviar()">${n} alteraç${n===1?'ão':'ões'}</button>`:'<span class="pill ro">Somente leitura</span>'}</div></header>
+<main><div class="dias"><button class="nav" onclick="mudaSemana(-7)" aria-label="Semana anterior">‹</button>${semana.map(x=>`<div class="d ${iso(x)===S.dia?'on':''} ${iso(x)===hoje()?'hj':''}" onclick="S.dia='${iso(x)}';render()">${nomesDia[x.getDay()]}<b>${x.getDate()}</b></div>`).join('')}<button class="nav" onclick="mudaSemana(7)" aria-label="Próxima semana">›</button></div>
+<input class="busca" type="search" placeholder="Buscar em todas as datas" value="${esc(S.busca)}" oninput="S.busca=this.value;renderLista()" id="buscaIn">
+<div class="filtros"><select onchange="S.fPessoa=this.value;render()"><option value="">Todas as pessoas</option>${L().pessoas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fPessoa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><select onchange="S.fEtapa=this.value;render()"><option value="">Todas as etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
+<div id="lista">${listaHtml(grupos,q)}</div></main>
+<div class="barra">${edita()?`<button class="btn pri" onclick="editar(null)">+ Novo cartão</button><button class="btn" onclick="telaEnviar()">Enviar alterações</button>`:''}<button class="btn" onclick="$('arq').click()">Abrir cópia nova</button></div>`}
+function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id)):''}</div><div><span class="tag">${esc(nome('status',c.status_id))}</span>${(c.pessoas||[]).length?`<span class="tag">${esc(c.pessoas.map(p=>nome('pessoas',p).split(' ')[0]).join(', '))}</span>`:''}${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}${c.feriado?'<span class="tag">feriado</span>':''}</div></div>`).join('')).join('')}
+function renderLista(){let pos=$('buscaIn').selectionStart;render();let b=$('buscaIn');b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}
+function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
+function mudaSemana(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render()}
+
+/* ---------- cartão ---------- */
+let ED=null;
+function editar(id){let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:L().atividades.find(a=>a.ativo)?.id,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
+let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
+let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" onclick="togg('${campo}',${x.id},this)">${esc(x.nome)}</span>`).join('')}</div>`;
+let t=document.createElement('div');t.className='tela on'+(pode?'':' ro');t.id='telaCard';t.innerHTML=`<header><button onclick="fecharTela()">‹ Voltar</button><b>${novo?'Novo cartão':pode?'Editar cartão':'Cartão'}</b><span style="width:60px"></span></header><main>
+<label class="campo">Orçamento<input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim()" placeholder="Número do orçamento"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></label>
+<label class="campo">Atividade${sel('atividades','nome_atividade_id')}</label>
+<label class="campo">Data<input type="date" value="${esc(ED.data_atividade)}" ${pode?'':'disabled'} onchange="ED.data_atividade=this.value"></label>
+<label class="campo">Etapa${sel('etapas','etapa_id')}</label>
+<label class="campo">Status${sel('status','status_id')}</label>
+<div class="campo">Pessoas${chips('pessoas','pessoas')}</div>
+<div class="campo">Disciplinas${chips('disciplinas','disciplinas')}</div>
+${c&&!novo&&c.atualizado_por?`<p style="font-size:12px;color:var(--muted)">Última alteração no Painel: ${esc(c.atualizado_por)} em ${esc(quando(c.atualizado_em))}</p>`:''}
+${c&&c.feriado?'<p style="font-size:13px;color:var(--sub)">Cartão automático de feriado: não é alterado pelo celular.</p>':''}
+${pode?`<div class="linha" style="margin-top:8px">${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir'}</button>`}<button class="btn pri full" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button></div>${c&&c._st&&c._st!=='nv'?`<button class="btn full" style="margin-top:8px" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}`:''}
+</main>`;document.body.appendChild(t)}
+function togg(campo,id,el){let a=ED[campo];let i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);el.classList.toggle('on')}
+function fecharTela(){document.querySelectorAll('.tela').forEach(t=>t.remove());render()}
+async function salvarCartao(key){let n=String(ED.numero_orcamento||'').trim();if(!n){msg('Informe o orçamento.');return}if(!ED.data_atividade){msg('Informe a data.');return}ED.numero_orcamento=n;
+if(key===null){S.pend['n'+Date.now()]={tipo:'novo',id:null,depois:base(ED)}}
+else if(key.startsWith('n')){S.pend[key].depois=base(ED)}
+else{let id=+key.slice(1);let orig=S.dados.cartoes.find(c=>c.id===id);if(igual(orig,ED))delete S.pend[key];else S.pend[key]={tipo:'alterado',id,base_atualizado_em:orig.atualizado_em,antes:base(orig),depois:base(ED)}}
+await salvarPend();S.dia=ED.data_atividade;msg('Guardado no iPhone. Envie quando quiser.');fecharTela()}
+async function excluir(key){if(key.startsWith('n')){if(!confirm('Descartar este cartão novo?'))return;delete S.pend[key]}else{let id=+key.slice(1);if(S.pend[key]?.tipo==='excluir'){delete S.pend[key]}else{if(!confirm('Marcar este cartão para excluir? Só será excluído depois que o administrador confirmar no Painel.'))return;let orig=S.dados.cartoes.find(c=>c.id===id);S.pend[key]={tipo:'excluir',id,base_atualizado_em:orig.atualizado_em,antes:base(orig)}}}await salvarPend();fecharTela()}
+async function desfazer(key){delete S.pend[key];await salvarPend();fecharTela()}
+
+/* ---------- enviar ---------- */
+function telaEnviar(){let itens=Object.entries(S.pend);let t=document.createElement('div');t.className='tela on';t.innerHTML=`<header><button onclick="fecharTela()">‹ Voltar</button><b>Enviar alterações</b><span style="width:60px"></span></header><main>${itens.length?itens.map(([k,p])=>{let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'Orçamento',nome_atividade_id:'Atividade',etapa_id:'Etapa',data_atividade:'Data',status_id:'Status',disciplinas:'Disciplinas',pessoas:'Pessoas'}[f])).join(', '):'';return `<div class="chg"><b>${rot}</b> · ${esc(orc(c.numero_orcamento))}<br><small>${esc(nome('atividades',c.nome_atividade_id))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div>`}).join(''):'<div class="vazio">Nenhuma alteração para enviar.</div>'}
+${itens.length?`<p style="font-size:14px;color:var(--sub)">Toque em <b>Salvar no OneDrive</b> e escolha <b>Salvar em Arquivos › OneDrive › a sua pasta</b>. No computador, o administrador usa “📱 Celular” na Agenda para revisar e confirmar.</p><button class="btn pri full" onclick="enviar()">Salvar no OneDrive</button><button class="btn full" style="margin-top:8px" onclick="limparEnviadas()">Já salvei: limpar a lista</button>`:''}</main>`;document.body.appendChild(t)}
+async function enviar(){let agora=new Date();let nomeArq=`alteracoes_${iso(agora)}_${String(agora.getHours()).padStart(2,'0')}${String(agora.getMinutes()).padStart(2,'0')}.painel`;let corpo={formato:'painel-agenda-alteracoes',versao:1,usuario_id:S.dados.usuario?.id,base_gerado_em:S.dados.gerado_em,criado_em:agora.toISOString(),alteracoes:Object.values(S.pend)};let env=await fechar(corpo,S.codigo,{usuario_id:S.dados.usuario?.id});let file=new File([JSON.stringify(env)],nomeArq,{type:'application/octet-stream'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para limpar a lista do iPhone.'))await limparEnviadas(true);return}catch(e){if(e.name==='AbortError')return}}
+let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();msg('Arquivo gerado. Salve-o na sua pasta do OneDrive.')}
+async function limparEnviadas(sem){if(!sem&&!confirm('Limpar a lista? Faça isso só depois de salvar o arquivo no OneDrive.'))return;S.pend={};await salvarPend();msg('Lista limpa.');fecharTela()}
+
+/* ---------- atualização do app ---------- */
+let swReg=null;
+async function checarVersao(){try{let r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let v=await r.json();if(v.versao&&v.versao!==APP_VER){$('novaVersaoTxt').textContent=`(${APP_VER} → ${v.versao})${v.novidades?': '+v.novidades:''}`;$('novaVersao').style.display='block';if(swReg)swReg.update().catch(()=>{})}}catch(e){}}
+async function atualizarApp(){$('novaVersaoTxt').textContent='atualizando…';try{if(swReg){await swReg.update();let w=swReg.waiting||swReg.installing;if(w){w.postMessage('atualizar');setTimeout(()=>location.reload(),1500);return}}}catch(e){}if('caches' in window){for(let k of await caches.keys())await caches.delete(k)}location.reload()}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});
+setInterval(checarVersao,30*60*1000);
+
+/* ---------- início ---------- */
+(async function(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});setTimeout(checarVersao,1500);let raw=ls.get(K.env);if(raw){try{let env=JSON.parse(raw);let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)}. Digite o seu código para abrir.`);if(r&&r.dados.formato==='painel-agenda-celular'){S.env=env;S.dados=r.dados;S.codigo=r.codigo;await carregarPend()}}catch(e){}}render()})();
+</script>
+</body>
+</html>
