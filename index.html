@@ -79,7 +79,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.0.0';
+const APP_VER='1.0.2';
 const K={env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -133,16 +133,16 @@ let n=Object.keys(S.pend).length,d=S.dados;
 let semana=[];let ref=new Date(S.dia+'T12:00');let seg=new Date(ref);seg.setDate(ref.getDate()-((ref.getDay()+6)%7));for(let i=0;i<7;i++){let x=new Date(seg);x.setDate(seg.getDate()+i);semana.push(x)}
 let nomesDia=['dom','seg','ter','qua','qui','sex','sáb'];
 let todos=cartoes(),q=S.busca.trim().toLowerCase();
-let lista=todos.filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fPessoa||(c.pessoas||[]).includes(+S.fPessoa))&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id),nome('status',c.status_id),...(c.pessoas||[]).map(p=>nome('pessoas',p))].join(' ').toLowerCase().includes(q)));
+let lista=todos.filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id),nome('status',c.status_id)].join(' ').toLowerCase().includes(q)));
 lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
 let grupos={};for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);(grupos[g]=grupos[g]||[]).push(c)}
 $('app').innerHTML=`<header><div class="l1"><div><h1>Agenda</h1><div class="sub">${esc(d.usuario?.nome||'')} · cópia de ${esc(quando(d.gerado_em))}</div></div>${edita()?`<button class="pill" onclick="telaEnviar()">${n} alteraç${n===1?'ão':'ões'}</button>`:'<span class="pill ro">Somente leitura</span>'}</div></header>
 <main><div class="dias"><button class="nav" onclick="mudaSemana(-7)" aria-label="Semana anterior">‹</button>${semana.map(x=>`<div class="d ${iso(x)===S.dia?'on':''} ${iso(x)===hoje()?'hj':''}" onclick="S.dia='${iso(x)}';render()">${nomesDia[x.getDay()]}<b>${x.getDate()}</b></div>`).join('')}<button class="nav" onclick="mudaSemana(7)" aria-label="Próxima semana">›</button></div>
 <input class="busca" type="search" placeholder="Buscar em todas as datas" value="${esc(S.busca)}" oninput="S.busca=this.value;renderLista()" id="buscaIn">
-<div class="filtros"><select onchange="S.fPessoa=this.value;render()"><option value="">Todas as pessoas</option>${L().pessoas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fPessoa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><select onchange="S.fEtapa=this.value;render()"><option value="">Todas as etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
+<div class="filtros"><select onchange="S.fEtapa=this.value;render()"><option value="">Todas as etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
 <div id="lista">${listaHtml(grupos,q)}</div></main>
 <div class="barra">${edita()?`<button class="btn pri" onclick="editar(null)">+ Novo cartão</button><button class="btn" onclick="telaEnviar()">Enviar alterações</button>`:''}<button class="btn" onclick="$('arq').click()">Abrir cópia nova</button></div>`}
-function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id)):''}</div><div><span class="tag">${esc(nome('status',c.status_id))}</span>${(c.pessoas||[]).length?`<span class="tag">${esc(c.pessoas.map(p=>nome('pessoas',p).split(' ')[0]).join(', '))}</span>`:''}${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}${c.feriado?'<span class="tag">feriado</span>':''}</div></div>`).join('')).join('')}
+function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id)):''}</div><div><span class="tag">${esc(nome('status',c.status_id))}</span>${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}${c.feriado?'<span class="tag">feriado</span>':''}</div></div>`).join('')).join('')}
 function renderLista(){let pos=$('buscaIn').selectionStart;render();let b=$('buscaIn');b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
 function mudaSemana(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render()}
@@ -158,9 +158,8 @@ let t=document.createElement('div');t.className='tela on'+(pode?'':' ro');t.id='
 <label class="campo">Data<input type="date" value="${esc(ED.data_atividade)}" ${pode?'':'disabled'} onchange="ED.data_atividade=this.value"></label>
 <label class="campo">Etapa${sel('etapas','etapa_id')}</label>
 <label class="campo">Status${sel('status','status_id')}</label>
-<div class="campo">Pessoas${chips('pessoas','pessoas')}</div>
 <div class="campo">Disciplinas${chips('disciplinas','disciplinas')}</div>
-${c&&!novo&&c.atualizado_por?`<p style="font-size:12px;color:var(--muted)">Última alteração no Painel: ${esc(c.atualizado_por)} em ${esc(quando(c.atualizado_em))}</p>`:''}
+${c&&!novo&&c.atualizado_em?`<p style="font-size:12px;color:var(--muted)">Última alteração no Painel: ${esc(quando(c.atualizado_em))}</p>`:''}
 ${c&&c.feriado?'<p style="font-size:13px;color:var(--sub)">Cartão automático de feriado: não é alterado pelo celular.</p>':''}
 ${pode?`<div class="linha" style="margin-top:8px">${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir'}</button>`}<button class="btn pri full" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button></div>${c&&c._st&&c._st!=='nv'?`<button class="btn full" style="margin-top:8px" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}`:''}
 </main>`;document.body.appendChild(t)}
