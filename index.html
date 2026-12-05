@@ -4,84 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel Agenda">
 <meta name="theme-color" content="#17233f">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>Painel Agenda</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--azul:#17233f;--acc:#1b5ea8;--fundo:#f3f5f8;--linha:#e3e8ef;--txt:#1c2533;--sub:#5c6873;--muted:#8b96a3;--ok:#0b6b47;--perigo:#b42318;--aviso:#8a5a00}
+:root{--marca:#17233f;--marca2:#24345c;--acc:#1b6fd6;--fundo:#f2f3f7;--sup:#fff;--sup2:#f7f8fa;--linha:rgba(60,60,67,.14);--txt:#111418;--sub:#5d6673;--muted:#8a93a0;--ok:#1a7f4b;--perigo:#d22f27;--aviso:#f6c344;--sombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+@media (prefers-color-scheme:dark){:root{--fundo:#000;--sup:#1c1c1e;--sup2:#2c2c2e;--linha:rgba(235,235,245,.14);--txt:#f2f2f7;--sub:#aeb4bf;--muted:#7d8590;--acc:#4c9bff;--sombra:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px}
-header .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h1{font-size:17px;margin:0;font-weight:600}
-header .sub{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.pill{font-size:12px;padding:3px 10px;border-radius:999px;background:#f6c344;color:#3d2a00;font-weight:600;border:0;white-space:nowrap}
-.pill.ro{background:#dfe6ef;color:#2b3a4f}
-main{padding:8px 12px calc(env(safe-area-inset-bottom) + 78px)}
-button,input,select{font:inherit}
-.btn{border:1px solid var(--linha);background:#fff;color:var(--txt);border-radius:10px;padding:10px 14px;font-size:15px}
-.btn.pri{background:var(--azul);color:#fff;border-color:var(--azul)}
-.btn.dan{color:var(--perigo)}
-.btn.full{width:100%}
-.linha{display:flex;gap:8px}.linha>.btn{flex:1;min-width:0;width:auto}
-html,body{overflow-x:hidden}.tela main,.campo,.chips{max-width:100%;min-width:0}
-.dias{display:flex;gap:5px;align-items:center;margin-bottom:8px}
-.dias .d{flex:1;text-align:center;padding:4px 0;border-radius:10px;background:#fff;border:1px solid var(--linha);font-size:12px;color:var(--sub)}
-.dias .d b{display:block;font-size:15px;color:var(--txt);line-height:1.2}
-.dias .d.on{background:var(--azul);border-color:var(--azul);color:#fff}.dias .d.on b{color:#fff}
-.dias .d.hj{border-color:var(--acc)}
-.dias .nav{border:0;background:none;font-size:22px;color:var(--acc);padding:0 4px}
-.busca{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--linha);padding:0 10px;background:#fff;font-size:15px}
-.filtros{display:flex;gap:6px;margin-bottom:6px}.filtros select{flex:0 0 38%;min-width:0;height:36px;border-radius:10px;border:1px solid var(--linha);background:#fff;padding:0 8px;font-size:14px}
-.grp{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:8px 2px 4px}
-.card{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--acc);border-radius:4px 10px 10px 4px;padding:6px 10px;margin-bottom:5px;min-height:50px}
-.card .t{font-weight:600;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .m{font-size:13px;color:var(--sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .t .tag{margin:0 0 0 4px;vertical-align:1px;font-size:11px}
-#lista{transition:transform .18s ease,opacity .18s ease;touch-action:pan-y}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--sub);margin:5px 4px 0 0}
-.tag.mod{background:#e2eefc;color:var(--acc)}.tag.nv{background:#dcf3e8;color:var(--ok)}.tag.ex{background:#fde2e1;color:var(--perigo)}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+/* ---- topo */
+.topo{position:sticky;top:0;z-index:20;background:var(--marca);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 0 0;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.topo .l1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.mes{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.acoes{display:flex;gap:8px;align-items:center}
+.chip{border:0;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.chip.amarelo{background:var(--aviso);color:#3d2a00}
+.quem{font-size:12px;color:rgba(255,255,255,.72);padding:2px 16px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- faixa de dias com rolagem lateral */
+.faixa{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 16px 10px;scroll-padding:0 16px}
+.faixa::-webkit-scrollbar{display:none}
+.dia{flex:0 0 48px;scroll-snap-align:center;border:0;background:transparent;color:rgba(255,255,255,.78);border-radius:14px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dia .sem{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.dia .num{font-size:19px;font-weight:600;color:#fff;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center}
+.dia.fds .num{color:rgba(255,255,255,.55)}
+.dia.hoje .num{color:var(--aviso)}
+.dia.on{background:#fff;color:var(--marca)}.dia.on .num{color:var(--marca)}
+.dia.on.hoje .num{background:var(--aviso);color:#3d2a00}
+.dia .pts{display:flex;gap:2px;height:5px}.dia .pts i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dia.on .pts i{background:var(--marca)}
+.dia .m1{position:absolute;margin-top:-14px;font-size:9px}
+/* ---- busca */
+.busca{display:flex;gap:8px;padding:10px 16px 4px}
+.campoBusca{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--sup);border-radius:12px;padding:0 10px;height:38px;box-shadow:var(--sombra)}
+.campoBusca input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:16px;height:100%}
+.campoBusca svg{flex:0 0 auto;color:var(--muted)}
+.selEtapa{flex:0 0 auto;max-width:38%;height:38px;border:0;border-radius:12px;background:var(--sup);padding:0 10px;font-size:15px;box-shadow:var(--sombra);-webkit-appearance:none;appearance:none;color:var(--txt)}
+/* ---- lista */
+main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
+.titDia{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 6px}
+.titDia b{font-size:17px;font-weight:700}
+.titDia span{font-size:13px;color:var(--muted)}
+.grp{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:12px 4px 6px}
+.grp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.grp small{font-weight:600;color:var(--muted)}
+.card{position:relative;display:flex;align-items:center;gap:10px;background:var(--cf);border-radius:14px;padding:9px 12px 9px 15px;margin-bottom:7px;min-height:56px;box-shadow:var(--sombra);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cb)}
+@media (prefers-color-scheme:dark){.card{background:color-mix(in srgb,var(--cf) 16%,#1c1c1e)}}
+.card .txt{flex:1;min-width:0}
+.card .t{font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{font-size:13px;color:var(--sub);line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .seta{color:var(--muted);flex:0 0 auto;opacity:.7}
+.card:active{transform:scale(.985);filter:brightness(.97)}
+.marca{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.marca.mod{background:#dbe9ff;color:#1b5ea8}.marca.nv{background:#d7f2e3;color:#156b41}.marca.ex{background:#fde2e1;color:#b42318}.marca.fer{background:rgba(0,0,0,.06);color:var(--sub)}
 .card.excl{opacity:.55}.card.excl .t{text-decoration:line-through}
-.vazio{text-align:center;color:var(--muted);padding:30px 10px}
-.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:8px 12px calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:8px;z-index:5}
-.barra .btn{flex:1;padding:8px 6px;font-size:14px;line-height:1.2}
-.tela{position:fixed;inset:0;background:var(--fundo);z-index:10;overflow:auto;display:none}
-.tela.on{display:block}
-.tela header{display:flex;justify-content:space-between;align-items:center}
-.tela header button{background:none;border:0;color:#fff;font-size:16px;padding:4px}
-.campo{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--sub)}
-.campo input,.campo select{height:44px;border-radius:10px;border:1px solid var(--linha);padding:0 10px;background:#fff;color:var(--txt);font-size:16px;width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{padding:6px 11px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-size:14px;color:var(--txt)}
-.chips span.on{background:#e2eefc;border-color:#b2cff2;color:var(--acc);font-weight:600}
+#lista{transition:transform .2s ease,opacity .2s ease;touch-action:pan-y;min-height:50vh}
+.vazio{text-align:center;color:var(--muted);padding:48px 20px}
+.vazio svg{margin:0 auto 10px;color:var(--muted);opacity:.6}
+.vazio b{display:block;color:var(--sub);font-size:16px;margin-bottom:4px}
+/* ---- barra inferior */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 8px calc(env(safe-area-inset-bottom) + 4px);background:color-mix(in srgb,var(--sup) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--linha)}
+.aba{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--sub);padding:4px 0;position:relative}
+.aba svg{color:var(--sub)}
+.aba.pri,.aba.pri svg{color:var(--acc)}
+.aba .bdg{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--perigo);color:#fff;font-size:11px;font-weight:700;line-height:18px}
+/* ---- telas (cartão, enviar) */
+.tela{position:fixed;inset:0;background:var(--fundo);z-index:40;overflow:auto;-webkit-overflow-scrolling:touch;animation:entra .22s ease}
+@keyframes entra{from{transform:translateX(30%);opacity:.4}to{transform:none;opacity:1}}
+.nav{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 8px 10px;background:color-mix(in srgb,var(--fundo) 88%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid var(--linha)}
+.nav b{text-align:center;font-size:17px}
+.nav button{border:0;background:none;color:var(--acc);font-size:17px;padding:4px 6px;text-align:left;display:flex;align-items:center;gap:2px}
+.nav button.dir{justify-content:flex-end;font-weight:600}
+.corpo{padding:14px 16px calc(env(safe-area-inset-bottom) + 30px)}
+.sec{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin:18px 14px 6px}
+.grupo{background:var(--sup);border-radius:12px;overflow:hidden}
+.lin{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-bottom:.5px solid var(--linha)}
+.lin:last-child{border-bottom:0}
+.lin label{flex:0 0 96px;font-size:15px;color:var(--txt)}
+.lin input,.lin select{flex:1;min-width:0;border:0;background:transparent;font-size:16px;text-align:right;height:46px;outline:0;-webkit-appearance:none;appearance:none;color:var(--acc)}
+.lin input[type=date]{display:flex;justify-content:flex-end}
+.lin :disabled{color:var(--sub);opacity:1;-webkit-text-fill-color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+.chips span{padding:7px 12px;border-radius:999px;background:var(--sup2);font-size:14px}
+.chips span.on{background:var(--acc);color:#fff;font-weight:600}
 .ro .chips span{pointer-events:none}
-.chg{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
-.chg small{color:var(--sub)}
-.inicio{max-width:420px;margin:12vh auto 0;text-align:center;padding:0 18px}
-.inicio h2{font-size:22px;margin:10px 0 6px}.inicio p{color:var(--sub);font-size:15px}
-.logo{width:72px;height:72px;border-radius:18px;background:var(--azul);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:30px;font-weight:700}
-.msg{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 80px);background:#1c2533;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:30;display:none}
-.msg.on{display:block}
+.faixaCor{height:6px;border-radius:3px;margin:0 2px 2px}
+.nota{font-size:13px;color:var(--muted);margin:8px 14px 0}
+.btn{width:100%;border:0;border-radius:12px;min-height:48px;font-size:17px;font-weight:600;background:var(--sup);color:var(--acc)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.dan{color:var(--perigo)}
+.botoes{display:grid;gap:10px;margin-top:22px}
+.chg{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-bottom:.5px solid var(--linha)}
+.chg:last-child{border-bottom:0}
+.chg .tp{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;flex:0 0 auto;margin-top:2px}
+.chg small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+/* ---- início, mensagens, diálogo */
+.inicio{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 13vh) 24px 30px;text-align:center}
+.logo{width:84px;height:84px;border-radius:22px;background:linear-gradient(160deg,var(--marca2),var(--marca));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;box-shadow:0 10px 30px rgba(23,35,63,.3)}
+.inicio h2{font-size:26px;margin:16px 0 6px;letter-spacing:-.4px}.inicio p{color:var(--sub);font-size:15px}
+.passos{text-align:left;background:var(--sup);border-radius:14px;padding:12px 16px;margin:18px 0;font-size:14px;color:var(--sub)}
+.passos li{margin:4px 0}
+.msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 80px);background:rgba(28,28,30,.94);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;z-index:60;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.msg.on{opacity:1;transform:none}
 .err{color:var(--perigo);font-size:14px;min-height:20px;margin-top:8px}
-dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,380px)}
-dialog::backdrop{background:rgba(15,23,42,.45)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(90vw,360px);background:var(--sup);color:var(--txt)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+#codigo{width:100%;height:50px;font-size:22px;letter-spacing:4px;text-transform:uppercase;border:1px solid var(--linha);border-radius:12px;padding:0 12px;background:var(--sup2);text-align:center}
+.linha{display:flex;gap:8px}.linha>.btn{flex:1}
+#novaVersao{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:70;background:var(--sup);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <input id="arq" type="file" hidden>
 <div class="msg" id="msg"></div>
-<div id="novaVersao" style="display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:#fff8e6;border:1px solid #e8c26b;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)"><b>Nova versão do app disponível</b> <span id="novaVersaoTxt"></span><div style="display:flex;gap:8px;margin-top:8px"><button class="btn full" type="button" onclick="this.closest('#novaVersao').style.display='none'">Depois</button><button class="btn pri full" type="button" onclick="atualizarApp()">Atualizar</button></div></div>
-<dialog id="dlgCodigo"><h3 style="margin:0 0 6px">Código de acesso</h3><p style="margin:0 0 12px;color:var(--sub);font-size:14px" id="dlgCodigoTxt">Digite o código pessoal que o administrador do Painel passou para você.</p><input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;height:46px;font-size:20px;letter-spacing:3px;text-transform:uppercase;border:1px solid var(--linha);border-radius:10px;padding:0 12px"><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--sub)"><input type="checkbox" id="lembrar"> Lembrar neste iPhone</label><div class="err" id="codigoErr"></div><div class="linha" style="margin-top:8px"><button class="btn full" id="codCancelar" type="button">Cancelar</button><button class="btn pri full" id="codOk" type="button">Abrir</button></div></dialog>
+<div id="novaVersao"><b>Nova versão do app disponível</b> <span id="novaVersaoTxt"></span><div class="linha" style="margin-top:10px"><button class="btn" type="button" onclick="$('novaVersao').style.display='none'">Depois</button><button class="btn pri" type="button" onclick="atualizarApp()">Atualizar</button></div></div>
+<dialog id="dlgCodigo"><h3 style="margin:0 0 6px">Código de acesso</h3><p style="margin:0 0 14px;color:var(--sub);font-size:14px" id="dlgCodigoTxt">Digite o código pessoal que o administrador do Painel passou para você.</p><input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false"><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--sub)"><input type="checkbox" id="lembrar"> Lembrar neste iPhone</label><div class="err" id="codigoErr"></div><div class="linha" style="margin-top:6px"><button class="btn" id="codCancelar" type="button">Cancelar</button><button class="btn pri" id="codOk" type="button">Abrir</button></div></dialog>
 <script>
+
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.0.3';
+const APP_VER='1.1.0';
 const K={env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -129,59 +183,98 @@ const normStage=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function stageAccent(color,fallback='#7c8798'){let h=String(color||'').trim().replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');if(!/^[0-9a-f]{6}$/i.test(h))return fallback;return '#'+[0,2,4].map(i=>Math.max(0,Math.round(parseInt(h.slice(i,i+2),16)*.68)).toString(16).padStart(2,'0')).join('')}
 function corEtapa(id){let e=L().etapas.find(x=>x.id===id)||{},n=normStage(e.nome),v=STAGE_VISUALS.find(s=>s.match.some(m=>n===m||n.includes(m))),cad=/^#?[0-9a-f]{3,6}$/i.test(e.cor||'')?(e.cor.startsWith('#')?e.cor:'#'+e.cor):'';let color=cad||v?.color||'#e8ebf0';return {fundo:color,borda:cad?stageAccent(color,v?.accent):(v?.accent||stageAccent(color))}}
 
-/* ---------- telas ---------- */
-function render(){if(!S.dados){$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>Abra a cópia da Agenda que o Painel salvou na sua pasta do OneDrive (arquivo <b>agenda.painel</b>). Você vai precisar do seu código pessoal.</p><button class="btn pri full" onclick="$('arq').click()">Abrir Agenda</button><p style="font-size:12px;color:var(--muted)">Versão ${APP_VER}</p><p style="font-size:13px;margin-top:18px">No iPhone: Arquivos › OneDrive › a sua pasta › agenda.painel. Para instalar: Safari › Compartilhar › Adicionar à Tela de Início.</p></div>`;return}
-let n=Object.keys(S.pend).length,d=S.dados;
-let semana=[];let ref=new Date(S.dia+'T12:00');let seg=new Date(ref);seg.setDate(ref.getDate()-((ref.getDay()+6)%7));for(let i=0;i<7;i++){let x=new Date(seg);x.setDate(seg.getDate()+i);semana.push(x)}
-let nomesDia=['dom','seg','ter','qua','qui','sex','sáb'];
-let todos=cartoes(),q=S.busca.trim().toLowerCase();
-let lista=todos.filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id),nome('status',c.status_id)].join(' ').toLowerCase().includes(q)));
-lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
-let grupos={};for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);(grupos[g]=grupos[g]||[]).push(c)}
-$('app').innerHTML=`<header><div class="l1"><h1>Agenda</h1>${edita()?`<button class="pill" onclick="telaEnviar()">${n} alteraç${n===1?'ão':'ões'}</button>`:'<span class="pill ro">Somente leitura</span>'}</div><div class="sub" style="max-width:none">${esc(d.usuario?.nome||'')} · cópia de ${esc(quando(d.gerado_em))}</div></header>
-<main><div class="dias"><button class="nav" onclick="mudaSemana(-7)" aria-label="Semana anterior">‹</button>${semana.map(x=>`<div class="d ${iso(x)===S.dia?'on':''} ${iso(x)===hoje()?'hj':''}" onclick="S.dia='${iso(x)}';render()">${nomesDia[x.getDay()]}<b>${x.getDate()}</b></div>`).join('')}<button class="nav" onclick="mudaSemana(7)" aria-label="Próxima semana">›</button></div>
-<div class="filtros"><input class="busca" type="search" placeholder="Buscar em todas as datas" value="${esc(S.busca)}" oninput="S.busca=this.value;renderLista()" id="buscaIn"><select onchange="S.fEtapa=this.value;render()"><option value="">Etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
-<div id="lista">${listaHtml(grupos,q)}</div></main>
-<div class="barra">${edita()?`<button class="btn pri" onclick="editar(null)">+ Novo cartão</button><button class="btn" onclick="telaEnviar()">Enviar alterações</button>`:''}<button class="btn" onclick="$('arq').click()">Abrir cópia nova</button></div>`}
-function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id))+' · '+br(c.data_atividade):''}</div></div>`).join('')).join('')}
-function renderLista(){let pos=$('buscaIn').selectionStart;render();let b=$('buscaIn');b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}
+/* ---------- ícones ---------- */
+const IC={
+ busca:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ mais:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>',
+ enviar:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>',
+ pasta:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+ hoje:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>',
+ seta:'<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 6 6-6 6"/></svg>',
+ voltar:'<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>',
+ cal:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const dt=s=>new Date(s+'T12:00');
+const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`.replace(/^./,c=>c.toUpperCase())};
+
+/* ---------- tela principal ---------- */
+let SHELL='';
+function render(){if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol><button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
+let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
+if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem">${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</div><div class="faixa" id="faixa"></div></div>
+<div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><select class="selEtapa" id="selEtapa" onchange="S.fEtapa=this.value;atualizar()"><option value="">Etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
+<main><div id="lista"></div></main>
+<nav class="abas" id="abas"></nav>`;
+ $('faixa').addEventListener('scroll',()=>{clearTimeout(render.t);render.t=setTimeout(mesVisivel,60)},{passive:true});$('selEtapa').value=S.fEtapa||''}
+atualizar({centralizar:'auto'})}
+function contagem(){let c={};for(let x of cartoes())if(x._st!=='ex'||true)c[x.data_atividade]=(c[x.data_atividade]||0)+1;return c}
+function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.ate||hoje());let ini=new Date(Math.min(a,dt(S.dia),dt(hoje())-0));let fim=new Date(Math.max(b,dt(S.dia)));ini.setDate(ini.getDate()-3);fim.setDate(fim.getDate()+3);let out=[];for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))out.push(iso(d));return out}
+function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=hoje();
+ let f=$('faixa'),sl=f.scrollLeft;
+ f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
+ f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
+ $('mes').textContent=mesDe(S.dia);
+ let n=Object.keys(S.pend).length;
+ $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="$('arq').click()">${IC.pasta}Abrir cópia</button>`:`<button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="$('arq').click()">${IC.pasta}Abrir cópia</button>`;
+ let q=S.busca.trim().toLowerCase();
+ let lista=cartoes().filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
+ let l=$('lista');l.innerHTML=listaHtml(lista,q);
+ if(o.anim){l.style.transition='none';l.style.transform=`translateX(${o.anim>0?48:-48}px)`;l.style.opacity='.2';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
+function listaHtml(lista,q){let topo=q?`<div class="titDia"><b>Resultados</b><span>${lista.length} cartão(ões)</span></div>`:`<div class="titDia"><b>${esc(diaLongo(S.dia))}</b><span>${lista.length?lista.length+(lista.length===1?' cartão':' cartões'):''}</span></div>`;
+ if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
+ let grupos=[];for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,et:c.etapa_id,itens:[]});x.itens.push(c)}
+ return topo+grupos.map(G=>`<div class="grp">${q?'':`<i style="background:${corEtapa(G.et).borda}"></i>`}${esc(G.g)} <small>${G.itens.length}</small></div>`+G.itens.map(c=>{let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c.feriado?'<span class="marca fer">feriado</span>':'';return `<div class="card${c._st==='ex'?' excl':''}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="editar('${c.id}')"><div class="txt"><div class="t">${esc(orc(c.numero_orcamento))}${mk}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id)):''}</div></div><span class="seta">${IC.seta}</span></div>`}).join('')).join('')}
+function mesDe(s){let d=dt(s);let m=MESES[d.getMonth()];return `${m[0].toUpperCase()+m.slice(1)} de ${d.getFullYear()}`}
+function centralizar(modo){let f=$('faixa'),el=f&&f.querySelector(`[data-d="${S.dia}"]`);if(!el)return;let x=el.offsetLeft-f.clientWidth/2+el.offsetWidth/2;f.scrollTo({left:x,behavior:modo==='auto'?'auto':'smooth'})}
+function mesVisivel(){let f=$('faixa');if(!f)return;let meio=f.scrollLeft+f.clientWidth/2;let el=[...f.children].find(e=>e.offsetLeft+e.offsetWidth>=meio);if(el)$('mes').textContent=mesDe(el.dataset.d)}
+function selDia(s){let dir=s>S.dia?1:-1;if(s===S.dia)return;S.dia=s;atualizar({centralizar:'smooth',anim:dir})}
+function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();let dir=h>S.dia?1:-1;S.dia=h;atualizar({centralizar:'smooth',anim:h===S.dia?0:dir})}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
-function mudaDia(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render();let l=$('lista');if(l){l.style.transition='none';l.style.transform=`translateX(${n>0?40:-40}px)`;l.style.opacity='.3';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
-(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.dias,dialog'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
-function mudaSemana(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render()}
+function mudaDia(n){let d=dt(S.dia);d.setDate(d.getDate()+n);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
+(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- cartão ---------- */
 let ED=null;
 function editar(id){let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:L().atividades.find(a=>a.ativo)?.id,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
-let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
-let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" onclick="togg('${campo}',${x.id},this)">${esc(x.nome)}</span>`).join('')}</div>`;
-let t=document.createElement('div');t.className='tela on'+(pode?'':' ro');t.id='telaCard';t.innerHTML=`<header><button onclick="fecharTela()">‹ Voltar</button><b>${novo?'Novo cartão':pode?'Editar cartão':'Cartão'}</b><span style="width:60px"></span></header><main>
-<label class="campo">Orçamento<input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim()" placeholder="Número do orçamento"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></label>
-<label class="campo">Atividade${sel('atividades','nome_atividade_id')}</label>
-<label class="campo">Data<input type="date" value="${esc(ED.data_atividade)}" ${pode?'':'disabled'} onchange="ED.data_atividade=this.value"></label>
-<label class="campo">Etapa${sel('etapas','etapa_id')}</label>
-<label class="campo">Status${sel('status','status_id')}</label>
-<div class="campo">Disciplinas${chips('disciplinas','disciplinas')}</div>
-${c&&!novo&&c.atualizado_em?`<p style="font-size:12px;color:var(--muted)">Última alteração no Painel: ${esc(quando(c.atualizado_em))}</p>`:''}
-${c&&c.feriado?'<p style="font-size:13px;color:var(--sub)">Cartão automático de feriado: não é alterado pelo celular.</p>':''}
-${pode?`<div class="linha" style="margin-top:8px">${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir'}</button>`}<button class="btn pri full" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button></div>${c&&c._st&&c._st!=='nv'?`<button class="btn full" style="margin-top:8px" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}`:''}
-</main>`;document.body.appendChild(t)}
+ let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value;${campo==='etapa_id'?'pintaCor()':''}">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
+ let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" onclick="togg('${campo}',${x.id},this)">${esc(x.nome)}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
+ let t=document.createElement('div');t.className='tela'+(pode?'':' ro');t.id='telaCard';
+ t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>${novo?'Novo cartão':pode?'Editar':'Cartão'}</b>${pode?`<button class="dir" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>`:'<span></span>'}</div><div class="corpo">
+ <div class="faixaCor" id="faixaCor"></div>
+ <div class="sec">Orçamento e atividade</div><div class="grupo">
+ <div class="lin"><label>Orçamento</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>
+ <div class="lin"><label>Atividade</label>${sel('atividades','nome_atividade_id')}</div></div>
+ ${ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}
+ <div class="sec">Agenda</div><div class="grupo">
+ <div class="lin"><label>Data</label><input type="date" value="${esc(ED.data_atividade)}" ${pode?'':'disabled'} onchange="ED.data_atividade=this.value"></div>
+ <div class="lin"><label>Etapa</label>${sel('etapas','etapa_id')}</div>
+ <div class="lin"><label>Status</label>${sel('status','status_id')}</div></div>
+ <div class="sec">Disciplinas</div><div class="grupo">${chips('disciplinas','disciplinas')}</div>
+ ${c&&!novo&&c.atualizado_em?`<div class="nota">Última alteração no Painel: ${esc(quando(c.atualizado_em))}</div>`:''}
+ ${c&&c.feriado?'<div class="nota">Cartão automático de feriado: não é alterado pelo celular.</div>':''}
+ ${pode?`<div class="botoes"><button class="btn pri" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>${c&&c._st&&c._st!=='nv'?`<button class="btn" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir cartão'}</button>`}</div>`:''}
+ </div>`;document.body.appendChild(t);pintaCor()}
+function pintaCor(){let f=$('faixaCor');if(f&&ED)f.style.background=corEtapa(ED.etapa_id).borda}
 function togg(campo,id,el){let a=ED[campo];let i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);el.classList.toggle('on')}
 function fecharTela(){document.querySelectorAll('.tela').forEach(t=>t.remove());render()}
 async function salvarCartao(key){let n=String(ED.numero_orcamento||'').trim();if(!n){msg('Informe o orçamento.');return}if(!ED.data_atividade){msg('Informe a data.');return}ED.numero_orcamento=n;
-if(key===null){S.pend['n'+Date.now()]={tipo:'novo',id:null,depois:base(ED)}}
-else if(key.startsWith('n')){S.pend[key].depois=base(ED)}
-else{let id=+key.slice(1);let orig=S.dados.cartoes.find(c=>c.id===id);if(igual(orig,ED))delete S.pend[key];else S.pend[key]={tipo:'alterado',id,base_atualizado_em:orig.atualizado_em,antes:base(orig),depois:base(ED)}}
-await salvarPend();S.dia=ED.data_atividade;msg('Guardado no iPhone. Envie quando quiser.');fecharTela()}
+ if(key===null){S.pend['n'+Date.now()]={tipo:'novo',id:null,depois:base(ED)}}
+ else if(key.startsWith('n')){S.pend[key].depois=base(ED)}
+ else{let id=+key.slice(1);let orig=S.dados.cartoes.find(c=>c.id===id);if(igual(orig,ED))delete S.pend[key];else S.pend[key]={tipo:'alterado',id,base_atualizado_em:orig.atualizado_em,antes:base(orig),depois:base(ED)}}
+ await salvarPend();S.dia=ED.data_atividade;msg('Guardado no iPhone. Envie quando quiser.');fecharTela()}
 async function excluir(key){if(key.startsWith('n')){if(!confirm('Descartar este cartão novo?'))return;delete S.pend[key]}else{let id=+key.slice(1);if(S.pend[key]?.tipo==='excluir'){delete S.pend[key]}else{if(!confirm('Marcar este cartão para excluir? Só será excluído depois que o administrador confirmar no Painel.'))return;let orig=S.dados.cartoes.find(c=>c.id===id);S.pend[key]={tipo:'excluir',id,base_atualizado_em:orig.atualizado_em,antes:base(orig)}}}await salvarPend();fecharTela()}
 async function desfazer(key){delete S.pend[key];await salvarPend();fecharTela()}
 
 /* ---------- enviar ---------- */
-function telaEnviar(){let itens=Object.entries(S.pend);let t=document.createElement('div');t.className='tela on';t.innerHTML=`<header><button onclick="fecharTela()">‹ Voltar</button><b>Enviar alterações</b><span style="width:60px"></span></header><main>${itens.length?itens.map(([k,p])=>{let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'Orçamento',nome_atividade_id:'Atividade',etapa_id:'Etapa',data_atividade:'Data',status_id:'Status',disciplinas:'Disciplinas',pessoas:'Pessoas'}[f])).join(', '):'';return `<div class="chg"><b>${rot}</b> · ${esc(orc(c.numero_orcamento))}<br><small>${esc(nome('atividades',c.nome_atividade_id))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div>`}).join(''):'<div class="vazio">Nenhuma alteração para enviar.</div>'}
-${itens.length?`<p style="font-size:14px;color:var(--sub)">Toque em <b>Salvar no OneDrive</b> e escolha <b>Salvar em Arquivos › OneDrive › a sua pasta</b>. No computador, o administrador usa “📱 Celular” na Agenda para revisar e confirmar.</p><button class="btn pri full" onclick="enviar()">Salvar no OneDrive</button><button class="btn full" style="margin-top:8px" onclick="limparEnviadas()">Já salvei: limpar a lista</button>`:''}</main>`;document.body.appendChild(t)}
+function telaEnviar(){let itens=Object.entries(S.pend);let cores={novo:['#d7f2e3','#156b41'],alterado:['#dbe9ff','#1b5ea8'],excluir:['#fde2e1','#b42318']};let t=document.createElement('div');t.className='tela';
+ t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>Enviar alterações</b><span></span></div><div class="corpo">${itens.length?`<div class="sec">${itens.length} alteraç${itens.length===1?'ão':'ões'} guardada${itens.length===1?'':'s'} no iPhone</div><div class="grupo">${itens.map(([k,p])=>{let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'orçamento',nome_atividade_id:'atividade',etapa_id:'etapa',data_atividade:'data',status_id:'status',disciplinas:'disciplinas',pessoas:'pessoas'}[f])).join(', '):'';return `<div class="chg"><span class="tp" style="background:${cores[p.tipo][0]};color:${cores[p.tipo][1]}">${rot}</span><div><b>${esc(orc(c.numero_orcamento))}</b><small>${esc(nome('atividades',c.nome_atividade_id))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div></div>`}).join('')}</div>
+ <div class="nota">Toque em <b>Salvar no OneDrive</b> › <b>Salvar em Arquivos</b> › OneDrive › a sua pasta. No computador, o administrador revisa e confirma em “📱 Celular”, na Agenda.</div>
+ <div class="botoes"><button class="btn pri" onclick="enviar()">Salvar no OneDrive</button><button class="btn" onclick="limparEnviadas()">Já salvei: limpar a lista</button></div>`:`<div class="vazio">${IC.enviar}<b>Nenhuma alteração para enviar</b>Altere ou crie cartões na Agenda.</div>`}</div>`;document.body.appendChild(t)}
 async function enviar(){let agora=new Date();let nomeArq=`alteracoes_${iso(agora)}_${String(agora.getHours()).padStart(2,'0')}${String(agora.getMinutes()).padStart(2,'0')}.painel`;let corpo={formato:'painel-agenda-alteracoes',versao:1,usuario_id:S.dados.usuario?.id,base_gerado_em:S.dados.gerado_em,criado_em:agora.toISOString(),alteracoes:Object.values(S.pend)};let env=await fechar(corpo,S.codigo,{usuario_id:S.dados.usuario?.id});let file=new File([JSON.stringify(env)],nomeArq,{type:'application/octet-stream'});
-if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para limpar a lista do iPhone.'))await limparEnviadas(true);return}catch(e){if(e.name==='AbortError')return}}
-let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();msg('Arquivo gerado. Salve-o na sua pasta do OneDrive.')}
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para limpar a lista do iPhone.'))await limparEnviadas(true);return}catch(e){if(e.name==='AbortError')return}}
+ let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();msg('Arquivo gerado. Salve-o na sua pasta do OneDrive.')}
 async function limparEnviadas(sem){if(!sem&&!confirm('Limpar a lista? Faça isso só depois de salvar o arquivo no OneDrive.'))return;S.pend={};await salvarPend();msg('Lista limpa.');fecharTela()}
 
 /* ---------- atualização do app ---------- */
