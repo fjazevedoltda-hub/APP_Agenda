@@ -16,13 +16,13 @@
 :root{--azul:#17233f;--acc:#1b5ea8;--fundo:#f3f5f8;--linha:#e3e8ef;--txt:#1c2533;--sub:#5c6873;--muted:#8b96a3;--ok:#0b6b47;--perigo:#b42318;--aviso:#8a5a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+header{position:sticky;top:0;z-index:5;background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px}
 header .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h1{font-size:18px;margin:0;font-weight:600}
-header .sub{font-size:12px;opacity:.8}
-.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:#f6c344;color:#3d2a00;font-weight:600;border:0}
+header h1{font-size:17px;margin:0;font-weight:600}
+header .sub{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;background:#f6c344;color:#3d2a00;font-weight:600;border:0;white-space:nowrap}
 .pill.ro{background:#dfe6ef;color:#2b3a4f}
-main{padding:12px 12px calc(env(safe-area-inset-bottom) + 90px)}
+main{padding:8px 12px calc(env(safe-area-inset-bottom) + 78px)}
 button,input,select{font:inherit}
 .btn{border:1px solid var(--linha);background:#fff;color:var(--txt);border-radius:10px;padding:10px 14px;font-size:15px}
 .btn.pri{background:var(--azul);color:#fff;border-color:var(--azul)}
@@ -30,23 +30,25 @@ button,input,select{font:inherit}
 .btn.full{width:100%}
 .linha{display:flex;gap:8px}.linha>.btn{flex:1;min-width:0;width:auto}
 html,body{overflow-x:hidden}.tela main,.campo,.chips{max-width:100%;min-width:0}
-.dias{display:flex;gap:6px;align-items:center;margin-bottom:10px}
-.dias .d{flex:1;text-align:center;padding:7px 0;border-radius:10px;background:#fff;border:1px solid var(--linha);font-size:12px;color:var(--sub)}
-.dias .d b{display:block;font-size:16px;color:var(--txt)}
+.dias{display:flex;gap:5px;align-items:center;margin-bottom:8px}
+.dias .d{flex:1;text-align:center;padding:4px 0;border-radius:10px;background:#fff;border:1px solid var(--linha);font-size:12px;color:var(--sub)}
+.dias .d b{display:block;font-size:15px;color:var(--txt);line-height:1.2}
 .dias .d.on{background:var(--azul);border-color:var(--azul);color:#fff}.dias .d.on b{color:#fff}
 .dias .d.hj{border-color:var(--acc)}
 .dias .nav{border:0;background:none;font-size:22px;color:var(--acc);padding:0 4px}
-.busca{width:100%;height:42px;border-radius:10px;border:1px solid var(--linha);padding:0 12px;margin-bottom:10px;background:#fff}
-.filtros{display:flex;gap:8px;margin-bottom:10px}.filtros select{flex:1;min-width:0;width:50%;height:38px;border-radius:10px;border:1px solid var(--linha);background:#fff;padding:0 8px;font-size:14px}
-.grp{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:14px 2px 6px}
-.card{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--acc);border-radius:4px 12px 12px 4px;padding:10px 12px;margin-bottom:8px}
-.card .t{font-weight:600;font-size:15px}.card .m{font-size:13px;color:var(--sub);margin-top:2px}
+.busca{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--linha);padding:0 10px;background:#fff;font-size:15px}
+.filtros{display:flex;gap:6px;margin-bottom:6px}.filtros select{flex:0 0 38%;min-width:0;height:36px;border-radius:10px;border:1px solid var(--linha);background:#fff;padding:0 8px;font-size:14px}
+.grp{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:8px 2px 4px}
+.card{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--acc);border-radius:4px 10px 10px 4px;padding:6px 10px;margin-bottom:5px;min-height:50px}
+.card .t{font-weight:600;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .m{font-size:13px;color:var(--sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .t .tag{margin:0 0 0 4px;vertical-align:1px;font-size:11px}
+#lista{transition:transform .18s ease,opacity .18s ease;touch-action:pan-y}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);color:var(--sub);margin:5px 4px 0 0}
 .tag.mod{background:#e2eefc;color:var(--acc)}.tag.nv{background:#dcf3e8;color:var(--ok)}.tag.ex{background:#fde2e1;color:var(--perigo)}
 .card.excl{opacity:.55}.card.excl .t{text-decoration:line-through}
 .vazio{text-align:center;color:var(--muted);padding:30px 10px}
-.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;z-index:5}
-.barra .btn{flex:1}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:8px 12px calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:8px;z-index:5}
+.barra .btn{flex:1;padding:8px 6px;font-size:14px;line-height:1.2}
 .tela{position:fixed;inset:0;background:var(--fundo);z-index:10;overflow:auto;display:none}
 .tela.on{display:block}
 .tela header{display:flex;justify-content:space-between;align-items:center}
@@ -79,7 +81,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.0.2';
+const APP_VER='1.0.3';
 const K={env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -136,15 +138,16 @@ let todos=cartoes(),q=S.busca.trim().toLowerCase();
 let lista=todos.filter(c=>(q?true:c.data_atividade===S.dia)&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id),nome('status',c.status_id)].join(' ').toLowerCase().includes(q)));
 lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
 let grupos={};for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);(grupos[g]=grupos[g]||[]).push(c)}
-$('app').innerHTML=`<header><div class="l1"><div><h1>Agenda</h1><div class="sub">${esc(d.usuario?.nome||'')} · cópia de ${esc(quando(d.gerado_em))}</div></div>${edita()?`<button class="pill" onclick="telaEnviar()">${n} alteraç${n===1?'ão':'ões'}</button>`:'<span class="pill ro">Somente leitura</span>'}</div></header>
+$('app').innerHTML=`<header><div class="l1"><h1>Agenda</h1>${edita()?`<button class="pill" onclick="telaEnviar()">${n} alteraç${n===1?'ão':'ões'}</button>`:'<span class="pill ro">Somente leitura</span>'}</div><div class="sub" style="max-width:none">${esc(d.usuario?.nome||'')} · cópia de ${esc(quando(d.gerado_em))}</div></header>
 <main><div class="dias"><button class="nav" onclick="mudaSemana(-7)" aria-label="Semana anterior">‹</button>${semana.map(x=>`<div class="d ${iso(x)===S.dia?'on':''} ${iso(x)===hoje()?'hj':''}" onclick="S.dia='${iso(x)}';render()">${nomesDia[x.getDay()]}<b>${x.getDate()}</b></div>`).join('')}<button class="nav" onclick="mudaSemana(7)" aria-label="Próxima semana">›</button></div>
-<input class="busca" type="search" placeholder="Buscar em todas as datas" value="${esc(S.busca)}" oninput="S.busca=this.value;renderLista()" id="buscaIn">
-<div class="filtros"><select onchange="S.fEtapa=this.value;render()"><option value="">Todas as etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
+<div class="filtros"><input class="busca" type="search" placeholder="Buscar em todas as datas" value="${esc(S.busca)}" oninput="S.busca=this.value;renderLista()" id="buscaIn"><select onchange="S.fEtapa=this.value;render()"><option value="">Etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}" ${S.fEtapa==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
 <div id="lista">${listaHtml(grupos,q)}</div></main>
 <div class="barra">${edita()?`<button class="btn pri" onclick="editar(null)">+ Novo cartão</button><button class="btn" onclick="telaEnviar()">Enviar alterações</button>`:''}<button class="btn" onclick="$('arq').click()">Abrir cópia nova</button></div>`}
-function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id)):''}</div><div><span class="tag">${esc(nome('status',c.status_id))}</span>${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}${c.feriado?'<span class="tag">feriado</span>':''}</div></div>`).join('')).join('')}
+function listaHtml(grupos,q){let ks=Object.keys(grupos);if(!ks.length)return `<div class="vazio">${q?'Nada encontrado.':'Nenhum cartão em '+br(S.dia)+'.'}</div>`;return ks.map(g=>`<div class="grp">${esc(g)}</div>`+grupos[g].map(c=>`<div class="card ${c._st==='ex'?'excl':''}" style="background:${corEtapa(c.etapa_id).fundo};border-color:${corEtapa(c.etapa_id).borda}55;border-left-color:${corEtapa(c.etapa_id).borda}" onclick="editar('${c.id}')"><div class="t">${esc(orc(c.numero_orcamento))}${c._st==='mod'?'<span class="tag mod">alterado</span>':c._st==='nv'?'<span class="tag nv">novo</span>':c._st==='ex'?'<span class="tag ex">excluir</span>':''}</div><div class="m">${esc(nome('atividades',c.nome_atividade_id))}${q?' · '+esc(nome('etapas',c.etapa_id))+' · '+br(c.data_atividade):''}</div></div>`).join('')).join('')}
 function renderLista(){let pos=$('buscaIn').selectionStart;render();let b=$('buscaIn');b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
+function mudaDia(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render();let l=$('lista');if(l){l.style.transition='none';l.style.transform=`translateX(${n>0?40:-40}px)`;l.style.opacity='.3';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
+(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.dias,dialog'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
 function mudaSemana(n){let d=new Date(S.dia+'T12:00');d.setDate(d.getDate()+n);S.dia=iso(d);render()}
 
 /* ---------- cartão ---------- */
