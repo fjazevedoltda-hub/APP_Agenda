@@ -29,3 +29,20 @@ ao abrir o app (e a cada 30 minutos com ele aberto).
 - Arquivo e alterações cifrados (AES-256-GCM, chave PBKDF2-SHA256 de 310 mil iterações a partir do código).
 - Quem é “somente leitura” não vê valores comerciais e não pode alterar.
 - Alterações só entram no banco depois que o administrador revisa e confirma no Painel.
+
+## Modo OneDrive direto (versão 1.3.0)
+
+Em Ajustes › Origem da agenda há dois modos:
+
+- **Arquivo (como hoje):** abre `agenda.painel` pelo app Arquivos e envia as alterações salvando um arquivo.
+- **OneDrive direto:** login com a conta Microsoft da empresa. O app procura sozinho uma `agenda.painel` mais nova na pasta escolhida e o "Enviar" grava `alteracoes_*.painel` direto nela.
+
+O modo OneDrive precisa do cadastro do app no Entra ID (feito pela TI):
+
+- Plataforma: Aplicativo de página única (SPA). URI de redirecionamento: o endereço do app no GitHub Pages (aparece em Ajustes).
+- Permissões delegadas do Microsoft Graph: `User.Read` e `Files.ReadWrite.All`.
+
+Com os dois IDs em mãos, há duas formas de configurar:
+
+- cada pessoa cola os IDs em Ajustes; ou
+- copie `onedrive.exemplo.json` para `onedrive.json`, preencha os IDs e publique. Todos os iPhones passam a usar os IDs sem digitar nada.
