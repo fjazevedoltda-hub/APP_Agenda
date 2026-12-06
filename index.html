@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.5';
+const APP_VER='1.3.6';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -206,9 +206,13 @@ $('arq').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)r
 async function carregarEnvelope(env){if(env.formato!=='painel-agenda-cifrado'||!env.dados){msg('Este não é o arquivo agenda.painel gerado pelo Painel.');return}if(Object.keys(S.pend).length&&S.env&&env.gerado_em!==S.env.gerado_em&&!confirm('Você tem alterações que ainda não foram enviadas. Elas continuam guardadas e serão comparadas com a cópia nova. Continuar?'))return;let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)} para ${env.para||''}. Digite o seu código.`);if(!r)return;if(r.dados.formato!=='painel-agenda-celular'){msg('Arquivo não reconhecido.');return}S.env=env;S.dados=r.dados;S.codigo=r.codigo;if(!ls.set(K.env,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar a cópia; ela vale só até fechar o app.');await carregarPend();msg(`Agenda carregada: ${S.dados.cartoes.length} cartões.`);render();return true}
 async function carregarPend(){S.pend={};S.enviadas=[];let raw=ls.get(K.pend);if(raw){try{let env=JSON.parse(raw);let p=await abrir(env,S.codigo);if(p.usuario===S.dados.usuario?.id){S.pend=p.itens||{};S.enviadas=p.enviadas||[]}}catch(e){}}if(podarEnviadas())await salvarPend()}
 /* Enviadas: ficam visíveis (marca "enviado") até chegar uma cópia do Painel que já as inclua. */
-function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return false;let pend=Array.isArray(d.alteracoes_pendentes)?d.alteracoes_pendentes:null;
- S.enviadas=S.enviadas.filter(l=>{if(!(new Date(d.gerado_em)>new Date(l.em)))return true;if(pend)return l.arq?pend.includes(l.arq):false;
-  if(Date.now()-new Date(l.em)>7*864e5)return false;return !Object.values(l.itens).every(p=>{if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em})});
+function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return false;
+ let pend=Array.isArray(d.alteracoes_pendentes)?d.alteracoes_pendentes:[],proc=Array.isArray(d.alteracoes_processadas)?d.alteracoes_processadas:null;
+ /* Só some quando o Painel confirma que revisou o arquivo (importado ou recusado) ou quando a cópia já mostra a alteração.
+    Arquivo ainda não sincronizado pelo OneDrive (fora das duas listas) continua como "enviado". */
+ const refletido=l=>Object.values(l.itens).every(p=>{if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em});
+ S.enviadas=S.enviadas.filter(l=>{if(!(new Date(d.gerado_em)>new Date(l.em)))return true;if(l.arq&&pend.includes(l.arq))return true;
+  if(proc&&l.arq&&proc.includes(l.arq))return false;if(refletido(l))return false;return Date.now()-new Date(l.em)<=7*864e5});
  return S.enviadas.length!==antes}
 async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend,enviadas:S.enviadas||[]},S.codigo);ls.set(K.pend,JSON.stringify(env))}
 
