@@ -51,7 +51,8 @@ svg{display:block}
 .campoBusca{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--sup);border-radius:12px;padding:0 10px;height:38px;box-shadow:var(--sombra)}
 .campoBusca input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:16px;height:100%}
 .campoBusca svg{flex:0 0 auto;color:var(--muted)}
-.selEtapa{flex:0 0 auto;max-width:38%;height:38px;border:0;border-radius:12px;background:var(--sup);padding:0 10px;font-size:15px;box-shadow:var(--sombra);-webkit-appearance:none;appearance:none;color:var(--txt)}
+.selEtapa.on{color:var(--acc);font-weight:600}.folha .ck{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 16px;font-size:17px;color:var(--txt);border-bottom:.5px solid var(--linha);text-align:left}.folha .ck i{width:12px;height:12px;border-radius:50%;flex:0 0 auto}.folha .ck span{flex:1}.folha .ck b{width:22px;color:var(--acc);font-size:18px;text-align:center}.folha .acoesEt{display:flex;border-bottom:.5px solid var(--linha)}.folha .acoesEt button{flex:1;border:0;background:none;padding:12px;font-size:16px;color:var(--acc)}
+.selEtapa{flex:0 0 auto;max-width:38%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:38px;border:0;border-radius:12px;background:var(--sup);padding:0 10px;font-size:15px;box-shadow:var(--sombra);-webkit-appearance:none;appearance:none;color:var(--txt)}
 /* ---- lista */
 main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
 .titDia{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 6px}
@@ -179,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.1';
+const APP_VER='1.3.2';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -253,14 +254,14 @@ const dt=s=>new Date(s+'T12:00');
 const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`.replace(/^./,c=>c.toUpperCase())};
 
 /* ---------- tela principal ---------- */
-let SHELL='';S.visao=ls.get('pa_visao')==='semana'?'semana':'dia';S.lp=0;S.avisoFechado='';
+let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}S.visao=ls.get('pa_visao')==='semana'?'semana':'dia';S.lp=0;S.avisoFechado='';
 function render(){if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div><div class="faixa" id="faixa"></div></div>
-<div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><select class="selEtapa" id="selEtapa" onchange="S.fEtapa=this.value;atualizar()"><option value="">Etapas</option>${L().etapas.filter(p=>p.ativo).map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
+<div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div>
 <main><div id="aviso"></div><div id="lista"></div></main>
 <nav class="abas" id="abas"></nav>`;
- $('faixa').addEventListener('scroll',()=>{clearTimeout(render.t);render.t=setTimeout(mesVisivel,60)},{passive:true});$('selEtapa').value=S.fEtapa||''}
+ $('faixa').addEventListener('scroll',()=>{clearTimeout(render.t);render.t=setTimeout(mesVisivel,60)},{passive:true});rotuloEtapas()}
 atualizar({centralizar:'auto'})}
 function contagem(){let c={};for(let x of cartoes())if(x._st!=='ex'||true)c[x.data_atividade]=(c[x.data_atividade]||0)+1;return c}
 function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.ate||hoje());let ini=new Date(Math.min(a,dt(S.dia),dt(hoje())-0));let fim=new Date(Math.max(b,dt(S.dia)));ini.setDate(ini.getDate()-3);fim.setDate(fim.getDate()+3);let out=[];for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))out.push(iso(d));return out}
@@ -272,7 +273,7 @@ function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=
  let n=Object.keys(S.pend).length;
  $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`<button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
  let q=S.busca.trim().toLowerCase();
- let fim=S.visao==='semana'?somaDias(S.dia,6):S.dia;let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapa||c.etapa_id===+S.fEtapa)&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ let fim=S.visao==='semana'?somaDias(S.dia,6):S.dia;let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!q||[orc(c.numero_orcamento),nome('atividades',c.nome_atividade_id),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
  lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
  avisoCopia();let l=$('lista');l.innerHTML=listaHtml(lista,q);
  if(o.anim){l.style.transition='none';l.style.transform=`translateX(${o.anim>0?48:-48}px)`;l.style.opacity='.2';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
@@ -298,6 +299,15 @@ function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
 function mudaDia(n){let passo=S.visao==='semana'?7:1;let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
 (function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
+
+/* ---------- filtro de etapas (várias) ---------- */
+function rotuloEtapas(){let b=$('selEtapa');if(!b)return;let n=S.fEtapas.length;b.textContent=!n?'Etapas':n===1?nome('etapas',S.fEtapas[0]):`Etapas (${n})`;b.classList.toggle('on',!!n)}
+function escolherEtapas(){S.selEt=[...S.fEtapas];folhaEtapas()}
+function folhaEtapas(){let et=L().etapas.filter(p=>p.ativo||S.selEt.includes(p.id));let n=S.selEt.length;
+ folha(`<div class="gr"><div class="tt"><b>Etapas</b>${n?n+(n===1?' marcada':' marcadas'):'Todas as etapas'}</div><div class="acoesEt"><button onclick="S.selEt=[];folhaEtapas()">Limpar</button><button onclick="S.selEt=${JSON.stringify(et.map(p=>p.id))};folhaEtapas()">Marcar todas</button></div>${et.map(p=>`<button class="ck" onclick="marcaEtapa(${p.id})"><i style="background:${corEtapa(p.id).borda}"></i><span>${esc(p.nome)}</span><b>${S.selEt.includes(p.id)?'✓':''}</b></button>`).join('')}<button class="op" style="font-weight:700" onclick="aplicaEtapas()">Mostrar${n?` ${n} etapa${n===1?'':'s'}`:' todas'}</button></div>`);
+ let g=document.querySelector('#folha .gr');if(g&&folhaEtapas.sc)g.scrollTop=folhaEtapas.sc;if(g)g.onscroll=()=>{folhaEtapas.sc=g.scrollTop}}
+function marcaEtapa(id){let i=S.selEt.indexOf(id);i<0?S.selEt.push(id):S.selEt.splice(i,1);folhaEtapas()}
+function aplicaEtapas(){let todas=L().etapas.filter(p=>p.ativo).length;S.fEtapas=S.selEt.length>=todas?[]:[...S.selEt];ls.set('pa_etapas',JSON.stringify(S.fEtapas));folhaEtapas.sc=0;fechaFolha();rotuloEtapas();atualizar()}
 
 /* ---------- ações rápidas: segurar o dedo no cartão ---------- */
 (function(){let tm=null,x0=0,y0=0,el=null;const limpa=()=>{clearTimeout(tm);tm=null;if(el)el.classList.remove('press');el=null};
