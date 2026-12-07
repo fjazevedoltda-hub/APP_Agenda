@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.14';
+const APP_VER='1.3.15';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -208,11 +208,11 @@ async function carregarPend(){S.pend={};S.enviadas=[];let raw=ls.get(K.pend);if(
 /* Enviadas: ficam visíveis (marca "enviado") até chegar uma cópia do Painel que já as inclua. */
 function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return false;
  let pend=Array.isArray(d.alteracoes_pendentes)?d.alteracoes_pendentes:[],proc=Array.isArray(d.alteracoes_processadas)?d.alteracoes_processadas:null;
- /* Só some quando o Painel confirma que revisou o arquivo (importado ou recusado) ou quando a cópia já mostra a alteração.
-    Arquivo ainda não sincronizado pelo OneDrive (fora das duas listas) continua como "enviado". */
+ /* 1) o Painel diz que revisou o arquivo (aplicado ou recusado): some, sem depender do relógio do iPhone;
+    2) ainda aguardando revisão: fica; 3) sem informação: some quando a cópia já mostra a alteração, ou após 7 dias. */
  const refletido=l=>Object.values(l.itens).every(p=>{if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em});
- S.enviadas=S.enviadas.filter(l=>{if(!(new Date(d.gerado_em)>new Date(l.em)))return true;if(l.arq&&pend.includes(l.arq))return true;
-  if(proc&&l.arq&&proc.includes(l.arq))return false;if(refletido(l))return false;return Date.now()-new Date(l.em)<=7*864e5});
+ S.enviadas=S.enviadas.filter(l=>{if(proc&&l.arq&&proc.includes(l.arq))return false;if(l.arq&&pend.includes(l.arq))return true;
+  let nova=new Date(d.gerado_em).getTime()>new Date(l.em).getTime()-5*60e3;if(nova&&refletido(l))return false;return Date.now()-new Date(l.em)<=7*864e5});
  return S.enviadas.length!==antes}
 async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend,enviadas:S.enviadas||[]},S.codigo);ls.set(K.pend,JSON.stringify(env))}
 
@@ -473,7 +473,7 @@ function telaEnviar(){let itens=Object.entries(S.pend);let nEnv=(S.enviadas||[])
  t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>Enviar alterações</b><span></span></div><div class="corpo">${itens.length?`<div class="sec">${itens.length} alteraç${itens.length===1?'ão':'ões'} guardada${itens.length===1?'':'s'} no iPhone</div><div class="grupo">${itens.map(([k,p])=>{let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'orçamento',nome_atividade_id:'atividade',nome_atividade_novo:'atividade',etapa_id:'etapa',data_atividade:'data',status_id:'status',disciplinas:'disciplinas',pessoas:'pessoas'}[f])).join(', '):'';return `<div class="chg"><span class="tp" style="background:${cores[p.tipo][0]};color:${cores[p.tipo][1]}">${rot}</span><div><b>${esc(orc(c.numero_orcamento))}</b><small>${esc(nomeAtiv(c))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div></div>`}).join('')}</div>
  <div class="nota">${origem()==='onedrive'&&odLogado()&&odPasta()?`Toque em <b>Enviar ao OneDrive</b>: o arquivo vai direto para a pasta <b>${esc(odPasta().nome)}</b>.`:'Toque em <b>Salvar no OneDrive</b> › <b>Salvar em Arquivos</b> › OneDrive › a sua pasta.'} No computador, o administrador revisa e confirma em “📱 Celular”, na Agenda.</div>
  <div class="botoes"><button class="btn pri" onclick="enviar()">${origem()==='onedrive'&&odLogado()&&odPasta()?'Enviar ao OneDrive':'Salvar no OneDrive'}</button>${origem()==='onedrive'&&odLogado()&&odPasta()?'':'<button class="btn" onclick="limparEnviadas()">Já salvei: limpar a lista</button>'}</div>${blocoEnv}`:`<div class="vazio">${IC.enviar}<b>Nenhuma alteração para enviar</b>Altere ou crie cartões na Agenda.</div>${blocoEnv}`}</div>`;document.body.appendChild(t)}
-async function enviar(){let agora=new Date();let nomeArq=`alteracoes_${iso(agora)}_${String(agora.getHours()).padStart(2,'0')}${String(agora.getMinutes()).padStart(2,'0')}.painel`;S.ultimoArq=nomeArq;let corpo={formato:'painel-agenda-alteracoes',versao:1,usuario_id:S.dados.usuario?.id,base_gerado_em:S.dados.gerado_em,criado_em:agora.toISOString(),alteracoes:Object.values(S.pend)};let env=await fechar(corpo,S.codigo,{usuario_id:S.dados.usuario?.id});let file=new File([JSON.stringify(env)],nomeArq,{type:'application/octet-stream'});
+async function enviar(){let agora=new Date();let hh=n=>String(n).padStart(2,'0');let nomeArq=`alteracoes_${iso(agora)}_${hh(agora.getHours())}${hh(agora.getMinutes())}${hh(agora.getSeconds())}_${Math.random().toString(36).slice(2,6)}.painel`;S.ultimoArq=nomeArq;let corpo={formato:'painel-agenda-alteracoes',versao:1,usuario_id:S.dados.usuario?.id,base_gerado_em:S.dados.gerado_em,criado_em:agora.toISOString(),alteracoes:Object.values(S.pend)};let env=await fechar(corpo,S.codigo,{usuario_id:S.dados.usuario?.id});let file=new File([JSON.stringify(env)],nomeArq,{type:'application/octet-stream'});
  if(origem()==='onedrive'&&odLogado()&&odPasta()){try{await odGravar(nomeArq,JSON.stringify(env));S.ultimoArq=nomeArq;await moverParaEnviadas();fecharTela();msg('Alterações gravadas no OneDrive. O administrador confirma no Painel.',5000);return}catch(e){if(!confirm('Não foi possível gravar no OneDrive ('+e.message+'). Salvar como arquivo, do jeito antigo?'))return}}
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para limpar a lista do iPhone.'))await limparEnviadas(true);return}catch(e){if(e.name==='AbortError')return}}
  let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();msg('Arquivo gerado. Salve-o na sua pasta do OneDrive.')}
