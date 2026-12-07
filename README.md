@@ -46,3 +46,9 @@ Com os dois IDs em mãos, há duas formas de configurar:
 
 - cada pessoa cola os IDs em Ajustes; ou
 - copie `onedrive.exemplo.json` para `onedrive.json`, preencha os IDs e publique. Todos os iPhones passam a usar os IDs sem digitar nada.
+
+### Conta pessoal da Microsoft (versão 1.3.11)
+
+Em Ajustes › Origem da agenda › OneDrive direto, escolha **Conta pessoal** e cole só o ID do aplicativo. O cadastro do app é feito com a sua conta pessoal (Outlook/Hotmail), com a opção “Contas pessoais da Microsoft” e a plataforma SPA com o endereço do app como URI de redirecionamento. Para publicar para todos, `onedrive.json` aceita `"tenantId": "consumers"`.
+
+O modo **Arquivo** funciona com qualquer OneDrive, pessoal ou da empresa, sem cadastro.
