@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.12';
+const APP_VER='1.3.13';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -362,7 +362,7 @@ function editar(id){if(id!==null&&String(id).startsWith('s')){msg('Cartão novo 
  <div class="faixaCor" id="faixaCor"></div>
  <div class="sec">Orçamento e atividade</div><div class="grupo">
  <div class="lin"><label>Orçamento</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim();mostraValores()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>
- <div class="lin"><label>Atividade</label><input list="ativs" value="${esc(nomeAtiv(ED)==='—'?'':nomeAtiv(ED))}" ${pode?'':'disabled'} oninput="defineAtividade(this.value)" placeholder="Digite ou escolha" autocapitalize="characters"><datalist id="ativs">${L().atividades.filter(a=>a.ativo).map(a=>`<option value="${esc(a.nome)}">`).join('')}</datalist></div></div>
+ <div class="lin"><label>Atividade</label><input id="ativIn" type="text" value="${esc(nomeAtiv(ED)==='—'?'':nomeAtiv(ED))}" ${pode?'':'disabled'} oninput="defineAtividade(this.value)" placeholder="Digite a atividade" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div></div>
  <div class="nota" id="ativNova">${ED.nome_atividade_novo&&!ED.nome_atividade_id?'Atividade nova: será criada no Painel quando o administrador confirmar.':''}</div>
  ${ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}
  ${edita()?`<div id="valoresCard">${valoresHtml(ED.numero_orcamento)}</div>`:''}
