@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.15';
+const APP_VER='1.3.16';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -212,7 +212,10 @@ function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return 
     2) ainda aguardando revisão: fica; 3) sem informação: some quando a cópia já mostra a alteração, ou após 7 dias. */
  const refletido=l=>Object.values(l.itens).every(p=>{if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em});
  S.enviadas=S.enviadas.filter(l=>{if(proc&&l.arq&&proc.includes(l.arq))return false;if(l.arq&&pend.includes(l.arq))return true;
-  let nova=new Date(d.gerado_em).getTime()>new Date(l.em).getTime()-5*60e3;if(nova&&refletido(l))return false;return Date.now()-new Date(l.em)<=7*864e5});
+  let g=new Date(d.gerado_em).getTime(),e=new Date(l.em).getTime();if(g>e-5*60e3&&refletido(l))return false;
+  /* Painel novo (informa as listas) e cópia 2 h depois do envio sem o arquivo em nenhuma lista: o arquivo não está na pasta do Painel
+     (outra pasta, renomeado ou apagado). Não adianta esperar: tira a marca. */
+  if(proc&&g>e+2*36e5)return false;return Date.now()-e<=7*864e5});
  return S.enviadas.length!==antes}
 async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend,enviadas:S.enviadas||[]},S.codigo);ls.set(K.pend,JSON.stringify(env))}
 
