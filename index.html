@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.13';
+const APP_VER='1.3.14';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -287,8 +287,10 @@ function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=
 /* 2ª linha do cartão: não repete o nome do orçamento que já está no título */
 const normTxt=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
 function atividadeCurta(c){let at=nomeAtiv(c);let o=L().orcamentos.find(x=>x.numero===c.numero_orcamento);let tit=normTxt(o?.nome),a=normTxt(at);if(!tit||!a)return at;if(a===tit||tit.includes(a))return '';if(a.startsWith(tit+' ')){let w=String(at).trim().split(/\s+/),k=0;while(k<w.length&&normTxt(w.slice(0,k+1).join(' ')).length<=tit.length&&tit.startsWith(normTxt(w.slice(0,k+1).join(' '))))k++;let r=w.slice(k).join(' ').replace(/^[-–·:,]+\s*/,'');return r||''}return at}
+/* título: número · nome do orçamento; sem orçamento cadastrado (ex.: 2026XXX), número · atividade */
+function tituloCard(c){let o=L().orcamentos.find(x=>x.numero===c.numero_orcamento);if(o&&o.nome)return `${c.numero_orcamento} · ${o.nome}`;let a=nomeAtiv(c);return a&&a!=='—'?`${c.numero_orcamento} · ${a}`:String(c.numero_orcamento||'')}
 function linha2(c){return nome('etapas',c.etapa_id)}
-function cardHtml(c,q,semana){let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c._st==='env'||c._st==='envnv'?'<span class="marca env">enviado</span>':c._st==='envex'?'<span class="marca env">exclusão enviada</span>':c.feriado?'<span class="marca fer">feriado</span>':'';return `<div class="card${c._st==='ex'||c._st==='envex'?' excl':''}" data-id="${c.id}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="abrirCartao('${c.id}')"><div class="txt"><div class="t"><span class="nm">${esc(orc(c.numero_orcamento))}</span></div><div class="m"><span class="nm">${esc(linha2(c))}</span>${mk}</div></div><span class="seta">${IC.seta}</span></div>`}
+function cardHtml(c,q,semana){let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c._st==='env'||c._st==='envnv'?'<span class="marca env">enviado</span>':c._st==='envex'?'<span class="marca env">exclusão enviada</span>':c.feriado?'<span class="marca fer">feriado</span>':'';return `<div class="card${c._st==='ex'||c._st==='envex'?' excl':''}" data-id="${c.id}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="abrirCartao('${c.id}')"><div class="txt"><div class="t"><span class="nm">${esc(tituloCard(c))}</span></div><div class="m"><span class="nm">${esc(linha2(c))}</span>${mk}</div></div><span class="seta">${IC.seta}</span></div>`}
 function listaHtml(lista,q){let semana=S.visao==='semana'&&!q;let seletor=q?'':`<div class="visao"><button class="${S.visao==='dia'?'on':''}" onclick="mudaVisao('dia')">Dia</button><button class="${S.visao==='semana'?'on':''}" onclick="mudaVisao('semana')">7 dias</button></div>`;
  let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,6)))}`:esc(diaLongo(S.dia));
  let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${lista.length?lista.length+(lista.length===1?' cartão':' cartões'):'nenhum cartão'}</span></div>${seletor}</div>`;
