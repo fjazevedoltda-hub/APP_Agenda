@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.16';
+const APP_VER='1.3.17';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -233,7 +233,9 @@ const igual=(a,b)=>JSON.stringify(base(a))===JSON.stringify(base(b));
 function efetivos(){let env={};let novos=[];(S.enviadas||[]).forEach((l,i)=>{for(let [k,p] of Object.entries(l.itens)){if(p.tipo==='novo')novos.push({...p.depois,id:'s'+i+'_'+k,_st:'envnv'});else env[p.id]=p}});
  let out=S.dados.cartoes.map(c=>{let p=env[c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'envex'};return {...c,...p.depois,_st:'env'}});return out.concat(novos)}
 const efetivo=id=>efetivos().find(c=>c.id===id);
-function cartoes(){let out=efetivos().map(c=>{let p=S.pend['e'+c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'ex'};return {...c,...p.depois,_st:'mod'}});for(let [k,p] of Object.entries(S.pend))if(p.tipo==='novo')out.push({...p.depois,id:k,_st:'nv'});return out}
+function cartoes(){let out=efetivos().map(c=>{let p=S.pend['e'+c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'ex'};return {...c,...p.depois,_st:'mod'}});for(let [k,p] of Object.entries(S.pend))if(p.tipo==='novo')out.push({...p.depois,id:k,_st:'nv'});return out.filter(c=>c._st||statusVisivel(c))}
+/* status concluído (não exibido na Agenda do Painel) não aparece; cartão alterado no iPhone continua visível com a marca */
+function statusVisivel(c){let st=L().status.find(x=>x.id===c.status_id);return !st||st.exibir!==false}
 /* Cores dos cartões iguais às da Agenda do Painel: pela etapa (cor cadastrada ou padrão da etapa). */
 const STAGE_VISUALS=[
  {match:['em elaboracao','proposta em elaboracao'],color:'#fff4b3',accent:'#c9a900'},
