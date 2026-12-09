@@ -22,7 +22,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#000;--sup:#1c1c1e;--sup2:#2c2c2e;--linha:rgba(235,235,245,.14);--txt:#f2f2f7;--sub:#aeb4bf;--muted:#7d8590;--acc:#4c9bff;--sombra:none;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overscroll-behavior-y:none}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 svg{display:block}
 /* ---- topo */
@@ -138,6 +138,9 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
 .lin label{flex:0 0 96px;font-size:15px;color:var(--txt)}
 .lin input,.lin select{flex:1;min-width:0;border:0;background:transparent;font-size:16px;text-align:right;height:46px;outline:0;-webkit-appearance:none;appearance:none;color:var(--acc)}
 .lin input[type=date]{display:flex;justify-content:flex-end}
+.lin.area{flex-direction:column;align-items:stretch;gap:4px;padding:10px 14px 11px}
+.lin.area label{flex:0 0 auto}
+.lin.area textarea{width:100%;border:0;background:transparent;font-size:16px;line-height:1.35;padding:0;margin:0;outline:0;resize:none;overflow:hidden;color:var(--acc);min-height:22px;display:block;white-space:pre-wrap;word-break:break-word}
 .lin :disabled{color:var(--sub);opacity:1;-webkit-text-fill-color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
 .chips span{padding:7px 12px;border-radius:999px;background:var(--sup2);font-size:14px}
@@ -181,7 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.3.19';
+const APP_VER='1.3.20';
 const APP_DATA='2026-12-09';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -229,6 +232,8 @@ const edita=()=>S.dados?.modo==='edicao';
 const CAMPOS=['numero_orcamento','nome_atividade_id','etapa_id','data_atividade','status_id','disciplinas','pessoas','nome_atividade_novo'];
 /* nome da atividade: do cadastro ou digitada no iPhone (nova, criada no Painel ao aplicar) */
 const nomeAtiv=c=>c&&c.nome_atividade_novo&&!c.nome_atividade_id?c.nome_atividade_novo:nome('atividades',c?.nome_atividade_id);
+function limpaQuebra(el){if(/[\r\n]/.test(el.value)){let p=el.selectionStart;let antes=el.value.slice(0,p||0).replace(/[\r\n]+/g,' ');el.value=el.value.replace(/[\r\n]+/g,' ');if(p!=null)el.setSelectionRange(antes.length,antes.length)}}
+function autoAlt(el){if(!el)return;let t=el.closest('.tela'),st=t?t.scrollTop:0;el.style.height='auto';el.style.height=el.scrollHeight+'px';if(t)t.scrollTop=st}
 function defineAtividade(v){v=String(v||'').replace(/\s+/g,' ').trim();let a=v&&L().atividades.find(x=>normTxt(x.nome)===normTxt(v));if(a){ED.nome_atividade_id=a.id;delete ED.nome_atividade_novo}else{ED.nome_atividade_id=null;ED.nome_atividade_novo=v}let n=$('ativNova');if(n)n.textContent=v&&!a?'Atividade nova: será criada no Painel quando o administrador confirmar.':''}
 const base=c=>Object.fromEntries(CAMPOS.map(k=>[k,Array.isArray(c[k])?[...c[k]].sort((a,b)=>a-b):c[k]]));
 const igual=(a,b)=>JSON.stringify(base(a))===JSON.stringify(base(b));
@@ -384,7 +389,7 @@ function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);
  <div class="faixaCor" id="faixaCor"></div>
  <div class="sec">Orçamento e atividade</div><div class="grupo">
  <div class="lin"><label>Orçamento</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim();mostraValores()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>
- <div class="lin"><label>Atividade</label><input id="ativIn" type="text" value="${esc(nomeAtiv(ED)==='—'?'':nomeAtiv(ED))}" ${pode?'':'disabled'} oninput="defineAtividade(this.value)" placeholder="Digite a atividade" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div></div>
+ <div class="lin area"><label for="ativIn">Atividade</label><textarea id="ativIn" rows="1" ${pode?'':'disabled'} oninput="limpaQuebra(this);autoAlt(this);defineAtividade(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" enterkeyhint="done" placeholder="Digite a atividade" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">${esc(nomeAtiv(ED)==='—'?'':nomeAtiv(ED))}</textarea></div></div>
  <div class="nota" id="ativNova">${ED.nome_atividade_novo&&!ED.nome_atividade_id?'Atividade nova: será criada no Painel quando o administrador confirmar.':''}</div>
  ${ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}
  ${edita()?`<div id="valoresCard">${valoresHtml(ED.numero_orcamento)}</div>`:''}
@@ -396,7 +401,7 @@ function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);
  ${c&&!novo&&c.atualizado_em?`<div class="nota">Última alteração no Painel: ${esc(quando(c.atualizado_em))}</div>`:''}
  ${c&&c.feriado?'<div class="nota">Cartão automático de feriado: não é alterado pelo celular.</div>':''}
  ${pode?`<div class="botoes"><button class="btn pri" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>${c&&c._st&&c._st!=='nv'?`<button class="btn" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir cartão'}</button>`}</div>`:''}
- </div>`;document.body.appendChild(t);pintaCor()}
+ </div>`;document.body.appendChild(t);pintaCor();autoAlt($('ativIn'))}
 function pintaCor(){let f=$('faixaCor');if(f&&ED)f.style.background=corEtapa(ED.etapa_id).borda}
 function togg(campo,id,el){let a=ED[campo];let i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);el.classList.toggle('on')}
 function fecharTela(){document.querySelectorAll('.tela').forEach(t=>t.remove());render()}
