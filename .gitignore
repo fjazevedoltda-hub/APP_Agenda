@@ -1,0 +1,9 @@
+﻿# Historico local e pacotes de distribuicao
+OLD/
+*.zip
+
+# Arquivos temporarios
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
