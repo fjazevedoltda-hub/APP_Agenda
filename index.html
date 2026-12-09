@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.17';
+const APP_VER='1.3.18';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -333,12 +333,12 @@ function aplicaEtapas(){let todas=L().etapas.filter(p=>p.ativo).length;S.fEtapas
  document.addEventListener('touchmove',e=>{if(!tm)return;let t=e.touches[0];if(Math.abs(t.clientX-x0)>10||Math.abs(t.clientY-y0)>10)limpa()},{passive:true});
  document.addEventListener('touchend',limpa,{passive:true});document.addEventListener('touchcancel',limpa,{passive:true});
  document.addEventListener('contextmenu',e=>{let c=e.target.closest&&e.target.closest('#lista .card');if(!c)return;e.preventDefault();S.lp=Date.now();acoesRapidas(c.dataset.id)})})();
-function folha(html){fechaFolha();let f=document.createElement('div');f.className='folha';f.id='folha';f.innerHTML=`<div class="box">${html}<div class="gr"><button class="op can" onclick="fechaFolha()">Cancelar</button></div></div>`;f.addEventListener('click',e=>{if(e.target===f)fechaFolha()});document.body.appendChild(f)}
+function folha(html){fechaFolha();$('msg')?.classList.remove('on');let f=document.createElement('div');f.className='folha';f.id='folha';f.innerHTML=`<div class="box">${html}<div class="gr"><button class="op can" onclick="fechaFolha()">Cancelar</button></div></div>`;f.addEventListener('click',e=>{if(e.target===f)fechaFolha()});document.body.appendChild(f)}
 function fechaFolha(){$('folha')?.remove()}
 const achaCartao=id=>cartoes().find(x=>String(x.id)===String(id));
 const chaveDe=c=>String(c.id).startsWith('n')?String(c.id):'e'+c.id;
 function cabecalho(c){return `<div class="tt"><b>${esc(orc(c.numero_orcamento))}</b>${esc(nomeAtiv(c))} · ${esc(diaLongo(c.data_atividade))}</div>`}
-function acoesRapidas(id){let c=achaCartao(id);if(!c)return;if(String(c.id).startsWith('s')){msg('Cartão novo enviado: aguardando o administrador confirmar no Painel.');return}
+function acoesRapidas(id){let c=achaCartao(id);if(!c)return;if(String(c.id).startsWith('s')){opcoesEnviado(id);return}
  if(!edita()||c.feriado){folha(`<div class="gr">${cabecalho(c)}<button class="op" onclick="fechaFolha();editar('${c.id}')">Abrir cartão</button></div>`);return}
  if(c._st==='ex'){folha(`<div class="gr">${cabecalho(c)}<button class="op" onclick="fechaFolha();desfazerRapido('${c.id}')">Desfazer exclusão</button><button class="op" onclick="fechaFolha();editar('${c.id}')">Abrir cartão</button></div>`);return}
  folha(`<div class="gr">${cabecalho(c)}<button class="op" onclick="menuStatus('${c.id}')">Mudar status…</button><button class="op" onclick="moverRapido('${c.id}',1)">Mover para o dia seguinte</button><button class="op" onclick="escolherData('${c.id}','mover')">Mover para outra data…</button><button class="op" onclick="escolherData('${c.id}','duplicar')">Duplicar para outra data…</button><button class="op" onclick="fechaFolha();editar('${c.id}')">Abrir cartão</button><button class="op dan" onclick="excluirRapido('${c.id}')">Excluir</button></div>`)}
@@ -354,6 +354,19 @@ async function duplicarRapido(id,d){let c=achaCartao(id);S.pend['n'+Date.now()]=
 async function excluirRapido(id){let c=achaCartao(id);let key=chaveDe(c);fechaFolha();if(key.startsWith('n')){if(!confirm('Descartar este cartão novo?'))return;delete S.pend[key]}else{if(!confirm('Marcar este cartão para excluir? Só será excluído depois que o administrador confirmar no Painel.'))return;let orig=S.dados.cartoes.find(x=>x.id===+key.slice(1));S.pend[key]={tipo:'excluir',id:orig.id,base_atualizado_em:orig.atualizado_em,antes:base(orig)}}await salvarPend();atualizar()}
 async function desfazerRapido(id){let c=achaCartao(id);delete S.pend[chaveDe(c)];await salvarPend();atualizar();msg('Exclusão desfeita.')}
 
+/* ---------- cartão novo já enviado: reabrir o envio (só OneDrive direto e antes da revisão) ---------- */
+function loteDoCartao(id){let m=String(id).match(/^s(\d+)_/);return m?+m[1]:-1}
+function opcoesEnviado(id){let c=achaCartao(id),i=loteDoCartao(id),l=S.enviadas[i];if(!c||!l)return;let n=Object.keys(l.itens).length;
+ let pode=origem()==='onedrive'&&odLogado()&&odPasta()&&l.arq;
+ folha(`<div class="gr">${cabecalho(c)}<div class="tt" style="border:0">Enviado em ${esc(quando(l.em))}. Aguardando o administrador confirmar no Painel.</div>${pode?`<button class="op" onclick="reabrirEnvio(${i})">Reabrir envio para editar</button>`:''}</div>${pode?`<div class="tt" style="background:none;border:0;padding:0 10px 8px">O arquivo sai do OneDrive e ${n===1?'a alteração volta':'as '+n+' alterações desse envio voltam'} para a lista de pendentes. Depois de editar, envie de novo.</div>`:`<div class="tt" style="background:none;border:0;padding:0 10px 8px">${origem()==='onedrive'?'Entre na conta Microsoft para poder reabrir o envio.':'No modo Arquivo não dá para reabrir: o arquivo já foi salvo por você. Peça ao administrador para recusar e crie de novo.'}</div>`}`)}
+async function reabrirEnvio(i){let l=S.enviadas[i];if(!l)return;fechaFolha();if(!navigator.onLine){msg('Sem internet agora.');return}
+ let pa=odPasta();msg('Reabrindo o envio…',15000);let r;
+ try{r=await odGraph(`/drives/${pa.d}/items/${pa.id}:/${encodeURIComponent(l.arq)}`,{method:'DELETE'},true)}catch(e){msg('OneDrive: '+e.message,6000);return}
+ if(r.status===404){msg('O administrador já revisou esse envio (ou o arquivo não está mais na pasta). Toque em Atualizar para ver o resultado.',7000);return}
+ if(!r.ok&&r.status!==204){msg('Não foi possível reabrir (HTTP '+r.status+'). Tente de novo.',6000);return}
+ for(let [k,p] of Object.entries(l.itens)){if(!S.pend[k])S.pend[k]=p}
+ S.enviadas.splice(i,1);await salvarPend();atualizar();msg('Envio reaberto: edite e envie de novo.',5000)}
+
 /* ---------- cartão ---------- */
 let ED=null;
 /* valores comerciais: só vêm na cópia de quem altera (modo edição); somente leitura no app */
@@ -361,7 +374,7 @@ const brl=v=>v==null||v===''?'—':Number(v).toLocaleString('pt-BR',{style:'curr
 function valoresDe(num){let n=String(num||'').trim();if(!n)return null;let c=S.dados.cartoes.find(x=>String(x.numero_orcamento)===n&&('valor_estimado' in x));return c?{e:c.valor_estimado,p:c.valor_proposta}:null}
 function valoresHtml(num){if(!edita())return'';let v=valoresDe(num);if(!v)return'';return `<div class="sec">Valores do orçamento</div><div class="grupo"><div class="lin"><label>Estimado</label><span class="val">${esc(brl(v.e))}</span></div><div class="lin"><label>Proposta</label><span class="val">${esc(brl(v.p))}</span></div></div><div class="nota">Somente leitura: os valores são alterados no módulo Orçamentos do Painel.</div>`}
 function mostraValores(){let el=$('valoresCard');if(el)el.innerHTML=valoresHtml(ED.numero_orcamento)}
-function editar(id){if(id!==null&&String(id).startsWith('s')){msg('Cartão novo enviado: aguardando o administrador confirmar no Painel.');return}let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:null,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
+function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);return}let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:null,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
  let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value;${campo==='etapa_id'?'pintaCor()':''}">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
  let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" onclick="togg('${campo}',${x.id},this)">${esc(x.nome)}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
  let t=document.createElement('div');t.className='tela'+(pode?'':' ro');t.id='telaCard';
