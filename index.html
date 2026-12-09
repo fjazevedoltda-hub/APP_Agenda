@@ -180,7 +180,9 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 'use strict';
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
-const APP_VER='1.3.18';
+const APP_NOME='Painel Agenda';
+const APP_VER='1.3.19';
+const APP_DATA='2026-12-09';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -416,15 +418,28 @@ function telaAjustes(){let d=S.dados,t=document.createElement('div');t.className
  ${d?`<div class="sec">Cópia da Agenda</div><div class="grupo"><div class="lin"><label>Usuário</label><span class="val">${esc(d.usuario?.nome||'')}</span></div><div class="lin"><label>Acesso</label><span class="val">${edita()?'Alterar':'Somente leitura'}</span></div><div class="lin"><label>Cópia de</label><span class="val">${esc(quando(d.gerado_em))}</span></div><div class="lin"><label>Cartões</label><span class="val">${d.cartoes.length}</span></div></div>`:''}
  ${ajustesOrigem()}
  <div class="sec">Segurança</div><div class="grupo"><div class="lin" id="linBio" style="display:none"><label style="flex:1">Desbloquear com Face ID</label><button class="tog${ls.get(K.bio)?' on':''}" type="button" aria-label="Desbloquear com Face ID" onclick="${ls.get(K.bio)?'bioDesativar()':'bioAtivar()'}"></button></div><div class="lin"><button class="acao" type="button" onclick="esquecerCodigo()">Esquecer o código neste iPhone</button></div></div><div class="nota" id="notaBio" style="display:none">Com o Face ID (ou Touch ID) ativado, o app abre sem digitar o código. O código fica guardado neste iPhone e só é usado depois que o Face ID confirmar que é você.</div>
- <div class="sec">App</div><div class="grupo"><div class="lin"><label>Versão</label><span class="val">${APP_VER}</span></div><div class="lin"><button class="acao" type="button" onclick="verificarAtualizacao()">Verificar atualização</button></div></div>
+ <div class="sec">App</div><div class="grupo"><div class="lin"><label>Versão</label><span class="val">${APP_VER}</span></div><div class="lin"><button class="acao" type="button" onclick="telaSobre()" style="display:flex;align-items:center;justify-content:space-between"><span>Sobre o aplicativo</span><span class="seta">${IC.seta}</span></button></div></div>
  </div>`;document.body.appendChild(t);bioDisponivel().then(ok=>{if(ok&&(S.codigo||ls.get(K.bio))){$('linBio').style.display='';$('notaBio').style.display=''}})}
+function fmtDataVer(s){if(!s)return'';return /^\d{4}-\d{2}-\d{2}$/.test(s)?br(s):s}
+function sobreStatus(){if(UPD.st==='chk')return'Verificando…';if(UPD.st==='ok')return'Versão atualizada';if(UPD.st==='disp')return`Nova versão disponível (${UPD.versao})`;if(UPD.st==='pronta')return'Atualização pronta para instalar';if(UPD.st==='off')return'Offline — sem conexão para verificar';return'Ainda não verificado'}
+function sobreCorpoHtml(){let dtVer=APP_DATA||(UPD.versao===APP_VER?UPD.data:'');
+ let temDisp=(UPD.st==='disp'||UPD.st==='pronta')&&UPD.versao&&UPD.versao!==APP_VER;
+ let nota=temDisp&&UPD.novidades?`<div class="nota">${esc(UPD.novidades)}</div>`:UPD.st==='disp'?'<div class="nota">Baixando os arquivos da nova versão em segundo plano…</div>':UPD.st==='off'?'<div class="nota">Sem internet no momento. O aplicativo continua funcionando offline com a versão instalada.</div>':'';
+ return `<div class="sec">Aplicativo</div><div class="grupo"><div class="lin"><label>Nome</label><span class="val">${esc(APP_NOME)}</span></div><div class="lin"><label>Versão</label><span class="val">${esc(APP_VER)}</span></div>${dtVer?`<div class="lin"><label style="flex:0 0 auto">Data da versão</label><span class="val">${esc(fmtDataVer(dtVer))}</span></div>`:''}</div>
+ <div class="sec">Atualizações</div><div class="grupo"><div class="lin"><label style="flex:0 0 auto">Situação</label><span class="val">${esc(sobreStatus())}</span></div>${temDisp?`<div class="lin"><label>Disponível</label><span class="val">${esc(UPD.versao)}${UPD.data?' · '+esc(fmtDataVer(UPD.data)):''}</span></div>`:''}${UPD.em?`<div class="lin"><label style="flex:0 0 auto">Última checagem</label><span class="val">${esc(quando(new Date(UPD.em).toISOString()))}</span></div>`:''}</div>${nota}
+ <div class="botoes"><button class="btn pri" type="button" onclick="verificarAtualizacao()"${UPD.st==='chk'?' disabled':''}>${UPD.st==='chk'?'Verificando…':'Verificar atualizações'}</button>${UPD.st==='pronta'&&swReg&&swReg.waiting?'<button class="btn" type="button" onclick="atualizarApp()">Atualizar aplicativo</button>':''}</div>`}
+function renderSobre(){let c=$('sobreCorpo');if(c)c.innerHTML=sobreCorpoHtml()}
+function voltarSobre(){if($('telaAjustes'))$('telaSobre')?.remove();else fecharTela()}
+function telaSobre(){$('telaSobre')?.remove();let t=document.createElement('div');t.className='tela';t.id='telaSobre';
+ t.innerHTML=`<div class="nav"><button onclick="voltarSobre()">${IC.voltar} Ajustes</button><b>Sobre o aplicativo</b><span></span></div><div class="corpo" id="sobreCorpo">${sobreCorpoHtml()}</div>`;
+ document.body.appendChild(t)}
 function esquecerCodigo(){ls.del(K.cod);ls.del(K.bio);msg('Código esquecido: o app vai pedir o código na próxima abertura.');if($('telaAjustes')){fecharTela();telaAjustes()}}
 /* ---- Face ID / Touch ID: o código fica guardado neste iPhone e só é usado depois da biometria */
 async function bioDisponivel(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 async function bioAtivar(){if(!S.codigo){msg('Abra a Agenda com o código antes.');return}try{let uid=crypto.getRandomValues(new Uint8Array(16));let cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Painel Agenda'},user:{id:uid,name:'painel-agenda',displayName:S.dados?.usuario?.nome||'Painel Agenda'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});ls.set(K.bio,b64(cred.rawId));ls.set(K.cod,S.codigo);msg('Face ID ativado: o app vai abrir com o seu rosto ou digital.')}catch(e){msg(e.name==='NotAllowedError'?'Face ID não foi ativado.':'Este aparelho não permitiu ativar o Face ID.')}fecharTela();telaAjustes()}
 function bioDesativar(){ls.del(K.bio);msg('Face ID desativado. O código continua lembrado; use “Esquecer o código” para apagá-lo.');fecharTela();telaAjustes()}
 async function bioVerificar(){try{let id=ls.get(K.bio);if(!id)return false;await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(id)}],userVerification:'required',timeout:60000}});return true}catch(e){return false}}
-async function verificarAtualizacao(){try{let r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});let v=await r.json();if(v.versao&&v.versao!==APP_VER)checarVersao();else msg('Você já está na versão mais recente ('+APP_VER+').')}catch(e){msg('Sem internet para verificar agora.')}}
+async function verificarAtualizacao(){await checarVersao(true)}
 
 /* ---------- OneDrive direto (Microsoft Graph, login com a conta Microsoft da empresa) ----------
    Login OAuth 2.0 com PKCE, sem servidor e sem segredo. Os IDs vêm de onedrive.json (publicado junto com o app)
@@ -501,14 +516,22 @@ async function esquecerEnviadas(){if(!confirm('Parar de mostrar as alterações 
 
 /* ---------- atualização do app ---------- */
 let swReg=null;
-async function checarVersao(){try{let r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;let v=await r.json();if(v.versao&&v.versao!==APP_VER){$('novaVersaoTxt').textContent=`(${APP_VER} → ${v.versao})${v.novidades?': '+v.novidades:''}`;$('novaVersao').style.display='block';if(swReg)swReg.update().catch(()=>{})}}catch(e){}}
+let UPD={st:'idle',versao:'',data:'',novidades:'',em:0};
+function observarSw(r){if(!r)return;const vigia=w=>{if(!w||w._vig)return;w._vig=1;const fn=()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){UPD.st='pronta';renderSobre()}};fn();w.addEventListener('statechange',fn)};if(r.waiting){UPD.st='pronta';renderSobre()}if(r.installing)vigia(r.installing);r.addEventListener('updatefound',()=>vigia(r.installing))}
+async function checarVersao(manual){if(UPD.st==='chk')return;UPD.st='chk';renderSobre();
+ if(!navigator.onLine){UPD.st=swReg&&swReg.waiting?'pronta':'off';UPD.em=Date.now();renderSobre();if(manual)msg('Sem internet para verificar agora.');return}
+ try{let r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);let v=await r.json();UPD.em=Date.now();UPD.versao=v.versao||APP_VER;UPD.data=v.data||'';UPD.novidades=v.novidades||'';
+  if(v.versao&&v.versao!==APP_VER){UPD.st=swReg&&swReg.waiting?'pronta':'disp';$('novaVersaoTxt').textContent=`(${APP_VER} → ${v.versao})${v.novidades?': '+v.novidades:''}`;$('novaVersao').style.display='block';if(swReg)swReg.update().then(()=>{if(swReg.waiting){UPD.st='pronta';renderSobre()}}).catch(()=>{})}
+  else{UPD.st=swReg&&swReg.waiting?'pronta':'ok';if(manual&&UPD.st==='ok')msg('Você já está na versão mais recente ('+APP_VER+').')}
+ }catch(e){UPD.st=swReg&&swReg.waiting?'pronta':'off';UPD.em=Date.now();if(manual)msg('Sem internet para verificar agora.')}
+ renderSobre()}
 async function atualizarApp(){$('novaVersaoTxt').textContent='atualizando…';try{if(swReg){await swReg.update();let w=swReg.waiting||swReg.installing;if(w){w.postMessage('atualizar');setTimeout(()=>location.reload(),1500);return}}}catch(e){}if('caches' in window){for(let k of await caches.keys())await caches.delete(k)}location.reload()}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});
 setInterval(checarVersao,30*60*1000);
 
 /* ---------- início ---------- */
-(async function(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});setTimeout(checarVersao,1500);try{let r=await fetch('onedrive.json?t='+Date.now(),{cache:'no-store'});if(r.ok){let j=await r.json();if(j.clientId&&j.tenantId)ODCFG_SITE=j}}catch(e){}await odRetornoLogin();let raw=ls.get(K.env);if(raw){try{let env=JSON.parse(raw);let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)}. Digite o seu código para abrir.`);if(r&&r.dados.formato==='painel-agenda-celular'){S.env=env;S.dados=r.dados;S.codigo=r.codigo;await carregarPend()}}catch(e){}}render();if(origem()==='onedrive'&&odLogado()){if(!odPasta()){if(S.odPosLogin)odEscolherPasta()}else odVerificar(false)}})();
+(async function(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;observarSw(r)}).catch(()=>{});setTimeout(checarVersao,1500);try{let r=await fetch('onedrive.json?t='+Date.now(),{cache:'no-store'});if(r.ok){let j=await r.json();if(j.clientId&&j.tenantId)ODCFG_SITE=j}}catch(e){}await odRetornoLogin();let raw=ls.get(K.env);if(raw){try{let env=JSON.parse(raw);let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)}. Digite o seu código para abrir.`);if(r&&r.dados.formato==='painel-agenda-celular'){S.env=env;S.dados=r.dados;S.codigo=r.codigo;await carregarPend()}}catch(e){}}render();if(origem()==='onedrive'&&odLogado()){if(!odPasta()){if(S.odPosLogin)odEscolherPasta()}else odVerificar(false)}})();
 </script>
 </body>
 </html>
