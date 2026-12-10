@@ -170,6 +170,13 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 #codigo{width:100%;height:50px;font-size:22px;letter-spacing:4px;text-transform:uppercase;border:1px solid var(--linha);border-radius:12px;padding:0 12px;background:var(--sup2);text-align:center}
 .linha{display:flex;gap:8px}.linha>.btn{flex:1}
 #novaVersao{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:70;background:var(--sup);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--sub);font-size:13px;font-weight:600;opacity:0;transition:height .22s ease,opacity .18s ease}
+.ptr.drag{transition:none}
+.ptr.on{height:44px;opacity:1}
+.ptr-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;transition:transform .18s ease}
+.ptr.ready .ptr-ic{transform:rotate(180deg)}
+.ptr.load .ptr-ic{width:16px;height:16px;border:2px solid var(--linha);border-top-color:var(--acc);border-radius:50%;animation:ptrSpin .7s linear infinite;font-size:0;color:transparent}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -184,8 +191,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.3.20';
-const APP_DATA='2026-12-09';
+const APP_VER='1.3.21';
+const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -208,7 +215,7 @@ async function fechar(obj,codigo,meta={}){let salt=crypto.getRandomValues(new Ui
 function pedirCodigo(texto){return new Promise(res=>{$('dlgCodigoTxt').textContent=texto||'Digite o código pessoal que o administrador do Painel passou para você.';$('codigo').value='';$('codigoErr').textContent='';$('lembrar').checked=!!ls.get(K.cod);let d=$('dlgCodigo');d.showModal();setTimeout(()=>$('codigo').focus(),100);$('codOk').onclick=()=>{let v=$('codigo').value.trim();if(v.length<6){$('codigoErr').textContent='Digite o código completo.';return}d.close();res(v)};$('codCancelar').onclick=()=>{d.close();res(null)}})}
 async function desbloquear(env,motivo){let salvo=ls.get(K.cod);if(salvo&&ls.get(K.bio)&&!(await bioVerificar()))salvo=null;if(salvo){try{return {dados:await abrir(env,salvo),codigo:salvo}}catch(e){ls.del(K.cod);ls.del(K.bio)}}for(let i=0;i<5;i++){let c=await pedirCodigo(i?'Código não confere. Confira e digite de novo.':motivo);if(!c)return null;try{let dados=await abrir(env,c);if($('lembrar').checked)ls.set(K.cod,c.toUpperCase());else ls.del(K.cod);return {dados,codigo:c.toUpperCase()}}catch(e){}}return null}
 $('arq').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)return;let env;try{env=JSON.parse(await f.text())}catch(e){msg('Arquivo inválido. Escolha o arquivo agenda.painel da sua pasta.');return}await carregarEnvelope(env)};
-async function carregarEnvelope(env){if(env.formato!=='painel-agenda-cifrado'||!env.dados){msg('Este não é o arquivo agenda.painel gerado pelo Painel.');return}if(Object.keys(S.pend).length&&S.env&&env.gerado_em!==S.env.gerado_em&&!confirm('Você tem alterações que ainda não foram enviadas. Elas continuam guardadas e serão comparadas com a cópia nova. Continuar?'))return;let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)} para ${env.para||''}. Digite o seu código.`);if(!r)return;if(r.dados.formato!=='painel-agenda-celular'){msg('Arquivo não reconhecido.');return}S.env=env;S.dados=r.dados;S.codigo=r.codigo;if(!ls.set(K.env,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar a cópia; ela vale só até fechar o app.');await carregarPend();msg(`Agenda carregada: ${S.dados.cartoes.length} cartões.`);render();return true}
+async function carregarEnvelope(env,opts={}){if(env.formato!=='painel-agenda-cifrado'||!env.dados){msg('Este não é o arquivo agenda.painel gerado pelo Painel.');return}if(Object.keys(S.pend).length&&S.env&&env.gerado_em!==S.env.gerado_em&&!confirm('Você tem alterações que ainda não foram enviadas. Elas continuam guardadas e serão comparadas com a cópia nova. Continuar?'))return;let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)} para ${env.para||''}. Digite o seu código.`);if(!r)return;if(r.dados.formato!=='painel-agenda-celular'){msg('Arquivo não reconhecido.');return}S.env=env;S.dados=r.dados;S.codigo=r.codigo;if(!ls.set(K.env,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar a cópia; ela vale só até fechar o app.');await carregarPend();if(!opts.semMsgSucesso)msg(`Agenda carregada: ${S.dados.cartoes.length} cartões.`);render();return true}
 async function carregarPend(){S.pend={};S.enviadas=[];let raw=ls.get(K.pend);if(raw){try{let env=JSON.parse(raw);let p=await abrir(env,S.codigo);if(p.usuario===S.dados.usuario?.id){S.pend=p.itens||{};S.enviadas=p.enviadas||[]}}catch(e){}}if(podarEnviadas())await salvarPend()}
 /* Enviadas: ficam visíveis (marca "enviado") até chegar uma cópia do Painel que já as inclua. */
 function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return false;
@@ -277,6 +284,7 @@ let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).fil
 function render(){if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div><div class="faixa" id="faixa"></div></div>
+<div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
 <div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div>
 <main><div id="aviso"></div><div id="lista"></div></main>
 <nav class="abas" id="abas"></nav>`;
@@ -313,7 +321,7 @@ function listaHtml(lista,q){let semana=S.visao==='semana'&&!q;let seletor=q?'':`
 const somaDias=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const curto=s=>{let d=dt(s);return `${SEM[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`};
 function mudaVisao(v){S.visao=v;ls.set('pa_visao',v);atualizar()}
-function abrirCartao(id){if(Date.now()-S.lp<800)return;editar(id)}
+function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
 function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'é de ontem':`tem ${Math.floor(h/24)} dias`;el.innerHTML=`<div class="aviso"><span>Esta cópia ${txt} (${esc(quando(S.dados.gerado_em))}). ${origem()==='onedrive'?'Procure a mais recente no OneDrive.':'Abra a mais recente para ver as últimas mudanças.'}</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
 function mesDe(s){let d=dt(s);let m=MESES[d.getMonth()];return `${m[0].toUpperCase()+m.slice(1)} de ${d.getFullYear()}`}
@@ -323,7 +331,72 @@ function selDia(s){let dir=s>S.dia?1:-1;if(s===S.dia)return;S.dia=s;atualizar({c
 function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();let dir=h>S.dia?1:-1;S.dia=h;atualizar({centralizar:'smooth',anim:h===S.dia?0:dir})}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
 function mudaDia(n){let passo=S.visao==='semana'?7:1;let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
-(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
+(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||document.querySelector('.tela,.folha,dialog[open]')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(PTR.pulling||Date.now()-PTR.lastEnd<100)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
+
+/* ---------- puxar para atualizar a agenda (Safari/PWA no iPhone) ---------- */
+const PTR={tracking:false,pulling:false,ready:false,busy:false,x0:0,y0:0,lastEnd:0,LIM:54};
+function ptrScrollTopo(){let se=document.scrollingElement;return (se?se.scrollTop:(window.scrollY||window.pageYOffset||0))<=1}
+function ptrUi(estado,p){
+ let el=$('ptr'),ic=$('ptrIc'),tx=$('ptrTxt');if(!el)return;
+ if(estado==='drag'){
+  let ready=p>=PTR.LIM;
+  el.classList.remove('on','load');el.classList.add('drag');el.classList.toggle('ready',ready);
+  el.style.height=p+'px';el.style.opacity=String(Math.min(1,p/36));
+  if(ic)ic.textContent='↓';
+  if(tx)tx.textContent=ready?'Solte para atualizar':'Puxe para atualizar';
+ }else if(estado==='load'){
+  el.classList.remove('drag','ready');el.style.height='';el.style.opacity='';el.classList.add('on','load');
+  if(ic)ic.textContent='';
+  if(tx)tx.textContent='Verificando agenda…';
+ }else{
+  el.classList.remove('drag','ready','on','load');el.style.height='';el.style.opacity='';
+  if(ic)ic.textContent='↓';
+  if(tx)tx.textContent='Puxe para atualizar';
+ }
+}
+function ptrReset(){PTR.tracking=false;PTR.pulling=false;PTR.ready=false;if(!PTR.busy)ptrUi('idle')}
+async function puxarAtualizarAgenda(){
+ if(PTR.busy)return;
+ PTR.busy=true;
+ try{await odVerificar(true,{ptr:true})}finally{PTR.busy=false;ptrReset()}
+}
+(function(){
+ document.addEventListener('touchstart',e=>{
+  if(PTR.busy||!S.dados||!$('ptr'))return;
+  if(document.querySelector('.tela,.folha,dialog[open]'))return;
+  if(e.touches.length!==1)return;
+  let t=e.touches[0];
+  if(t.clientX<20||t.clientX>window.innerWidth-20)return;
+  if(e.target.closest('input,select,textarea,button,a,.topo,.faixa,.abas,.tela,.folha,dialog'))return;
+  if(!ptrScrollTopo())return;
+  PTR.tracking=true;PTR.pulling=false;PTR.ready=false;PTR.x0=t.clientX;PTR.y0=t.clientY;
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!PTR.tracking||PTR.busy)return;
+  if(e.touches.length!==1||document.querySelector('.tela,.folha,dialog[open]')){ptrReset();return}
+  if(!ptrScrollTopo()&&!PTR.pulling){PTR.tracking=false;return}
+  let t=e.touches[0],dx=t.clientX-PTR.x0,dy=t.clientY-PTR.y0;
+  if(!PTR.pulling){
+   if(dy<0||Math.abs(dx)>Math.abs(dy)){PTR.tracking=false;return}
+   if(dy<8)return;
+   if(dy<=Math.abs(dx)*1.2){PTR.tracking=false;return}
+   PTR.pulling=true;
+   if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.activeElement.blur();
+  }
+  if(e.cancelable)e.preventDefault();
+  let p=Math.max(0,Math.min(84,Math.round((dy-8)*0.55)));
+  PTR.ready=p>=PTR.LIM;
+  ptrUi('drag',p);
+ },{passive:false});
+ document.addEventListener('touchend',()=>{
+  if(!PTR.tracking)return;
+  let deve=PTR.pulling&&PTR.ready&&!PTR.busy;
+  if(PTR.pulling)PTR.lastEnd=Date.now();
+  PTR.tracking=false;PTR.pulling=false;PTR.ready=false;
+  if(deve)puxarAtualizarAgenda();else ptrReset();
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>ptrReset(),{passive:true});
+})();
 
 /* ---------- filtro de etapas (várias) ---------- */
 function rotuloEtapas(){let b=$('selEtapa');if(!b)return;let n=S.fEtapas.length;b.textContent=!n?'Etapas':n===1?nome('etapas',S.fEtapas[0]):`Etapas (${n})`;b.classList.toggle('on',!!n)}
@@ -478,13 +551,61 @@ async function odAcesso(){let t=jget(OD.tok);if(!t)throw new Error('Entre com a 
 async function odGraph(path,opt={},bruto){let tk=await odAcesso();let r=await fetch('https://graph.microsoft.com/v1.0'+path,{...opt,headers:{Authorization:'Bearer '+tk,...(opt.headers||{})}});if(bruto)return r;if(r.status===404){let e=new Error('não encontrado');e.st=404;throw e}if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error?.message||('HTTP '+r.status))}return r.status===204?null:r.json()}
 function odSair(semPergunta){if(!semPergunta&&!confirm('Sair da conta Microsoft neste iPhone? A Agenda já aberta continua no iPhone.'))return;[OD.tok,OD.conta,OD.mod].forEach(k=>ls.del(k));S.odNova=null;msg('Saiu da conta Microsoft.');fecharTela();telaAjustes()}
 /* verifica se há agenda.painel mais nova na pasta escolhida */
-async function odVerificar(manual){if(!odLogado()||!odPasta()){if(manual)abrirCopia();return}if(!navigator.onLine){if(manual)msg('Sem internet agora.');return}
- let pa=odPasta();try{if(manual)msg('Procurando no OneDrive…',15000);let it=await odGraph(`/drives/${pa.d}/items/${pa.id}:/agenda.painel`);
-  let novo=!S.dados||it.lastModifiedDateTime!==ls.get(OD.mod);S.odNova=novo?{mod:it.lastModifiedDateTime,url:it['@microsoft.graph.downloadUrl']}:null;
-  if(manual){if(novo)await odCarregar();else msg('Você já está com a cópia mais recente ('+quando(it.lastModifiedDateTime)+').')}
-  else if(novo&&!S.dados)await odCarregar();else if(S.dados)avisoCopia()}
- catch(e){if(manual||!S.dados)msg(e.st===404?'Não achei agenda.painel na pasta '+pa.nome+'. Escolha outra pasta em Ajustes.':'OneDrive: '+e.message,6000)}}
-async function odCarregar(){let n=S.odNova;if(!n){odVerificar(true);return}try{msg('Baixando do OneDrive…',15000);let r=await fetch(n.url);if(!r.ok)throw new Error('HTTP '+r.status);let env=JSON.parse(await r.text());S.odNova=null;if(await carregarEnvelope(env))ls.set(OD.mod,n.mod);else avisoCopia()}catch(e){msg('Não foi possível baixar: '+e.message,6000)}}
+async function odVerificar(manual,opts={}){
+ let ptr=!!opts.ptr;
+ if(odVerificar._emCurso){if(!ptr&&manual)msg('Verificação da agenda já em andamento.');return odVerificar._emCurso}
+ const run=(async()=>{
+  if(ptr&&origem()!=='onedrive'){msg('Modo arquivo local: não há acesso automático ao arquivo. Selecione novamente o arquivo em Abrir cópia.',5000);return}
+  if(!odCfg()){if(ptr)msg('OneDrive não configurado. Informe os IDs em Ajustes › Origem da agenda.',5000);else if(manual)abrirCopia();return}
+  if(!odLogado()||!odPasta()){if(ptr)msg(!odLogado()?'Entre com a conta Microsoft em Ajustes › Origem da agenda.':'Escolha a pasta do OneDrive em Ajustes › Origem da agenda.',5000);else if(manual)abrirCopia();return}
+  if(!navigator.onLine){if(ptr)msg('Sem conexão com a internet. Os dados atuais foram mantidos.',4500);else if(manual)msg('Sem internet agora.');return}
+  let pa=odPasta();
+  try{
+   if(ptr)ptrUi('load');else if(manual)msg('Procurando no OneDrive…',15000);
+   let it=await odGraph(`/drives/${pa.d}/items/${pa.id}:/agenda.painel`);
+   let novo=!S.dados||it.lastModifiedDateTime!==ls.get(OD.mod);
+   S.odNova=novo?{mod:it.lastModifiedDateTime,url:it['@microsoft.graph.downloadUrl']}:null;
+   if(ptr){
+    if(novo)await odCarregar({ptr:true});
+    else{avisoCopia();msg('Agenda atualizada. Nenhuma alteração encontrada.',4000)}
+   }else if(manual){
+    if(novo)await odCarregar();else msg('Você já está com a cópia mais recente ('+quando(it.lastModifiedDateTime)+').');
+   }else if(novo&&!S.dados)await odCarregar();
+   else if(S.dados)avisoCopia();
+  }catch(e){
+   if(ptr){
+    if(!navigator.onLine)msg('Sem conexão com a internet. Os dados atuais foram mantidos.',4500);
+    else msg(e.st===404?'Não achei agenda.painel na pasta '+pa.nome+'. Os dados atuais foram mantidos.':'Não foi possível verificar a agenda: '+e.message+'. Os dados atuais foram mantidos.',6000);
+   }else if(manual||!S.dados){
+    msg(e.st===404?'Não achei agenda.painel na pasta '+pa.nome+'. Escolha outra pasta em Ajustes.':'OneDrive: '+e.message,6000);
+   }
+  }
+ })();
+ odVerificar._emCurso=run;
+ try{return await run}finally{odVerificar._emCurso=null}
+}
+async function odCarregar(opts={}){
+ let ptr=!!opts.ptr,n=S.odNova;
+ if(!n)return odVerificar(true,opts);
+ try{
+  if(!ptr)msg('Baixando do OneDrive…',15000);
+  let r=await fetch(n.url);if(!r.ok)throw new Error('HTTP '+r.status);
+  let env=JSON.parse(await r.text());
+  if(ptr&&S.env&&env.formato==='painel-agenda-cifrado'&&env.dados&&env.gerado_em===S.env.gerado_em&&env.dados===S.env.dados){
+   ls.set(OD.mod,n.mod);S.odNova=null;avisoCopia();msg('Agenda atualizada. Nenhuma alteração encontrada.',4000);return true;
+  }
+  S.odNova=null;
+  let ok=await carregarEnvelope(env,ptr?{semMsgSucesso:true}:{});
+  if(ok){ls.set(OD.mod,n.mod);if(ptr)msg('Agenda atualizada com sucesso.',4000);return true}
+  avisoCopia();return false;
+ }catch(e){
+  if(ptr){
+   if(!navigator.onLine)msg('Sem conexão com a internet. Os dados atuais foram mantidos.',4500);
+   else msg('Não foi possível baixar a agenda: '+e.message+'. Os dados atuais foram mantidos.',6000);
+  }else msg('Não foi possível baixar: '+e.message,6000);
+  return false;
+ }
+}
 async function odGravar(nome,texto){let pa=odPasta();return odGraph(`/drives/${pa.d}/items/${pa.id}:/${encodeURIComponent(nome)}:/content`,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:texto})}
 /* escolher a pasta: Meus arquivos ou Compartilhados comigo */
 function odEscolherPasta(){fecharTela();let t=document.createElement('div');t.className='tela';t.id='telaPasta';t.innerHTML=`<div class="nav"><button onclick="odPilhaVolta()">${IC.voltar} <span id="pVolta">Ajustes</span></button><b id="pTit">Escolher pasta</b><span></span></div><div class="corpo"><div class="nota" style="margin-top:4px">Escolha a pasta onde o Painel grava <b>agenda.painel</b> para você.</div><div class="grupo" id="pLista"><div class="carr">Carregando…</div></div><div class="botoes" id="pBot"></div></div>`;document.body.appendChild(t);S.pilha=[];odPastaRaiz()}
