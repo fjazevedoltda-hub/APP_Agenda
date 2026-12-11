@@ -271,6 +271,8 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .titDia{flex-wrap:wrap;row-gap:8px}
 .titDia .visao button{white-space:nowrap}
 @media (max-width:430px){.titDia .visao{width:100%;display:flex}.titDia .visao button{flex:1}}
+/* V1.4.3: tela sendo arrastada para voltar */
+.tela.arrastando{box-shadow:-10px 0 28px rgba(0,0,0,.22);will-change:transform}
 </style>
 </head>
 <body>
@@ -286,7 +288,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.4.2';
+const APP_VER='1.4.3';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -990,6 +992,28 @@ async function pEnviar(){let ag=new Date(),hh=n=>String(n).padStart(2,'0');let n
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para marcar como enviado.'))await mover();return}catch(e){if(e.name==='AbortError')return}}
  let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();
  if(confirm('Arquivo gerado. Depois de salvá-lo na sua pasta do OneDrive, toque em OK para marcar como enviado.'))await mover()}
+
+
+/* ---------- V1.4.3: arrastar a tela para a direita volta (como o gesto "voltar" do iPhone) ----------
+   Vale para todas as telas que abrem por cima (Editar cartão, Enviar, Ajustes, pendência, Nova/Editar pendência).
+   Faz o mesmo que o botão do canto superior esquerdo (‹ Agenda, Cancelar…). Começando num campo de texto ou numa
+   faixa que rola para o lado, só vale a partir da borda esquerda da tela. */
+(function(){let G=null;
+ const topo=()=>{let ts=document.querySelectorAll('.tela');return ts[ts.length-1]||null};
+ const pular=el=>el.closest('input,textarea,select,[contenteditable],.faixa,.per,.visao,.seg,.segf,.ln');
+ document.addEventListener('touchstart',e=>{G=null;if(e.touches.length!==1)return;let t=topo();if(!t||!t.contains(e.target)||document.querySelector('.folha,dialog[open]'))return;
+  let x=e.touches[0].clientX;if(pular(e.target)&&x>28)return;G={t,x0:x,y0:e.touches[0].clientY,t0:Date.now(),on:false,dx:0}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!G)return;let dx=e.touches[0].clientX-G.x0,dy=e.touches[0].clientY-G.y0;
+  if(!G.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){G=null;return}if(dx>14&&dx>Math.abs(dy)*1.5){G.on=true;G.x0+=14;G.t.style.animation='none';G.t.style.transition='none';G.t.classList.add('arrastando')}else return}
+  G.dx=Math.max(0,e.touches[0].clientX-G.x0);G.t.style.transform=`translateX(${G.dx}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+ const fim=()=>{if(!G)return;let g=G;G=null;if(!g.on)return;let w=innerWidth,v=g.dx/Math.max(1,Date.now()-g.t0);
+  let fecha=g.dx>w*0.33||(v>0.5&&g.dx>60);g.t.style.transition='transform .2s ease-out';
+  if(fecha){g.t.style.transform=`translateX(${w}px)`;setTimeout(()=>{let b=g.t.querySelector('.nav button, .cabT button');if(b)b.click();else g.t.remove();
+    if(document.body.contains(g.t)){g.t.style.transition='none';g.t.style.transform='';g.t.classList.remove('arrastando')}},190)}
+  else{g.t.style.transform='';setTimeout(()=>{g.t.style.transition='';g.t.classList.remove('arrastando')},210)}};
+ document.addEventListener('touchend',fim);
+ document.addEventListener('touchcancel',()=>{if(G&&G.on){G.t.style.transition='transform .2s ease-out';G.t.style.transform='';G.t.classList.remove('arrastando')}G=null});
+})();
 
 /* ---------- atualização do app ---------- */
 let swReg=null;

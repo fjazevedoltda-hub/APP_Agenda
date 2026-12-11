@@ -68,3 +68,4 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
 - 1.4.1: nas Pendências, as mesmas opções de atualização da Agenda — **puxar para atualizar**, aviso “Há uma cópia mais
   nova no OneDrive” com **Carregar**, aviso de **cópia antiga** (mais de 24 h) e Ajustes › “Procurar cópia mais nova”.
 - 1.4.2: Agenda e Pendências com o mesmo seletor de período: **Dia, 7, 15 ou 30 dias** (a escolha fica lembrada).
+- 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
