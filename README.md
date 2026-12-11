@@ -52,3 +52,18 @@ Com os dois IDs em mãos, há duas formas de configurar:
 Em Ajustes › Origem da agenda › OneDrive direto, escolha **Conta pessoal** e cole só o ID do aplicativo. O cadastro do app é feito com a sua conta pessoal (Outlook/Hotmail), com a opção “Contas pessoais da Microsoft” e a plataforma SPA com o endereço do app como URI de redirecionamento. Para publicar para todos, `onedrive.json` aceita `"tenantId": "consumers"`.
 
 O modo **Arquivo** funciona com qualquer OneDrive, pessoal ou da empresa, sem cadastro.
+
+## Pendências (versão 1.4.0)
+
+A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** no iPhone, com o **mesmo código** da Agenda.
+
+- O arquivo `pendencias.painel` é gravado na mesma pasta da `agenda.painel` pela estação do administrador
+  (Pendências de Orçamentos 1.8.0 › Configurações › Pendências no celular). Modo OneDrive: “Atualizar” busca sozinho;
+  modo Arquivo: “Abrir cópia” › escolha `pendencias.painel`.
+- No celular: Meu dia / Todas (7, 15 ou 30 dias), marcar passos, registrar atualizações, concluir ou pedir conclusão,
+  confirmar ou devolver, criar e editar pendências.
+- “Enviar” grava `pendencias_alteracoes_*.painel` na pasta (cifrado com o código). As alterações **entram direto** nas
+  Pendências quando o computador do administrador ler o arquivo (em geral até 15 min); o resultado aparece em “Enviar”.
+- Nada muda na Agenda: as alterações da Agenda continuam passando pela revisão do administrador no Painel.
+- 1.4.1: nas Pendências, as mesmas opções de atualização da Agenda — **puxar para atualizar**, aviso “Há uma cópia mais
+  nova no OneDrive” com **Carregar**, aviso de **cópia antiga** (mais de 24 h) e Ajustes › “Procurar cópia mais nova”.
