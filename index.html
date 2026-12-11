@@ -196,6 +196,15 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .pc .et{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--et);color:#3b3b3b}
 .pc .pz.late{color:#c2410c;font-weight:700}.pc .pr{color:#d22f27;font-weight:700}.pc .sol{color:var(--ok);font-weight:600}
 .pc .seta{color:var(--muted);opacity:.7;flex:none}
+/* V1.5.0: organização por orçamento — cabeçalho nº + projeto; passo com responsável */
+.on{font-weight:800}.onm{font-weight:600}.oas{font-weight:600;font-size:13.5px;margin-top:2px;color:var(--sub)}
+.pc .tt .on{font-size:16px}
+.pchip{display:inline-block;font-size:11px;font-weight:600;color:#475569;background:#eef2f6;border-radius:999px;padding:0 7px;margin-left:5px;white-space:nowrap;vertical-align:1px}
+.pchip.eu{background:#ffedd5;color:#9a3412}
+.ps label.meu span.tx2{font-weight:650}
+.pq select.lr,.pbox select.lr{flex:none;max-width:118px;border:0;background:#f6f3f1;border-radius:8px;padding:4px;font-size:12px;color:#4b5563}
+.pbox .ln .ln2{flex-basis:100%;display:flex;gap:6px;padding-left:22px}
+.pbox .ln .ln2 .lr{flex:1;max-width:none}
 .ps{border-top:.5px solid var(--linha);padding:4px 12px 8px}
 .ps label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;cursor:pointer}
 .ps .ck{width:22px;height:22px;border-radius:50%;border:2px solid #b8bec8;flex:none;display:grid;place-items:center}
@@ -325,7 +334,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.4.5';
+const APP_VER='1.5.0';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -908,7 +917,7 @@ function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="me
 function pVis(v){P.vis=v;ls.set(KP.vis,v);renderPend()}
 function pPer(n){P.per=n;ls.set(KP.per,String(n));renderPend()}
 function pLista(){let eu=pEu(),q=normTxt(P.busca),hj=pHoje(),fim=somaDias(hj,P.per-1);
- let base=pVista().filter(p=>(P.vis==='todas'||pResps(p).includes(eu)||pAguardaMinha(p))&&(!q||normTxt([p.titulo,p.numero_orcamento,p.projeto_nome,p.etapa,p.categoria,...pPassos(p).map(a=>a.texto),...pResps(p).map(pNome)].join(' ')).includes(q)));
+ let base=pVista().filter(p=>(P.vis==='todas'||pResps(p).includes(eu)||pAguardaMinha(p))&&(!q||normTxt([pNomeP(p),p.numero_orcamento,p.projeto_nome,p.etapa,p.categoria,...pPassos(p).map(a=>a.texto),...pResps(p).map(pNome)].join(' ')).includes(q)));
  let ab=base.filter(p=>p.status!=='concluida'&&!(p.status==='solicitada'&&pAguardaMinha(p)));
  ab.sort((a,b)=>(pAtrasada(a)?0:1)-(pAtrasada(b)?0:1)||({alta:0,media:1,baixa:2}[a.prioridade]??1)-({alta:0,media:1,baixa:2}[b.prioridade]??1)||(pProx(a)||'9').localeCompare(pProx(b)||'9'));
  let G=[['Aguardando sua confirmação','conf',base.filter(pAguardaMinha)],['Atrasadas','late',ab.filter(pAtrasada)],['Para hoje','',ab.filter(p=>!pAtrasada(p)&&pProx(p)===hj)],
@@ -919,16 +928,25 @@ function pLista(){let eu=pEu(),q=normTxt(P.busca),hj=pHoje(),fim=somaDias(hj,P.p
  let tit=P.per===1?esc(diaLongo(hj)):`${esc(curto(hj))} a ${esc(curto(fim))}`;
  $('plista').innerHTML=`<div class="titDia"><div class="info"><b>${tit}</b><span>${tot} pendência${tot===1?'':'s'}${nh?` · ${nh} para hoje`:''}${P.vis==='todas'?' · todas que você vê':''}</span></div>${seletor}</div>`+
   (tot?G.filter(g=>g[2].length).map(([t,c,l])=>`<div class="gt ${c}">${esc(t)}<i>${l.length}</i></div>${l.map(pCard).join('')}`).join(''):`<div class="vazio">${IC.cal}<b>Nenhuma pendência em aberto</b>${q?'Nada encontrado com essa busca.':'Toque em Nova para cadastrar uma.'}</div>`)}
-function pCard(p){let ps=pPassos(p),mostra=ps.slice(0,4),hj=pHoje(),eu=pEu();
+function pCard(p){let ps=pPassos(p),hj=pHoje(),eu=pEu();let mostra=[...ps.filter(a=>!a.feita),...ps.filter(a=>a.feita)].slice(0,5);
  let outros=pResps(p).filter(e=>e!==eu);
- return `<div class="pc" style="--et:${esc(p.vinculo==='projeto'?pCorEt(p.etapa):'#d7dce3')}" onclick="pDetalhe('${esc(p.id)}')"><div class="h"><div class="tx"><div class="tt">${esc(p.titulo)}</div>
- <div class="mm">${p.vinculo==='projeto'?`<span class="et">${esc(p.etapa)}</span><span>${esc(p.projeto_nome||p.numero_orcamento)}</span>`:`<span class="et">Diversa</span>${p.categoria?`<span>${esc(p.categoria)}</span>`:''}`}
+ return `<div class="pc" style="--et:${esc(p.vinculo==='projeto'?pCorEt(p.etapa):'#d7dce3')}" onclick="pDetalhe('${esc(p.id)}')"><div class="h"><div class="tx"><div class="tt">${pCab(p)}</div>
+ <div class="mm">${p.vinculo==='projeto'?`<span class="et">${esc(p.etapa)}</span>`:`${p.categoria?`<span>${esc(p.categoria)}</span>`:''}`}${ps.length?`<span>${ps.filter(a=>a.feita).length}/${ps.length} passos</span>`:''}
  ${p.prazo?`<span class="pz${p.prazo<hj&&p.status!=='concluida'?' late':''}">Prazo ${br(p.prazo).slice(0,5)}</span>`:''}${p.prioridade==='alta'?'<span class="pr">● Alta</span>':''}${p.status==='solicitada'?'<span class="sol">aguardando confirmação</span>':''}${outros.length?`<span>com ${esc(pNome(outros[0]).split(' ')[0])}${outros.length>1?` +${outros.length-1}`:''}</span>`:''}</div></div><span class="seta">${IC.seta}</span></div>
- ${mostra.length?`<div class="ps">${mostra.map(a=>pPassoHtml(p,a)).join('')}${ps.length>4?`<div class="mais">+ ${ps.length-4} passo(s)</div>`:''}</div>`:''}
+ ${mostra.length?`<div class="ps">${mostra.map(a=>pPassoHtml(p,a)).join('')}${ps.length>5?`<div class="mais">+ ${ps.length-5} passo(s)</div>`:''}</div>`:''}
  ${p._m==='pend'?'<span class="pend">⏳ aguardando envio</span>':p._m==='env'?'<span class="pend env">↑ enviado, aguardando o computador</span>':''}</div>`}
-function pPassoHtml(p,a){let hj=pHoje();return `<label${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' class="ro"'}><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="${a.feita?'done':''}">${esc(a.texto)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
+/* V1.5.0: pendência de orçamento sem título próprio: o que fazer está nos passos */
+const pSemPre=t=>String(t||'').replace(/^\s*(DIVERSO|\d{7})\s*-\s*/i,'').trim();
+const pTitAuto=p=>{if(p.vinculo!=='projeto')return false;if(!p.titulo)return true;let t=(p.projeto_nome?`${p.numero_orcamento} - ${p.projeto_nome}`.replace(/^[\s-]+|[\s-]+$/g,''):String(p.numero_orcamento)).slice(0,200);return p.titulo===t};
+const pAssunto=p=>pTitAuto(p)?'':pSemPre(p.titulo);
+const pNomeP=p=>p.vinculo==='projeto'?`${p.numero_orcamento}${p.projeto_nome?' — '+p.projeto_nome:''}${pAssunto(p)?': '+pAssunto(p):''}`:`Diversa: ${pAssunto(p)}`;
+function pCab(p){return p.vinculo==='projeto'?`<span class="on">${esc(p.numero_orcamento)}</span> <span class="onm">${esc(p.projeto_nome||'')}</span>${pAssunto(p)?`<div class="oas">${esc(pAssunto(p))}</div>`:''}`:`<span class="on">Diversa</span> <span class="onm">${esc(pAssunto(p))}</span>`}
+function pChipResp(a){if(!a.responsavel)return '';let eu=pEu();return `<span class="pchip${a.responsavel===eu?' eu':''}">${a.responsavel===eu?'você':esc(pNome(a.responsavel).split(' ')[0])}</span>`}
+function pOpResp(lst,sel){return `<option value="">todos</option>`+lst.map(e=>`<option value="${esc(e)}" ${e===sel?'selected':''}>${esc(e===pEu()?'você':pNome(e).split(' ')[0])}</option>`).join('')}
+function pAbertaDoOrc(n,exceto){return pVista().find(x=>x.vinculo==='projeto'&&x.numero_orcamento===n&&x.status!=='concluida'&&x.id!==exceto)}
+function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<label${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' '}class="${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
 function pMarcar(pid,sid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
- if(navigator.vibrate)navigator.vibrate(8);pAdd({tipo:'passo',pendencia_id:pid,passo_id:sid,feita:!a.feita,passo_texto:a.texto,titulo:p.titulo}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)})}
+ if(navigator.vibrate)navigator.vibrate(8);pAdd({tipo:'passo',pendencia_id:pid,passo_id:sid,feita:!a.feita,passo_texto:a.texto,titulo:pNomeP(p)}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)})}
 
 /* ---------- detalhe ---------- */
 function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pendência não encontrada.');return}let eu=pEu(),hj=pHoje();
@@ -936,33 +954,34 @@ function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pend
  let ps=pPassos(p),f=ps.filter(a=>a.feita).length,cor=p.vinculo==='projeto'?pCorEt(p.etapa):'#d7dce3';
  let bot='';if(!pEdita()){}else if(p.status==='solicitada'&&pAguardaMinha(p))bot=`<button class="bt p" onclick="pAcao('confirmar','${esc(pid)}')">✓ Confirmar conclusão</button><button class="bt" onclick="pAcao('devolver','${esc(pid)}')">↩ Devolver</button>`;
  else if(p.status!=='concluida'&&p.status!=='solicitada')bot=`<button class="bt p" onclick="pAcao('concluir','${esc(pid)}')">✓ ${pPodeConcluir(p)?'Concluir':'Pedir conclusão'}</button>`;
- t.innerHTML=`<div class="cabT"><button onclick="pFechar()">${PIC.volta}</button><b>Pendência</b>${p.status!=='concluida'&&pEdita()?`<button class="dir" onclick="pEditar('${esc(pid)}')">Editar</button>`:'<span></span>'}</div>
- <div class="blk" style="border-left:5px solid ${esc(cor)}"><div class="big">${esc(p.titulo)}</div><div class="tags">${p.vinculo==='projeto'?`<span class="tg" style="background:${esc(cor)}">${esc(p.etapa)}</span>`:'<span class="tg">Diversa</span>'}<span class="tg st-${esc(p.status)}">${esc(STP[p.status]||p.status)}</span>${p.prioridade==='alta'?'<span class="tg alta">Prioridade alta</span>':`<span class="tg">Prioridade ${esc((PRP[p.prioridade]||'Média').toLowerCase())}</span>`}${p.prazo?`<span class="tg${p.prazo<hj&&p.status!=='concluida'?' late':''}">Prazo ${br(p.prazo)}${pAtrasada(p)?' · atrasada':''}</span>`:''}</div>
- <div class="nota" style="margin:8px 0 0">${p.vinculo==='projeto'?`${esc(p.numero_orcamento)} — ${esc(p.projeto_nome||'')}`:`Diversa${p.categoria?': '+esc(p.categoria):''}`} · ${p.criado_por===eu?'cadastrada por você':'cadastrada por '+esc(pNome(p.criado_por))}</div>
+ t.innerHTML=`<div class="cabT"><button onclick="pFechar()">${PIC.volta}</button><b>${p.vinculo==='projeto'?'Orçamento':'Pendência'}</b>${p.status!=='concluida'&&pEdita()?`<button class="dir" onclick="pEditar('${esc(pid)}')">Editar</button>`:'<span></span>'}</div>
+ <div class="blk" style="border-left:5px solid ${esc(cor)}"><div class="big">${pCab(p)}</div><div class="tags">${p.vinculo==='projeto'?`<span class="tg" style="background:${esc(cor)}">${esc(p.etapa)}</span>`:''}<span class="tg st-${esc(p.status)}">${esc(STP[p.status]||p.status)}</span>${p.prioridade==='alta'?'<span class="tg alta">Prioridade alta</span>':`<span class="tg">Prioridade ${esc((PRP[p.prioridade]||'Média').toLowerCase())}</span>`}${p.prazo?`<span class="tg${p.prazo<hj&&p.status!=='concluida'?' late':''}">Prazo ${br(p.prazo)}${pAtrasada(p)?' · atrasada':''}</span>`:''}</div>
+ <div class="nota" style="margin:8px 0 0">${p.vinculo==='diversa'&&p.categoria?esc(p.categoria)+' · ':''}${p.criado_por===eu?'cadastrada por você':'cadastrada por '+esc(pNome(p.criado_por))}</div>
  ${p._m?`<div class="nota" style="margin:6px 0 0;color:#8a4b00">${p._m==='pend'?'⏳ Há alterações guardadas no iPhone, aguardando envio.':'↑ Alterações enviadas, aguardando o computador.'}</div>`:''}</div>
  <div class="blk"><h3>Responsáveis · ${pResps(p).length}</h3><div class="av">${pResps(p).map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}</span>`).join('')}</div></div>
  ${(()=>{let pode=pEdita()&&p.status!=='concluida';if(!ps.length&&!pode)return '';
-  return `<div class="blk"><h3>Passo a passo${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
-  ${pode?`<div class="pq"><input class="lt" id="pPqTxt" placeholder="Novo passo…" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();pPassoRapido('${esc(pid)}')}"><input type="date" class="ld" id="pPqData" title="Prazo do passo (opcional)"><button type="button" onclick="pPassoRapido('${esc(pid)}')" aria-label="Adicionar passo">+</button></div>`:''}
+  return `<div class="blk"><h3>O que precisa ser feito${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
+  ${pode?`<div class="pq"><input class="lt" id="pPqTxt" placeholder="Novo passo…" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();pPassoRapido('${esc(pid)}')}"><select class="lr" id="pPqResp" aria-label="Responsável do passo">${pOpResp(pResps(p),'')}</select><input type="date" class="ld" id="pPqData" title="Prazo do passo (opcional)"><button type="button" onclick="pPassoRapido('${esc(pid)}')" aria-label="Adicionar passo">+</button></div>`:''}
   <div class="nota" style="margin:6px 0 0">${pEdita()?(ps.length?'Toque no círculo para marcar. ':'')+'Tudo segue no próximo envio.':'Acesso só de consulta: os passos são marcados no computador.'}</div></div>`})()}
  <div class="blk"><h3>Atualizações</h3><ul class="log">${(p.atualizacoes||[]).slice().reverse().map(a=>`<li>${esc(a.texto)}<small>${a.autor===eu?'Você':esc(pNome(a.autor))} · ${a.local?'será enviada':esc(quando(a.em))}</small></li>`).join('')||'<li class="nada">Nenhuma atualização ainda.</li>'}</ul>
  ${p.status!=='concluida'&&pEdita()?`<div class="linhaAt"><input class="inp" id="pAtTxt" placeholder="Registrar atualização…" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();pRegistrar('${esc(pid)}')}"><button class="okAt" onclick="pRegistrar('${esc(pid)}')">OK</button></div>`:''}</div>
  ${p.descricao?`<div class="blk"><h3>Detalhes</h3><div style="font-size:15px;white-space:pre-wrap">${esc(p.descricao)}</div></div>`:''}
  ${bot?`<div class="btns">${bot}</div>`:''}<div style="height:40px"></div>`;
  if(!refaz)t.scrollTop=0}
-async function pPassoRapido(pid){let i=$('pPqTxt');let t=(i?.value||'').trim();if(!t){i?.focus();return}let d=$('pPqData')?.value||'';
- pEditar.silencioso=1;try{pEditar(pid)}finally{pEditar.silencioso=0}if(!P.ED)return;P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:d,feita:false});
+async function pPassoRapido(pid){let i=$('pPqTxt');let t=(i?.value||'').trim();if(!t){i?.focus();return}let d=$('pPqData')?.value||'',r=$('pPqResp')?.value||'';
+ pEditar.silencioso=1;try{pEditar(pid)}finally{pEditar.silencioso=0}if(!P.ED)return;P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:d,feita:false,responsavel:r});
  await pSalvar(true);setTimeout(()=>$('pPqTxt')?.focus(),40);msg('Passo guardado. Toque em Enviar para mandar.')}
 function pFechar(){document.querySelectorAll('.tela').forEach(t=>t.remove());renderPend()}
-async function pRegistrar(pid){let v=($('pAtTxt')?.value||'').trim();if(!v)return;let p=pVista().find(x=>x.id===pid);await pAdd({tipo:'atualizacao',pendencia_id:pid,texto:v,titulo:p?.titulo||''});pDetalhe(pid,true);msg('Atualização guardada. Toque em Enviar para mandar.')}
-async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;let ch={tipo,pendencia_id:pid,titulo:p.titulo};
+async function pRegistrar(pid){let v=($('pAtTxt')?.value||'').trim();if(!v)return;let p=pVista().find(x=>x.id===pid);await pAdd({tipo:'atualizacao',pendencia_id:pid,texto:v,titulo:p?pNomeP(p):''});pDetalhe(pid,true);msg('Atualização guardada. Toque em Enviar para mandar.')}
+async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;let ch={tipo,pendencia_id:pid,titulo:pNomeP(p)};
+ if(tipo==='concluir'){let ab=pPassos(p).filter(a=>!a.feita).length;if(ab){msg(`Ainda há ${ab} passo(s) sem marcar. Marque todos antes de concluir.`,4500);return}}
  if(tipo==='devolver'){let m=prompt('Motivo da devolução (opcional):','');if(m===null)return;ch.motivo=m}
  else if(tipo==='concluir'&&!confirm(pPodeConcluir(p)?'Concluir esta pendência?':`Pedir a conclusão? Ela vai para a confirmação de ${pNome(p.criado_por)}, que cadastrou.`))return;
  await pAdd(ch);pDetalhe(pid,true);msg('Guardado no iPhone. Toque em Enviar para mandar.')}
 
 /* ---------- nova / editar ---------- */
 function pEditar(pid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pid?pVista().find(x=>x.id===pid):null;let eu=pEu();
- P.ED=p?{id:pid,novo:String(pid).startsWith('cel-'),base_versao:p.versao,criado_por:p.criado_por,vinculo:p.vinculo,numero_orcamento:p.numero_orcamento||'',projeto_nome:p.projeto_nome||'',etapa:p.etapa||'',categoria:p.categoria||'',titulo:p.titulo,
+ P.ED=p?{id:pid,novo:String(pid).startsWith('cel-'),base_versao:p.versao,criado_por:p.criado_por,vinculo:p.vinculo,numero_orcamento:p.numero_orcamento||'',projeto_nome:p.projeto_nome||'',etapa:p.etapa||'',categoria:p.categoria||'',titulo:pAssunto(p),
   responsaveis:[...pResps(p)],prazo:p.prazo||'',prioridade:p.prioridade||'media',status:p.status==='solicitada'?'concluida':p.status,descricao:p.descricao||'',passos:pClonar(pPassos(p)),confirmar_concluido:false}
   :{id:null,vinculo:'projeto',numero_orcamento:'',projeto_nome:'',etapa:'',categoria:'',titulo:'',responsaveis:[eu],prazo:'',prioridade:'media',status:'aberta',descricao:'',passos:[],confirmar_concluido:false,criado_por:eu};
  if(!pEditar.silencioso)pForm()}
@@ -971,25 +990,26 @@ function pProjeto(n){return (P.dados.projetos||[]).find(x=>x.numero===n)}
 function pEtapasOpcoes(){let pr=pProjeto(P.ED.numero_orcamento);let ab=pr?pr.etapas.filter(e=>!e.concluida).map(e=>e.etapa):[];let lst=ab.length?ab:(P.dados.etapas||[]).map(e=>e.nome);if(P.ED.etapa&&!lst.includes(P.ED.etapa))lst=[...lst,P.ED.etapa];return lst}
 function pForm(){let E=P.ED,eu=pEu(),max=P.dados.max_responsaveis||12;let t=$('telaPForm');if(!t){t=document.createElement('div');t.className='tela';t.id='telaPForm';document.body.appendChild(t)}
  let sc=t.scrollTop;let et=pEtapasOpcoes();let pr=pProjeto(E.numero_orcamento);
- t.innerHTML=`<div class="cabT"><button onclick="pFormFechar()">Cancelar</button><b>${E.id?'Editar pendência':'Nova pendência'}</b><button class="dir" onclick="pSalvar()">Salvar</button></div>
+ t.innerHTML=`<div class="cabT"><button onclick="pFormFechar()">Cancelar</button><b>${E.id?(E.vinculo==='projeto'?'Editar orçamento':'Editar pendência'):'Nova pendência'}</b><button class="dir" onclick="pSalvar()">Salvar</button></div>
  <div class="blk"><span class="fl" style="margin-top:0">1. Vínculo</span><div class="segf">${[['projeto','Projeto / etapa'],['diversa','Diversa']].map(([k,r])=>`<button type="button" class="${E.vinculo===k?'on':''}" onclick="pSet('vinculo','${k}')">${r}</button>`).join('')}</div>
  ${E.vinculo==='projeto'?`<span class="fl">2. Orçamento</span><button type="button" class="sel" onclick="pEscolherProjeto()"><span class="${E.numero_orcamento?'':'ph'}">${E.numero_orcamento?esc(E.numero_orcamento+(E.projeto_nome?' — '+E.projeto_nome:'')):'Escolher orçamento'}</span><span class="seta">${IC.seta}</span></button>${pr&&pr.concluido?'<div class="nota" style="margin:4px 0 0;color:#b42318">Projeto CONCLUÍDO na Agenda.</div>':''}
   <span class="fl">Etapa</span><select class="sel" onchange="pSet('etapa',this.value,1)"><option value="">Escolha a etapa…</option>${et.map(e=>`<option ${e===E.etapa?'selected':''}>${esc(e)}</option>`).join('')}</select>${pr&&pr.etapas.some(e=>!e.concluida)?'<div class="nota" style="margin:4px 0 0">Etapas em que o projeto está na Agenda.</div>':''}`
   :`<span class="fl">2. Categoria (opcional)</span><input class="sel inpf" value="${esc(E.categoria)}" placeholder="Ex.: Cadastro de fornecedor" oninput="P.ED.categoria=this.value">`}
- <span class="fl">3. O que precisa ser feito</span><textarea class="sel inpf" id="pTitTxt" rows="1" maxlength="200" placeholder="Frase curta: aparece nas listas e no e-mail" oninput="P.ED.titulo=this.value;pAutoAltura(this)">${esc(E.titulo)}</textarea></div>
- <div class="blk"><span class="fl" style="margin-top:0">4. Responsáveis · ${E.responsaveis.length} de ${max}${pTravaResp()?' · definidos por quem cadastrou':''}</span><div class="av">${E.responsaveis.map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}${pTravaResp()?'':`<b onclick="pRemResp('${esc(e)}')">✕</b>`}</span>`).join('')}${pTravaResp()||E.responsaveis.length>=max?'':'<button type="button" class="add" onclick="pEscolherResp()">+ Adicionar</button>'}</div>
- <span class="fl">5. Prazo, prioridade e situação</span><div class="g3"><input type="date" class="sel inpf" value="${esc(E.prazo)}" onchange="P.ED.prazo=this.value"><select class="sel" onchange="P.ED.prioridade=this.value">${Object.entries(PRP).map(([k,r])=>`<option value="${k}" ${E.prioridade===k?'selected':''}>${r}</option>`).join('')}</select></div>
+ ${E.vinculo==='diversa'?`<span class="fl">3. Assunto</span><textarea class="sel inpf" id="pTitTxt" rows="1" maxlength="200" placeholder="Frase curta: aparece nas listas e no e-mail" oninput="P.ED.titulo=this.value;pAutoAltura(this)">${esc(E.titulo)}</textarea>`:''}
+ ${!E.id&&E.vinculo==='projeto'&&E.numero_orcamento&&pAbertaDoOrc(E.numero_orcamento)?`<div class="nota" style="margin:8px 0 0;color:#8a4b00"><b>Este orçamento já tem uma pendência aberta.</b> Os passos daqui serão acrescentados a ela.</div>`:''}</div>
+ <div class="blk"><span class="fl" style="margin-top:0">${E.vinculo==='diversa'?4:3}. Responsáveis · ${E.responsaveis.length} de ${max}${pTravaResp()?' · definidos por quem cadastrou':''}</span><div class="av">${E.responsaveis.map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}${pTravaResp()?'':`<b onclick="pRemResp('${esc(e)}')">✕</b>`}</span>`).join('')}${pTravaResp()||E.responsaveis.length>=max?'':'<button type="button" class="add" onclick="pEscolherResp()">+ Adicionar</button>'}</div>
+ <span class="fl">${E.vinculo==='diversa'?5:4}. Prazo geral, prioridade e situação</span><div class="g3"><input type="date" class="sel inpf" value="${esc(E.prazo)}" onchange="P.ED.prazo=this.value"><select class="sel" onchange="P.ED.prioridade=this.value">${Object.entries(PRP).map(([k,r])=>`<option value="${k}" ${E.prioridade===k?'selected':''}>${r}</option>`).join('')}</select></div>
  <select class="sel" style="margin-top:8px;width:100%" onchange="P.ED.status=this.value">${['aberta','andamento','aguardando','concluida'].map(k=>`<option value="${k}" ${E.status===k?'selected':''}>${k==='concluida'&&E.id&&E.criado_por!==eu&&!pAdmin()?'Concluída — pedir confirmação':STP[k]}</option>`).join('')}</select></div>
- <div class="pbox"><div class="hd"><span class="n">6</span><b>Passo a passo</b><small>${E.passos.length?`${E.passos.length} passo${E.passos.length>1?'s':''}`:'opcional'}</small></div>
- ${E.passos.map((a,i)=>`<div class="ln${a.feita?' feito':''}"><span class="nn">${i+1}</span><textarea class="lt pAuto" rows="1" oninput="P.ED.passos[${i}].texto=this.value;pAutoAltura(this)">${esc(a.texto)}</textarea><input type="date" class="ld" value="${esc(a.prazo||'')}" onchange="P.ED.passos[${i}].prazo=this.value"><b onclick="P.ED.passos.splice(${i},1);pForm()">✕</b></div>`).join('')}
- <div class="ln novo"><span class="pl">+</span><input class="lt" id="pNovoPasso" placeholder="Próximo passo…" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();pAddPasso()}"><input type="date" class="ld" id="pNovoPassoData"><b class="okp" style="font-size:20px" onclick="pAddPasso()" aria-label="Adicionar passo">+</b></div></div>
+ <div class="pbox"><div class="hd"><span class="n">${E.vinculo==='diversa'?6:5}</span><b>O que precisa ser feito</b><small>${E.passos.length?`${E.passos.length} passo${E.passos.length>1?'s':''}`:(E.vinculo==='projeto'?'pelo menos um passo':'opcional')}</small></div>
+ ${E.passos.map((a,i)=>`<div class="ln${a.feita?' feito':''}"><span class="nn">${i+1}</span><textarea class="lt pAuto" rows="1" oninput="P.ED.passos[${i}].texto=this.value;pAutoAltura(this)">${esc(a.texto)}</textarea><b onclick="P.ED.passos.splice(${i},1);pForm()">✕</b><div class="ln2"><select class="lr" onchange="P.ED.passos[${i}].responsavel=this.value">${pOpResp(E.responsaveis,a.responsavel||'')}</select><input type="date" class="ld" value="${esc(a.prazo||'')}" onchange="P.ED.passos[${i}].prazo=this.value"></div></div>`).join('')}
+ <div class="ln novo"><span class="pl">+</span><input class="lt" id="pNovoPasso" placeholder="Próximo passo…" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();pAddPasso()}"><b class="okp" style="font-size:20px" onclick="pAddPasso()" aria-label="Adicionar passo">+</b><div class="ln2"><select class="lr" id="pNovoPassoResp">${pOpResp(E.responsaveis,'')}</select><input type="date" class="ld" id="pNovoPassoData"></div></div></div>
  <div class="blk"><span class="fl" style="margin-top:0">Detalhes (opcional)</span><textarea class="sel inpf" rows="3" placeholder="Contexto e combinados…" oninput="P.ED.descricao=this.value">${esc(E.descricao)}</textarea></div>
  <div class="nota" style="margin:0 18px 40px">${E.id?'A alteração':'A pendência'} entra nas Pendências no próximo envio. Até lá aparece com “aguardando envio”.</div>`;pAutoAltura($('pTitTxt'));t.querySelectorAll('.pAuto').forEach(pAutoAltura);t.scrollTop=sc}
 function pAutoAltura(el){if(!el)return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
-function pSet(k,v,sem){P.ED[k]=v;if(k==='vinculo'){let pre=v==='diversa'?'DIVERSO - ':(P.ED.numero_orcamento?P.ED.numero_orcamento+' - ':'');if(!P.ED.titulo.trim()||/^(DIVERSO|\d{7}) - $/i.test(P.ED.titulo))P.ED.titulo=pre}if(!sem)pForm()}
+function pSet(k,v,sem){P.ED[k]=v;if(!sem)pForm()}
 function pFormFechar(){$('telaPForm')?.remove();if(!$('telaPDet'))renderPend()}
-function pAddPasso(){let t=($('pNovoPasso').value||'').trim();if(!t){$('pNovoPasso').focus();return}P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:$('pNovoPassoData').value,feita:false});pForm();setTimeout(()=>$('pNovoPasso')?.focus(),30)}
-function pRemResp(e){P.ED.responsaveis=P.ED.responsaveis.filter(x=>x!==e);pForm()}
+function pAddPasso(){let t=($('pNovoPasso').value||'').trim();if(!t){$('pNovoPasso').focus();return}P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:$('pNovoPassoData').value,feita:false,responsavel:$('pNovoPassoResp')?.value||''});pForm();setTimeout(()=>$('pNovoPasso')?.focus(),30)}
+function pRemResp(e){P.ED.responsaveis=P.ED.responsaveis.filter(x=>x!==e);P.ED.passos.forEach(a=>{if(a.responsavel===e)a.responsavel=''});pForm()}
 function pFolha(titulo,itensHtml,busca){let f=document.createElement('div');f.className='folha';f.id='pFolha';f.onclick=ev=>{if(ev.target===f)f.remove()};
  f.innerHTML=`<div class="box"><div class="gr"><div class="tt"><b>${esc(titulo)}</b></div>${busca?`<div style="padding:8px 12px;border-bottom:.5px solid var(--linha)"><input class="inp" id="pFolhaBusca" type="search" placeholder="Buscar" oninput="${busca}(this.value)"></div>`:''}<div id="pFolhaLista">${itensHtml}</div></div><div class="gr"><button class="ck" style="justify-content:center;color:var(--acc);font-weight:600" onclick="$('pFolha').remove()">Fechar</button></div></div>`;document.body.appendChild(f)}
 function pProjLista(q){q=normTxt(q||'');return (P.dados.projetos||[]).filter(x=>!q||normTxt(x.numero+' '+x.nome).includes(q)).slice(0,80).map(x=>`<button class="ck" onclick="pUsarProjeto('${esc(x.numero)}')"><span>${esc(x.numero)} — ${esc(x.nome)}${x.concluido?' <small style="color:#b42318">(concluído)</small>':''}</span></button>`).join('')||'<div class="tt">Nenhum orçamento encontrado.</div>'}
@@ -998,20 +1018,27 @@ function pFiltrarProj(v){$('pFolhaLista').innerHTML=pProjLista(v)}
 function pUsarProjeto(n){let pr=pProjeto(n);if(pr&&pr.concluido&&!confirm(`O orçamento ${n} — ${pr.nome} está CONCLUÍDO na Agenda. Incluir a pendência mesmo assim?`))return;
  let E=P.ED,ant=E.numero_orcamento;E.numero_orcamento=n;E.projeto_nome=pr?pr.nome:'';E.confirmar_concluido=!!(pr&&pr.concluido);
  let ab=pr?pr.etapas.filter(e=>!e.concluida).map(e=>e.etapa):[];if(ab.length===1)E.etapa=ab[0];else if(ab.length&&!ab.includes(E.etapa))E.etapa='';
- if(!E.titulo.trim()||/^(DIVERSO|\d{7}) - $/i.test(E.titulo))E.titulo=n.slice(0,7)+' - ';else if(ant&&E.titulo.startsWith(ant.slice(0,7)+' - '))E.titulo=n.slice(0,7)+' - '+E.titulo.slice(ant.slice(0,7).length+3);
+ if(!E.id){let ex=pAbertaDoOrc(n);if(ex&&ex.etapa)E.etapa=ex.etapa}
  $('pFolha')?.remove();pForm()}
 function pRespLista(q){q=normTxt(q||'');let E=P.ED;return (P.dados.pessoas||[]).filter(x=>!E.responsaveis.includes(x.email)&&(!q||normTxt(x.nome+' '+x.email).includes(q))).map(x=>`<button class="ck" onclick="pUsarResp('${esc(x.email)}')"><span>${esc(x.nome)}${x.email===pEu()?' (você)':''}<br><small style="color:var(--muted);font-size:13px">${esc(x.email)}</small></span></button>`).join('')||'<div class="tt">Todas as pessoas já foram escolhidas.</div>'}
 function pEscolherResp(){pFolha('Responsáveis (até '+(P.dados.max_responsaveis||12)+')',pRespLista(''),'pFiltrarResp')}
 function pFiltrarResp(v){$('pFolhaLista').innerHTML=pRespLista(v)}
 function pUsarResp(e){let max=P.dados.max_responsaveis||12;if(P.ED.responsaveis.length>=max){msg(`No máximo ${max} responsáveis.`);return}P.ED.responsaveis.push(e);$('pFolha')?.remove();pForm()}
-async function pSalvar(rapido){let E=P.ED;let pend=($('pNovoPasso')?.value||'').trim();if(pend)E.passos.push({id:'cp'+pUid(),texto:pend,prazo:$('pNovoPassoData').value,feita:false});
- E.titulo=E.titulo.trim();if(!E.titulo||/^(DIVERSO|\d{7}) -$/i.test(E.titulo)){msg('Preencha “O que precisa ser feito”.');return}
+async function pSalvar(rapido){let E=P.ED;let pend=($('pNovoPasso')?.value||'').trim();if(pend)E.passos.push({id:'cp'+pUid(),texto:pend,prazo:$('pNovoPassoData').value,feita:false,responsavel:$('pNovoPassoResp')?.value||''});
+ E.titulo=pSemPre(E.titulo);if(E.vinculo==='diversa'&&!E.titulo){msg('Preencha o assunto.');return}
+ if(E.vinculo==='projeto'&&!E.passos.some(a=>String(a.texto).trim())){msg('Diga o que precisa ser feito: inclua pelo menos um passo.');return}
+ if(E.status==='concluida'&&E.passos.some(a=>String(a.texto).trim()&&!a.feita)){msg('Ainda há passos sem marcar. Marque todos antes de concluir.',4500);return}
  if(E.vinculo==='projeto'&&!E.numero_orcamento){msg('Escolha o orçamento ou marque como Diversa.');return}
  if(E.vinculo==='projeto'&&!E.etapa){msg('Escolha a etapa.');return}if(!E.responsaveis.length){msg('Escolha pelo menos um responsável.');return}
- let dados={titulo:E.titulo,vinculo:E.vinculo,numero_orcamento:E.vinculo==='projeto'?E.numero_orcamento:'',projeto_nome:E.vinculo==='projeto'?E.projeto_nome:'',etapa:E.vinculo==='projeto'?E.etapa:'',categoria:E.vinculo==='diversa'?E.categoria:'',
-  descricao:E.descricao,prazo:E.prazo,prioridade:E.prioridade,status:E.status,responsaveis:E.responsaveis,passos:E.passos.filter(a=>String(a.texto).trim()).map(a=>({id:a.id,texto:a.texto.trim(),prazo:a.prazo||'',feita:!!a.feita})),novas_atualizacoes:[],confirmar_concluido:!!E.confirmar_concluido};
- if(!E.id){let pid='cel-'+pUid();await pAdd({tipo:'nova',pendencia_id:pid,titulo:E.titulo,dados});$('telaPForm')?.remove();msg('Pendência guardada no iPhone. Toque em Enviar para mandar.',4500);renderPend();return}
- await pAdd(E.novo?{tipo:'editar',pendencia_id:E.id,titulo:E.titulo,dados}:{tipo:'editar',pendencia_id:E.id,base_versao:E.base_versao,titulo:E.titulo,dados});
+ // V1.5.0: uma pendência aberta por orçamento — a nova vira acréscimo de passos na que já existe (o computador faz o mesmo)
+ if(!E.id&&E.vinculo==='projeto'){let ex=pAbertaDoOrc(E.numero_orcamento);if(ex){let novos=E.passos.filter(a=>String(a.texto).trim()),rs=E.responsaveis;
+  pEditar.silencioso=1;try{pEditar(ex.id)}finally{pEditar.silencioso=0}if(!P.ED)return;rs.forEach(e=>{if(!P.ED.responsaveis.includes(e))P.ED.responsaveis.push(e)});P.ED.passos.push(...novos);
+  if(E.descricao&&!P.ED.descricao.includes(E.descricao))P.ED.descricao=(P.ED.descricao+'\n\n'+E.descricao).trim();await pSalvar(true);msg(`Passos acrescentados ao orçamento ${ex.numero_orcamento}. Toque em Enviar para mandar.`,4500);return}}
+ let dados={titulo:E.vinculo==='diversa'?E.titulo:'',vinculo:E.vinculo,numero_orcamento:E.vinculo==='projeto'?E.numero_orcamento:'',projeto_nome:E.vinculo==='projeto'?E.projeto_nome:'',etapa:E.vinculo==='projeto'?E.etapa:'',categoria:E.vinculo==='diversa'?E.categoria:'',
+  descricao:E.descricao,prazo:E.prazo,prioridade:E.prioridade,status:E.status,responsaveis:E.responsaveis,passos:E.passos.filter(a=>String(a.texto).trim()).map(a=>({id:a.id,texto:a.texto.trim(),prazo:a.prazo||'',feita:!!a.feita,responsavel:E.responsaveis.includes(a.responsavel)?a.responsavel:''})),novas_atualizacoes:[],confirmar_concluido:!!E.confirmar_concluido};
+ let nomeTit=E.vinculo==='projeto'?`${E.numero_orcamento}${E.projeto_nome?' — '+E.projeto_nome:''}`:'Diversa: '+E.titulo;
+ if(!E.id){let pid='cel-'+pUid();await pAdd({tipo:'nova',pendencia_id:pid,titulo:nomeTit,dados});$('telaPForm')?.remove();msg('Pendência guardada no iPhone. Toque em Enviar para mandar.',4500);renderPend();return}
+ await pAdd(E.novo?{tipo:'editar',pendencia_id:E.id,titulo:nomeTit,dados}:{tipo:'editar',pendencia_id:E.id,base_versao:E.base_versao,titulo:nomeTit,dados});
  $('telaPForm')?.remove();if(!rapido)msg('Alteração guardada. Toque em Enviar para mandar.');if($('telaPDet'))pDetalhe(E.id,true);else renderPend()}
 
 /* ---------- enviar ---------- */
