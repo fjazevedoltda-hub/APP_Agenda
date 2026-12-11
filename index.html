@@ -267,6 +267,10 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .res .s{font-weight:800}.res .s.ok{color:var(--ok)}.res .s.no{color:#c2410c}
 :root[data-tema=escuro] .pbox{background:#2a1a12}:root[data-tema=escuro] .pc .pend{background:#3a2c10;color:#f6c344}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .pbox{background:#2a1a12}:root:not([data-tema=claro]) .pc .pend{background:#3a2c10;color:#f6c344}}
+/* V1.4.2: seletor Dia / 7 / 15 / 30 dias */
+.titDia{flex-wrap:wrap;row-gap:8px}
+.titDia .visao button{white-space:nowrap}
+@media (max-width:430px){.titDia .visao{width:100%;display:flex}.titDia .visao button{flex:1}}
 </style>
 </head>
 <body>
@@ -282,7 +286,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.4.1';
+const APP_VER='1.4.2';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -371,7 +375,7 @@ const dt=s=>new Date(s+'T12:00');
 const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`.replace(/^./,c=>c.toUpperCase())};
 
 /* ---------- tela principal ---------- */
-let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}S.visao=ls.get('pa_visao')==='semana'?'semana':'dia';S.lp=0;S.avisoFechado='';
+let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}S.visao=['dia','semana','15','30'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
 function render(){if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
@@ -385,13 +389,13 @@ function contagem(){let c={};for(let x of cartoes())if(x._st!=='ex'||true)c[x.da
 function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.ate||hoje());let ini=new Date(Math.min(a,dt(S.dia),dt(hoje())-0));let fim=new Date(Math.max(b,dt(S.dia)));ini.setDate(ini.getDate()-3);fim.setDate(fim.getDate()+3);let out=[];for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))out.push(iso(d));return out}
 function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=hoje();
  let f=$('faixa'),sl=f.scrollLeft;
- f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao==='semana'&&!S.busca.trim()&&s>=S.dia&&s<=somaDias(S.dia,6);return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
+ f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao!=='dia'&&!S.busca.trim()&&s>=S.dia&&s<=somaDias(S.dia,nDias()-1);return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
  f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
  $('mes').textContent=mesDe(S.dia);
  let n=Object.keys(S.pend).length;
  $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`<button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
  let q=S.busca.trim().toLowerCase();
- let fim=S.visao==='semana'?somaDias(S.dia,6):S.dia;let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ let fim=somaDias(S.dia,nDias()-1);let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
  lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
  avisoCopia();let l=$('lista');l.innerHTML=listaHtml(lista,q);
  if(o.anim){l.style.transition='none';l.style.transform=`translateX(${o.anim>0?48:-48}px)`;l.style.opacity='.2';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
@@ -402,16 +406,19 @@ function atividadeCurta(c){let at=nomeAtiv(c);let o=L().orcamentos.find(x=>x.num
 function tituloCard(c){let o=L().orcamentos.find(x=>x.numero===c.numero_orcamento);if(o&&o.nome)return `${c.numero_orcamento} · ${o.nome}`;let a=nomeAtiv(c);return a&&a!=='—'?`${c.numero_orcamento} · ${a}`:String(c.numero_orcamento||'')}
 function linha2(c){return nome('etapas',c.etapa_id)}
 function cardHtml(c,q,semana){let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c._st==='env'||c._st==='envnv'?'<span class="marca env">enviado</span>':c._st==='envex'?'<span class="marca env">exclusão enviada</span>':c.feriado?'<span class="marca fer">feriado</span>':'';return `<div class="card${c._st==='ex'||c._st==='envex'?' excl':''}" data-id="${c.id}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="abrirCartao('${c.id}')"><div class="txt"><div class="t"><span class="nm">${esc(tituloCard(c))}</span></div><div class="m"><span class="nm">${esc(linha2(c))}</span>${mk}</div></div><span class="seta">${IC.seta}</span></div>`}
-function listaHtml(lista,q){let semana=S.visao==='semana'&&!q;let seletor=q?'':`<div class="visao"><button class="${S.visao==='dia'?'on':''}" onclick="mudaVisao('dia')">Dia</button><button class="${S.visao==='semana'?'on':''}" onclick="mudaVisao('semana')">7 dias</button></div>`;
- let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,6)))}`:esc(diaLongo(S.dia));
+function listaHtml(lista,q){let semana=S.visao!=='dia'&&!q;let seletor=q?'':`<div class="visao">${VISOES.map(([k,r])=>`<button class="${S.visao===k?'on':''}" onclick="mudaVisao('${k}')">${r}</button>`).join('')}</div>`;
+ let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,nDias()-1)))}`:esc(diaLongo(S.dia));
  let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${lista.length?lista.length+(lista.length===1?' cartão':' cartões'):'nenhum cartão'}</span></div>${seletor}</div>`;
- if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?'Sem cartões nestes 7 dias':'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
- if(semana){let out='';for(let i=0;i<7;i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
+ if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${nDias()} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
+ if(semana){let out='';for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
  let grupos=[];for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,et:c.etapa_id,itens:[]});x.itens.push(c)}
  return topo+grupos.map(G=>`<div class="grp">${q?'':`<i style="background:${corEtapa(G.et).borda}"></i>`}${esc(G.g)} <small>${G.itens.length}</small></div>`+G.itens.map(c=>cardHtml(c,q,false)).join('')).join('')}
 const somaDias=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const curto=s=>{let d=dt(s);return `${SEM[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`};
 function mudaVisao(v){S.visao=v;ls.set('pa_visao',v);atualizar()}
+/* V1.4.2: Dia, 7, 15 ou 30 dias */
+const nDias=()=>({dia:1,semana:7,'15':15,'30':30})[S.visao]||1;
+const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias']];
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
 function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'é de ontem':`tem ${Math.floor(h/24)} dias`;el.innerHTML=`<div class="aviso"><span>Esta cópia ${txt} (${esc(quando(S.dados.gerado_em))}). ${origem()==='onedrive'?'Procure a mais recente no OneDrive.':'Abra a mais recente para ver as últimas mudanças.'}</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
@@ -421,7 +428,7 @@ function mesVisivel(){let f=$('faixa');if(!f)return;let meio=f.scrollLeft+f.clie
 function selDia(s){let dir=s>S.dia?1:-1;if(s===S.dia)return;S.dia=s;atualizar({centralizar:'smooth',anim:dir})}
 function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();let dir=h>S.dia?1:-1;S.dia=h;atualizar({centralizar:'smooth',anim:h===S.dia?0:dir})}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
-function mudaDia(n){let passo=S.visao==='semana'?7:1;let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
+function mudaDia(n){let passo=nDias();let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
 (function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||MODO==='pend'||document.querySelector('.tela,.folha,dialog[open]')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(PTR.pulling||Date.now()-PTR.lastEnd<100)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- puxar para atualizar a agenda (Safari/PWA no iPhone) ---------- */
@@ -520,7 +527,7 @@ function moverRapido(id,n){let c=achaCartao(id);let d=somaDias(c.data_atividade,
 async function aplicarRapido(id,patch,texto,segue){let c=achaCartao(id);let key=chaveDe(c);let novo={...base(c),...patch};
  if(key.startsWith('n'))S.pend[key].depois=base(novo);
  else{let orig=S.dados.cartoes.find(x=>x.id===+key.slice(1));if(igual(efetivo(orig.id),novo))delete S.pend[key];else S.pend[key]={tipo:'alterado',id:orig.id,base_atualizado_em:orig.atualizado_em,antes:base(orig),depois:base(novo)}}
- await salvarPend();fechaFolha();if(segue&&patch.data_atividade){S.dia=S.visao==='semana'&&patch.data_atividade>=S.dia&&patch.data_atividade<=somaDias(S.dia,6)?S.dia:patch.data_atividade;atualizar({centralizar:'smooth'})}else atualizar();msg(texto+'. Guardado no iPhone.')}
+ await salvarPend();fechaFolha();if(segue&&patch.data_atividade){S.dia=S.visao!=='dia'&&patch.data_atividade>=S.dia&&patch.data_atividade<=somaDias(S.dia,nDias()-1)?S.dia:patch.data_atividade;atualizar({centralizar:'smooth'})}else atualizar();msg(texto+'. Guardado no iPhone.')}
 async function duplicarRapido(id,d){let c=achaCartao(id);S.pend['n'+Date.now()]={tipo:'novo',id:null,depois:{...base(c),data_atividade:d}};await salvarPend();fechaFolha();atualizar();msg('Cópia criada em '+br(d)+'. Guardado no iPhone.')}
 async function excluirRapido(id){let c=achaCartao(id);let key=chaveDe(c);fechaFolha();if(key.startsWith('n')){if(!confirm('Descartar este cartão novo?'))return;delete S.pend[key]}else{if(!confirm('Marcar este cartão para excluir? Só será excluído depois que o administrador confirmar no Painel.'))return;let orig=S.dados.cartoes.find(x=>x.id===+key.slice(1));S.pend[key]={tipo:'excluir',id:orig.id,base_atualizado_em:orig.atualizado_em,antes:base(orig)}}await salvarPend();atualizar()}
 async function desfazerRapido(id){let c=achaCartao(id);delete S.pend[chaveDe(c)];await salvarPend();atualizar();msg('Exclusão desfeita.')}
@@ -738,7 +745,7 @@ async function esquecerEnviadas(){if(!confirm('Parar de mostrar as alterações 
    nas Pendências com as regras do app (o resultado volta na próxima cópia).
    ====================================================================================================== */
 const KP={env:'pa_penv',pend:'pa_ppend',modo:'pa_modo',vis:'pa_pvis',per:'pa_pper',mod:'pa_pod_mod'};
-let P={env:null,dados:null,codigo:'',pend:{},enviadas:[],busca:'',vis:ls.get(KP.vis)==='todas'?'todas':'meu',per:+(ls.get(KP.per)||7)||7,ini:false,seq:0,ED:null};
+let P={env:null,dados:null,codigo:'',pend:{},enviadas:[],busca:'',vis:ls.get(KP.vis)==='todas'?'todas':'meu',per:[1,7,15,30].includes(+ls.get(KP.per))?+ls.get(KP.per):7,ini:false,seq:0,ED:null};
 let MODO=ls.get(KP.modo)==='pend'?'pend':'agenda';
 const PIC={volta:'<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>',
  atu:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>'};
@@ -851,22 +858,24 @@ async function pAdd(ch){ch.cid=ch.cid||pUid();ch.ord=++P.seq;let pid=ch.pendenci
 /* ---------- tela principal ---------- */
 function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="mes">Pendências</div><div class="acoes">${P.dados&&pAdmin()?'<span class="chip">Administrador</span>':''}</div></div>
  <div class="quem"><span>${P.dados?`${esc(P.dados.eu.nome)} · cópia de ${esc(quando(P.dados.gerado_em))}`:'Pendências de Orçamentos'}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}
- ${P.dados?`<div class="per"><button class="chip ${P.vis==='meu'?'on':''}" onclick="pVis('meu')">Meu dia</button><button class="chip ${P.vis==='todas'?'on':''}" onclick="pVis('todas')">Todas</button><span style="flex:1"></span>${[7,15,30].map(n=>`<button class="chip ${P.per===n?'on':''}" onclick="pPer(${n})">${n===7?'7 dias':n}</button>`).join('')}</div>`:''}</div>`;
+ ${P.dados?`<div class="per"><button class="chip ${P.vis==='meu'?'on':''}" onclick="pVis('meu')">Meu dia</button><button class="chip ${P.vis==='todas'?'on':''}" onclick="pVis('todas')">Todas</button></div>`:''}</div>`;
  SHELL='';let n=Object.keys(P.pend).length;
  let abas=`<nav class="abas">${P.dados?`<button class="aba pri" onclick="pEditar(null)">${IC.mais}Nova</button><button class="aba" onclick="pTelaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="pAtualizar()">${PIC.atu}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
  if(!P.dados){$('app').innerHTML=topo+`<main><div class="inicio" style="padding-top:28px"><h2>Pendências no iPhone</h2><p>As suas pendências de orçamentos, com os passos para marcar.</p><ol class="passos"><li>O administrador liga as <b>Pendências no celular</b> no computador. O arquivo <b>pendencias.painel</b> aparece na mesma pasta da agenda.painel.</li><li>${origem()==='onedrive'?'Toque em <b>Atualizar</b>.':'Toque em <b>Abrir cópia</b> e escolha <b>pendencias.painel</b> em Arquivos › OneDrive › a sua pasta.'}</li><li>Use o mesmo código da Agenda.</li></ol><button class="btn pri" onclick="pAtualizar()">${origem()==='onedrive'?'Buscar no OneDrive':'Abrir pendencias.painel'}</button></div></main>`+abas;return}
  $('app').innerHTML=topo+`<div class="busca"><label class="campoBusca">${IC.busca}<input type="search" placeholder="Buscar pendência ou orçamento" value="${esc(P.busca)}" oninput="P.busca=this.value;pLista()"></label></div><div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div><main><div id="pAviso"></div><div id="plista"></div></main>`+abas;pLista()}
 function pVis(v){P.vis=v;ls.set(KP.vis,v);renderPend()}
 function pPer(n){P.per=n;ls.set(KP.per,String(n));renderPend()}
-function pLista(){let eu=pEu(),q=normTxt(P.busca),hj=pHoje(),fim=somaDias(hj,P.per);
+function pLista(){let eu=pEu(),q=normTxt(P.busca),hj=pHoje(),fim=somaDias(hj,P.per-1);
  let base=pVista().filter(p=>(P.vis==='todas'||pResps(p).includes(eu)||pAguardaMinha(p))&&(!q||normTxt([p.titulo,p.numero_orcamento,p.projeto_nome,p.etapa,p.categoria,...pPassos(p).map(a=>a.texto),...pResps(p).map(pNome)].join(' ')).includes(q)));
  let ab=base.filter(p=>p.status!=='concluida'&&!(p.status==='solicitada'&&pAguardaMinha(p)));
  ab.sort((a,b)=>(pAtrasada(a)?0:1)-(pAtrasada(b)?0:1)||({alta:0,media:1,baixa:2}[a.prioridade]??1)-({alta:0,media:1,baixa:2}[b.prioridade]??1)||(pProx(a)||'9').localeCompare(pProx(b)||'9'));
  let G=[['Aguardando sua confirmação','conf',base.filter(pAguardaMinha)],['Atrasadas','late',ab.filter(pAtrasada)],['Para hoje','',ab.filter(p=>!pAtrasada(p)&&pProx(p)===hj)],
-  [`Próximos ${P.per} dias`,'',ab.filter(p=>!pAtrasada(p)&&pProx(p)>hj&&pProx(p)<=fim)],['Mais adiante ou sem prazo','',ab.filter(p=>!pAtrasada(p)&&(!pProx(p)||pProx(p)>fim))]];
+  [`Próximos ${P.per} dias`,'',P.per>1?ab.filter(p=>!pAtrasada(p)&&pProx(p)>hj&&pProx(p)<=fim):[]],[P.per>1?'Mais adiante ou sem prazo':'Depois de hoje ou sem prazo','',ab.filter(p=>!pAtrasada(p)&&(!pProx(p)||pProx(p)>fim))]];
  let tot=G.reduce((s,g)=>s+g[2].length,0),nh=G[2][2].length;
  pAvisoCopia();
- $('plista').innerHTML=`<div class="titDia"><div class="info"><b>${esc(diaLongo(hj))}</b><span>${tot} pendência${tot===1?'':'s'}${nh?` · ${nh} para hoje`:''}${P.vis==='todas'?' · todas que você vê':''}</span></div></div>`+
+ let seletor=`<div class="visao">${[[1,'Dia'],[7,'7 dias'],[15,'15 dias'],[30,'30 dias']].map(([n,r])=>`<button class="${P.per===n?'on':''}" onclick="pPer(${n})">${r}</button>`).join('')}</div>`;
+ let tit=P.per===1?esc(diaLongo(hj)):`${esc(curto(hj))} a ${esc(curto(fim))}`;
+ $('plista').innerHTML=`<div class="titDia"><div class="info"><b>${tit}</b><span>${tot} pendência${tot===1?'':'s'}${nh?` · ${nh} para hoje`:''}${P.vis==='todas'?' · todas que você vê':''}</span></div>${seletor}</div>`+
   (tot?G.filter(g=>g[2].length).map(([t,c,l])=>`<div class="gt ${c}">${esc(t)}<i>${l.length}</i></div>${l.map(pCard).join('')}`).join(''):`<div class="vazio">${IC.cal}<b>Nenhuma pendência em aberto</b>${q?'Nada encontrado com essa busca.':'Toque em Nova para cadastrar uma.'}</div>`)}
 function pCard(p){let ps=pPassos(p),mostra=ps.slice(0,4),hj=pHoje(),eu=pEu();
  let outros=pResps(p).filter(e=>e!==eu);
