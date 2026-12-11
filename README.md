@@ -69,3 +69,10 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
   nova no OneDrive” com **Carregar**, aviso de **cópia antiga** (mais de 24 h) e Ajustes › “Procurar cópia mais nova”.
 - 1.4.2: Agenda e Pendências com o mesmo seletor de período: **Dia, 7, 15 ou 30 dias** (a escolha fica lembrada).
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
+- 1.4.5: Pendências: bloco **Passo a passo** sempre visível na tela da pendência, com campo “Novo passo…”, prazo opcional
+  e botão **+** (o passo entra na hora e segue no próximo envio, como uma edição da pendência). Telas da pendência e de
+  edição mais compactas (letras, campos e espaços menores; título e passos com altura automática, sem texto cortado;
+  sem zoom automático do iPhone ao tocar nos campos).
+- 1.4.4: Pendências com o acesso definido no computador (Pendências de Orçamentos 1.8.2): **Só consulta** (sem Nova, Enviar,
+  marcar passos ou editar) ou **Consulta e edição**. Quem usa **só as Pendências** (sem a Agenda) escolhe a pasta com
+  `pendencias.painel`; o app abre direto nas Pendências e a chave Agenda | Pendências não aparece.

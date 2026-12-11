@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -273,6 +273,43 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 @media (max-width:430px){.titDia .visao{width:100%;display:flex}.titDia .visao button{flex:1}}
 /* V1.4.3: tela sendo arrastada para voltar */
 .tela.arrastando{box-shadow:-10px 0 28px rgba(0,0,0,.22);will-change:transform}
+/* V1.4.4: passos em modo só consulta */
+.ps label.ro{cursor:default}.ps label.ro .ck{opacity:.6}
+/* V1.4.5: telas da pendência e de edição mais compactas (letras e campos menores, menos espaço) */
+#telaPDet .blk,#telaPForm .blk{margin:8px 12px;padding:10px 12px;border-radius:12px}
+#telaPDet .blk h3{font-size:11.5px;margin:0 0 6px}
+#telaPDet .big{font-size:16.5px;line-height:1.28;margin:0 0 6px}
+#telaPDet .tg,#telaPForm .tg{font-size:11.5px;padding:2px 8px}
+#telaPDet .tags{gap:5px}
+#telaPDet .nota{font-size:12.5px}
+#telaPDet .av,#telaPForm .av{gap:5px}
+#telaPDet .av span,#telaPForm .av span{font-size:13px;padding:2px 9px 2px 2px;gap:5px}
+#telaPDet .av i,#telaPForm .av i{width:21px;height:21px;font-size:9.5px}
+#telaPDet .log li{font-size:14px;margin-bottom:6px}#telaPDet .log small{font-size:11.5px}
+#telaPDet .inp{font-size:15px;padding:8px 10px}#telaPDet .okAt{padding:0 12px}
+#telaPDet .btns{margin:10px 12px}#telaPDet .bt{padding:11px;font-size:15px}
+#telaPForm .fl{font-size:12px;margin:9px 0 4px}
+#telaPForm .sel{font-size:15px;min-height:38px;padding:7px 10px}
+#telaPForm textarea.sel{min-height:0;line-height:1.35;resize:none;overflow:hidden}
+#telaPForm input[type=date].sel{font-size:14px;white-space:nowrap}
+#telaPForm .segf button{padding:6px;font-size:14px}
+#telaPForm .add{font-size:12.5px;padding:3px 10px}
+#telaPForm .pbox{margin:8px 12px;padding:10px 12px;border-width:1.5px}
+#telaPForm .pbox .hd b{font-size:14.5px}#telaPForm .pbox .hd .n{width:21px;height:21px;font-size:12px}
+.pbox .ln,.pq .ln{flex-wrap:nowrap}
+#telaPForm .pbox .ln{padding:4px 8px;margin-top:6px}
+#telaPForm .pbox .ln .lt{font-size:15px;flex:1 1 auto}
+#telaPForm .pbox .ln{align-items:flex-start}#telaPForm .pbox .ln .nn,#telaPForm .pbox .ln b{padding-top:5px}#telaPForm .pbox .ln .ld{margin-top:2px}
+#telaPForm .pbox textarea.lt{resize:none;overflow:hidden;font-family:inherit;line-height:1.3;padding:4px 0}
+#telaPForm .pbox .ln .ld{width:92px;font-size:12px;padding:3px 4px}
+#telaPForm .nota{font-size:12px}
+/* V1.4.5: passo a passo direto na tela da pendência */
+.pq{display:flex;align-items:center;gap:6px;margin-top:8px;border:1.5px solid #FB4F14;border-radius:10px;padding:3px 4px 3px 10px;background:#fff}
+.pq input.lt{flex:1;min-width:0;border:0;background:none;font-size:15px;padding:6px 0;color:var(--txt)}
+.pq input.ld{flex:none;width:88px;border:0;background:#f6f3f1;border-radius:8px;padding:4px;font-size:12px;color:#4b5563}
+.pq button{flex:none;border:0;border-radius:8px;background:#FB4F14;color:#fff;font-weight:800;font-size:18px;width:34px;height:32px;line-height:1}
+:root[data-tema=escuro] .pq{background:var(--sup2)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .pq{background:var(--sup2)}}
 </style>
 </head>
 <body>
@@ -288,7 +325,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.4.3';
+const APP_VER='1.4.5';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -378,7 +415,7 @@ const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feir
 
 /* ---------- tela principal ---------- */
 let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}S.visao=['dia','semana','15','30'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
-function render(){if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
+function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
 <div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
@@ -676,7 +713,7 @@ async function odVerificar(manual,opts={}){
    if(ptr){
     if(!navigator.onLine)msg('Sem conexão com a internet. Os dados atuais foram mantidos.',4500);
     else msg(e.st===404?'Não achei agenda.painel na pasta '+pa.nome+'. Os dados atuais foram mantidos.':'Não foi possível verificar a agenda: '+e.message+'. Os dados atuais foram mantidos.',6000);
-   }else if(manual||!S.dados){
+   }else if((manual||!S.dados)&&!(e.st===404&&MODO==='pend')){
     msg(e.st===404?'Não achei agenda.painel na pasta '+pa.nome+'. Escolha outra pasta em Ajustes.':'OneDrive: '+e.message,6000);
    }
   }
@@ -715,11 +752,12 @@ async function odCompart(){S.pilha.push({comp:1});$('pTit').textContent='Compart
  try{let j=await odGraph('/me/drive/sharedWithMe');let it=(j.value||[]).filter(x=>x.remoteItem?.folder);$('pLista').innerHTML=it.length?it.map(x=>`<button class="pit" onclick="odAbrirPasta('${x.remoteItem.parentReference.driveId}','${x.remoteItem.id}',${esc(JSON.stringify(x.name))})"><span class="ic">📁</span><span class="nm">${esc(x.name)}</span><span class="seta">${IC.seta}</span></button>`).join(''):'<div class="carr">Nenhuma pasta compartilhada com você.</div>'}catch(e){$('pLista').innerHTML=`<div class="carr">${esc(e.message)}</div>`}}
 async function odAbrirPasta(d,id,nomeP){S.pilha.push({d,id,nome:nomeP});$('pTit').textContent=nomeP;$('pVolta').textContent='Voltar';$('pLista').innerHTML='<div class="carr">Carregando…</div>';$('pBot').innerHTML='';
  try{if(!d){let r=await odGraph('/me/drive/root?$select=id,parentReference');d=r.parentReference.driveId;id=r.id;S.pilha[S.pilha.length-1]={d,id,nome:nomeP}}
-  let j=await odGraph(`/drives/${d}/items/${id}/children?$top=200&$select=id,name,folder,file,lastModifiedDateTime`);let v=(j.value||[]);let pastas=v.filter(x=>x.folder).sort((a,b)=>a.name.localeCompare(b.name));let ag=v.find(x=>x.name==='agenda.painel');
+  let j=await odGraph(`/drives/${d}/items/${id}/children?$top=200&$select=id,name,folder,file,lastModifiedDateTime`);let v=(j.value||[]);let pastas=v.filter(x=>x.folder).sort((a,b)=>a.name.localeCompare(b.name));let ag=v.find(x=>x.name==='agenda.painel'),pe=v.find(x=>x.name==='pendencias.painel');
   $('pLista').innerHTML=(ag?`<div class="pit ok"><span class="ic">✅</span><span class="nm">agenda.painel<br><small>cópia de ${esc(quando(ag.lastModifiedDateTime))}</small></span></div>`:'')+(pastas.map(x=>`<button class="pit" onclick="odAbrirPasta('${d}','${x.id}',${esc(JSON.stringify(x.name))})"><span class="ic">📁</span><span class="nm">${esc(x.name)}</span><span class="seta">${IC.seta}</span></button>`).join('')||(ag?'':'<div class="carr">Pasta vazia.</div>'));
-  $('pBot').innerHTML=ag?`<button class="btn pri" onclick="odUsarPasta('${d}','${id}',${esc(JSON.stringify(nomeP))})">Usar esta pasta</button>`:`<div class="nota">Esta pasta não tem agenda.painel. Entre na sua subpasta.</div>`}
+  $('pBot').innerHTML=(ag||pe)?`${pe?`<div class="nota" style="margin:0 0 8px">✅ pendencias.painel (Pendências) — cópia de ${esc(quando(pe.lastModifiedDateTime))}</div>`:''}<button class="btn pri" onclick="odUsarPasta('${d}','${id}',${esc(JSON.stringify(nomeP))},${ag?'true':'false'})">Usar esta pasta</button>`:`<div class="nota">Esta pasta não tem agenda.painel nem pendencias.painel. Entre na sua subpasta.</div>`}
  catch(e){$('pLista').innerHTML=`<div class="carr">${esc(e.message)}</div>`}}
-function odUsarPasta(d,id,nomeP){ls.set(OD.pasta,JSON.stringify({d,id,nome:nomeP}));ls.del(OD.mod);S.odNova=null;fecharTela();msg('Pasta escolhida: '+nomeP+'.');odVerificar(true)}
+function odUsarPasta(d,id,nomeP,temAgenda=true){ls.set(OD.pasta,JSON.stringify({d,id,nome:nomeP}));ls.del(OD.mod);ls.del(KP.mod);S.odNova=null;P.odNova=null;fecharTela();msg('Pasta escolhida: '+nomeP+'.');
+ if(!temAgenda){P.ini=true;irModo('pend');pOdVerificar(true);return}odVerificar(true);if(MODO==='pend')pOdVerificar(true)}
 function ajustesOrigem(){let o=origem(),c=odCfg(),pa=odPasta(),ct=jget(OD.conta);
  let h=`<div class="sec">Origem da agenda</div><div class="grupo"><div class="seg">${[['arquivo','Arquivo (como hoje)'],['onedrive','OneDrive direto']].map(([k,r])=>`<button type="button" class="${o===k?'on':''}" onclick="mudaOrigem('${k}')">${r}</button>`).join('')}</div>`;
  if(o==='arquivo')return h+`</div><div class="nota">Abre o arquivo pelo app Arquivos e envia as alterações salvando um arquivo na sua pasta.</div>`;
@@ -754,6 +792,7 @@ const PIC={volta:'<svg width="12" height="20" viewBox="0 0 12 20" fill="none" st
 const pUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pEu=()=>P.dados?.eu?.email||'';
 const pAdmin=()=>P.dados?.eu?.perfil==='administrador';
+const pEdita=()=>P.dados?.acesso!=='consulta';  /* V1.4.4: acesso definido no computador (Só consulta / Consulta e edição) */
 const pNome=e=>{if(!e)return'';if(e===pEu())return(P.dados.eu.nome||e);return(P.dados.autores||{})[e]||(P.dados.pessoas||[]).find(x=>x.email===e)?.nome||e};
 const pIni=n=>String(n||'').trim().split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
 const pCorEt=n=>(P.dados?.etapas||[]).find(e=>e.nome===n)?.cor||'#e8ebf0';
@@ -768,7 +807,7 @@ const pAguardaMinha=p=>p.status==='solicitada'&&(p.criado_por===pEu()||(pAdmin()
 const STP={aberta:'Aberta',andamento:'Em andamento',aguardando:'Aguardando terceiros',solicitada:'Conclusão solicitada',concluida:'Concluída'};
 const PRP={baixa:'Baixa',media:'Média',alta:'Alta'};
 function irModo(m){MODO=m;ls.set(KP.modo,m);document.querySelectorAll('.tela').forEach(t=>t.remove());SHELL='';window.scrollTo(0,0);render();if(m==='pend')pIniciar()}
-function modoHtml(){let n=P.dados?pVista().filter(p=>pResps(p).includes(pEu())&&p.status!=='concluida'&&(pAtrasada(p)||pProx(p)===pHoje())).length:0;
+function modoHtml(){if(!S.dados&&!ls.get(K.env))return'';let n=P.dados?pVista().filter(p=>pResps(p).includes(pEu())&&p.status!=='concluida'&&(pAtrasada(p)||pProx(p)===pHoje())).length:0;
  return `<div class="modo"><button type="button" class="${MODO==='agenda'?'on':''}" onclick="irModo('agenda')">Agenda</button><button type="button" class="${MODO==='pend'?'on':''}" onclick="irModo('pend')">Pendências${n?`<span class="b">${n}</span>`:''}</button></div>`}
 
 /* ---------- abrir a cópia das Pendências ---------- */
@@ -789,7 +828,7 @@ async function pSalvarPend(){let env=await fechar({usuario:pEu(),itens:P.pend,en
 /* enviadas somem quando o computador avisa que leu o arquivo; continuam enquanto ele estiver na pasta aguardando */
 function pPodar(){let d=P.dados,antes=P.enviadas.length;if(!antes)return false;let proc=d.envios_processados||[],pend=d.envios_pendentes||[],g=new Date(d.gerado_em).getTime();
  P.enviadas=P.enviadas.filter(l=>{if(proc.includes(l.arq))return false;if(pend.includes(l.arq))return true;return !(g>new Date(l.em).getTime()+2*36e5)});return P.enviadas.length!==antes}
-$('arqPend').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)return;let env;try{env=JSON.parse(await f.text())}catch(e){msg('Arquivo inválido. Escolha pendencias.painel da sua pasta.');return}await pCarregarEnvelope(env)};
+$('arqPend').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)return;let env;try{env=JSON.parse(await f.text())}catch(e){msg('Arquivo inválido. Escolha pendencias.painel da sua pasta.');return}if(env.formato==='painel-agenda-cifrado'&&env.modo!=='pendencias'){await carregarEnvelope(env);return}await pCarregarEnvelope(env)};
 function pAtualizar(){if(origem()==='onedrive'){if(!odCfg()||!odLogado()||!odPasta()){abrirCopia();return}if(P.odNova){pOdCarregar();return}pOdVerificar(true);return}$('arqPend').click()}
 async function pOdVerificar(manual,opts={}){let ptr=!!opts.ptr;
  if(ptr&&origem()!=='onedrive'){msg('Modo arquivo local: não há acesso automático ao arquivo. Selecione novamente o arquivo em Abrir cópia.',5000);return}
@@ -816,6 +855,7 @@ async function pOdCarregar(opts={}){let n=P.odNova;if(!n)return pOdVerificar(tru
 function pAvisoCopia(){let el=$('pAviso');if(!el||!P.dados)return;let h='';
  let res=(P.dados.resultados||[]).slice(-1)[0],falhas=res?(res.itens||[]).filter(i=>!i.ok):[];
  if((falhas.length||res?.erro)&&ls.get('pa_pres_visto')!==res.arquivo)h+=`<div class="aviso pav" onclick="pTelaEnviar()"><span><b>⚠ ${res.erro?'Envio recusado':falhas.length+' alteração(ões) não entraram'}</b> no último envio. Toque para ver o motivo.</span></div>`;
+ let np=Object.keys(P.pend).length;if(!pEdita()&&np)h+=`<div class="aviso"><span>Seu acesso agora é só de consulta: ${np} alteração(ões) guardada(s) no iPhone não poderão ser enviadas.</span><button onclick="pDescartarTudo()">Descartar</button></div>`;
  if(P.odNova&&origem()==='onedrive')h+=`<div class="aviso nova"><span>Há uma cópia mais nova das pendências no OneDrive (${esc(quando(P.odNova.mod))}).</span><button onclick="pOdCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="P.odNova=null;pAvisoCopia()">×</button></div>`;
  else{let hrs=(Date.now()-new Date(P.dados.gerado_em))/36e5;if(hrs>24&&P.avisoFechado!==P.dados.gerado_em){let txt=hrs<48?'é de ontem':`tem ${Math.floor(hrs/24)} dias`;
   h+=`<div class="aviso"><span>Esta cópia das pendências ${txt} (${esc(quando(P.dados.gerado_em))}). ${origem()==='onedrive'?'Procure a mais recente no OneDrive.':'Abra a mais recente para ver as últimas mudanças.'}</span><button onclick="pAtualizar()">${origem()==='onedrive'?'Procurar':'Abrir'}</button><button class="x" aria-label="Fechar aviso" onclick="P.avisoFechado=P.dados.gerado_em;pAvisoCopia()">×</button></div>`}}
@@ -858,11 +898,11 @@ async function pAdd(ch){ch.cid=ch.cid||pUid();ch.ord=++P.seq;let pid=ch.pendenci
  await pSalvarPend();renderPend()}
 
 /* ---------- tela principal ---------- */
-function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="mes">Pendências</div><div class="acoes">${P.dados&&pAdmin()?'<span class="chip">Administrador</span>':''}</div></div>
+function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="mes">Pendências</div><div class="acoes">${P.dados&&!pEdita()?'<span class="chip">Só consulta</span>':P.dados&&pAdmin()?'<span class="chip">Administrador</span>':''}</div></div>
  <div class="quem"><span>${P.dados?`${esc(P.dados.eu.nome)} · cópia de ${esc(quando(P.dados.gerado_em))}`:'Pendências de Orçamentos'}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}
  ${P.dados?`<div class="per"><button class="chip ${P.vis==='meu'?'on':''}" onclick="pVis('meu')">Meu dia</button><button class="chip ${P.vis==='todas'?'on':''}" onclick="pVis('todas')">Todas</button></div>`:''}</div>`;
  SHELL='';let n=Object.keys(P.pend).length;
- let abas=`<nav class="abas">${P.dados?`<button class="aba pri" onclick="pEditar(null)">${IC.mais}Nova</button><button class="aba" onclick="pTelaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="pAtualizar()">${PIC.atu}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
+ let abas=`<nav class="abas">${P.dados&&pEdita()?`<button class="aba pri" onclick="pEditar(null)">${IC.mais}Nova</button><button class="aba" onclick="pTelaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="pAtualizar()">${PIC.atu}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
  if(!P.dados){$('app').innerHTML=topo+`<main><div class="inicio" style="padding-top:28px"><h2>Pendências no iPhone</h2><p>As suas pendências de orçamentos, com os passos para marcar.</p><ol class="passos"><li>O administrador liga as <b>Pendências no celular</b> no computador. O arquivo <b>pendencias.painel</b> aparece na mesma pasta da agenda.painel.</li><li>${origem()==='onedrive'?'Toque em <b>Atualizar</b>.':'Toque em <b>Abrir cópia</b> e escolha <b>pendencias.painel</b> em Arquivos › OneDrive › a sua pasta.'}</li><li>Use o mesmo código da Agenda.</li></ol><button class="btn pri" onclick="pAtualizar()">${origem()==='onedrive'?'Buscar no OneDrive':'Abrir pendencias.painel'}</button></div></main>`+abas;return}
  $('app').innerHTML=topo+`<div class="busca"><label class="campoBusca">${IC.busca}<input type="search" placeholder="Buscar pendência ou orçamento" value="${esc(P.busca)}" oninput="P.busca=this.value;pLista()"></label></div><div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div><main><div id="pAviso"></div><div id="plista"></div></main>`+abas;pLista()}
 function pVis(v){P.vis=v;ls.set(KP.vis,v);renderPend()}
@@ -886,27 +926,33 @@ function pCard(p){let ps=pPassos(p),mostra=ps.slice(0,4),hj=pHoje(),eu=pEu();
  ${p.prazo?`<span class="pz${p.prazo<hj&&p.status!=='concluida'?' late':''}">Prazo ${br(p.prazo).slice(0,5)}</span>`:''}${p.prioridade==='alta'?'<span class="pr">● Alta</span>':''}${p.status==='solicitada'?'<span class="sol">aguardando confirmação</span>':''}${outros.length?`<span>com ${esc(pNome(outros[0]).split(' ')[0])}${outros.length>1?` +${outros.length-1}`:''}</span>`:''}</div></div><span class="seta">${IC.seta}</span></div>
  ${mostra.length?`<div class="ps">${mostra.map(a=>pPassoHtml(p,a)).join('')}${ps.length>4?`<div class="mais">+ ${ps.length-4} passo(s)</div>`:''}</div>`:''}
  ${p._m==='pend'?'<span class="pend">⏳ aguardando envio</span>':p._m==='env'?'<span class="pend env">↑ enviado, aguardando o computador</span>':''}</div>`}
-function pPassoHtml(p,a){let hj=pHoje();return `<label onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="${a.feita?'done':''}">${esc(a.texto)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
-function pMarcar(pid,sid){let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
+function pPassoHtml(p,a){let hj=pHoje();return `<label${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' class="ro"'}><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="${a.feita?'done':''}">${esc(a.texto)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
+function pMarcar(pid,sid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
  if(navigator.vibrate)navigator.vibrate(8);pAdd({tipo:'passo',pendencia_id:pid,passo_id:sid,feita:!a.feita,passo_texto:a.texto,titulo:p.titulo}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)})}
 
 /* ---------- detalhe ---------- */
 function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pendência não encontrada.');return}let eu=pEu(),hj=pHoje();
  let t=$('telaPDet');if(!t){t=document.createElement('div');t.className='tela';t.id='telaPDet';document.body.appendChild(t)}
  let ps=pPassos(p),f=ps.filter(a=>a.feita).length,cor=p.vinculo==='projeto'?pCorEt(p.etapa):'#d7dce3';
- let bot='';if(p.status==='solicitada'&&pAguardaMinha(p))bot=`<button class="bt p" onclick="pAcao('confirmar','${esc(pid)}')">✓ Confirmar conclusão</button><button class="bt" onclick="pAcao('devolver','${esc(pid)}')">↩ Devolver</button>`;
+ let bot='';if(!pEdita()){}else if(p.status==='solicitada'&&pAguardaMinha(p))bot=`<button class="bt p" onclick="pAcao('confirmar','${esc(pid)}')">✓ Confirmar conclusão</button><button class="bt" onclick="pAcao('devolver','${esc(pid)}')">↩ Devolver</button>`;
  else if(p.status!=='concluida'&&p.status!=='solicitada')bot=`<button class="bt p" onclick="pAcao('concluir','${esc(pid)}')">✓ ${pPodeConcluir(p)?'Concluir':'Pedir conclusão'}</button>`;
- t.innerHTML=`<div class="cabT"><button onclick="pFechar()">${PIC.volta}</button><b>Pendência</b>${p.status!=='concluida'?`<button class="dir" onclick="pEditar('${esc(pid)}')">Editar</button>`:'<span></span>'}</div>
+ t.innerHTML=`<div class="cabT"><button onclick="pFechar()">${PIC.volta}</button><b>Pendência</b>${p.status!=='concluida'&&pEdita()?`<button class="dir" onclick="pEditar('${esc(pid)}')">Editar</button>`:'<span></span>'}</div>
  <div class="blk" style="border-left:5px solid ${esc(cor)}"><div class="big">${esc(p.titulo)}</div><div class="tags">${p.vinculo==='projeto'?`<span class="tg" style="background:${esc(cor)}">${esc(p.etapa)}</span>`:'<span class="tg">Diversa</span>'}<span class="tg st-${esc(p.status)}">${esc(STP[p.status]||p.status)}</span>${p.prioridade==='alta'?'<span class="tg alta">Prioridade alta</span>':`<span class="tg">Prioridade ${esc((PRP[p.prioridade]||'Média').toLowerCase())}</span>`}${p.prazo?`<span class="tg${p.prazo<hj&&p.status!=='concluida'?' late':''}">Prazo ${br(p.prazo)}${pAtrasada(p)?' · atrasada':''}</span>`:''}</div>
  <div class="nota" style="margin:8px 0 0">${p.vinculo==='projeto'?`${esc(p.numero_orcamento)} — ${esc(p.projeto_nome||'')}`:`Diversa${p.categoria?': '+esc(p.categoria):''}`} · ${p.criado_por===eu?'cadastrada por você':'cadastrada por '+esc(pNome(p.criado_por))}</div>
  ${p._m?`<div class="nota" style="margin:6px 0 0;color:#8a4b00">${p._m==='pend'?'⏳ Há alterações guardadas no iPhone, aguardando envio.':'↑ Alterações enviadas, aguardando o computador.'}</div>`:''}</div>
  <div class="blk"><h3>Responsáveis · ${pResps(p).length}</h3><div class="av">${pResps(p).map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}</span>`).join('')}</div></div>
- ${ps.length?`<div class="blk"><h3>Passo a passo · ${f} de ${ps.length}</h3><div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div><div class="nota" style="margin:6px 0 0">Toque no círculo para marcar. As marcações seguem no próximo envio.</div></div>`:''}
+ ${(()=>{let pode=pEdita()&&p.status!=='concluida';if(!ps.length&&!pode)return '';
+  return `<div class="blk"><h3>Passo a passo${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
+  ${pode?`<div class="pq"><input class="lt" id="pPqTxt" placeholder="Novo passo…" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();pPassoRapido('${esc(pid)}')}"><input type="date" class="ld" id="pPqData" title="Prazo do passo (opcional)"><button type="button" onclick="pPassoRapido('${esc(pid)}')" aria-label="Adicionar passo">+</button></div>`:''}
+  <div class="nota" style="margin:6px 0 0">${pEdita()?(ps.length?'Toque no círculo para marcar. ':'')+'Tudo segue no próximo envio.':'Acesso só de consulta: os passos são marcados no computador.'}</div></div>`})()}
  <div class="blk"><h3>Atualizações</h3><ul class="log">${(p.atualizacoes||[]).slice().reverse().map(a=>`<li>${esc(a.texto)}<small>${a.autor===eu?'Você':esc(pNome(a.autor))} · ${a.local?'será enviada':esc(quando(a.em))}</small></li>`).join('')||'<li class="nada">Nenhuma atualização ainda.</li>'}</ul>
- ${p.status!=='concluida'?`<div class="linhaAt"><input class="inp" id="pAtTxt" placeholder="Registrar atualização…" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();pRegistrar('${esc(pid)}')}"><button class="okAt" onclick="pRegistrar('${esc(pid)}')">OK</button></div>`:''}</div>
+ ${p.status!=='concluida'&&pEdita()?`<div class="linhaAt"><input class="inp" id="pAtTxt" placeholder="Registrar atualização…" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();pRegistrar('${esc(pid)}')}"><button class="okAt" onclick="pRegistrar('${esc(pid)}')">OK</button></div>`:''}</div>
  ${p.descricao?`<div class="blk"><h3>Detalhes</h3><div style="font-size:15px;white-space:pre-wrap">${esc(p.descricao)}</div></div>`:''}
  ${bot?`<div class="btns">${bot}</div>`:''}<div style="height:40px"></div>`;
  if(!refaz)t.scrollTop=0}
+async function pPassoRapido(pid){let i=$('pPqTxt');let t=(i?.value||'').trim();if(!t){i?.focus();return}let d=$('pPqData')?.value||'';
+ pEditar.silencioso=1;try{pEditar(pid)}finally{pEditar.silencioso=0}if(!P.ED)return;P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:d,feita:false});
+ await pSalvar(true);setTimeout(()=>$('pPqTxt')?.focus(),40);msg('Passo guardado. Toque em Enviar para mandar.')}
 function pFechar(){document.querySelectorAll('.tela').forEach(t=>t.remove());renderPend()}
 async function pRegistrar(pid){let v=($('pAtTxt')?.value||'').trim();if(!v)return;let p=pVista().find(x=>x.id===pid);await pAdd({tipo:'atualizacao',pendencia_id:pid,texto:v,titulo:p?.titulo||''});pDetalhe(pid,true);msg('Atualização guardada. Toque em Enviar para mandar.')}
 async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;let ch={tipo,pendencia_id:pid,titulo:p.titulo};
@@ -915,11 +961,11 @@ async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;l
  await pAdd(ch);pDetalhe(pid,true);msg('Guardado no iPhone. Toque em Enviar para mandar.')}
 
 /* ---------- nova / editar ---------- */
-function pEditar(pid){let p=pid?pVista().find(x=>x.id===pid):null;let eu=pEu();
+function pEditar(pid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pid?pVista().find(x=>x.id===pid):null;let eu=pEu();
  P.ED=p?{id:pid,novo:String(pid).startsWith('cel-'),base_versao:p.versao,criado_por:p.criado_por,vinculo:p.vinculo,numero_orcamento:p.numero_orcamento||'',projeto_nome:p.projeto_nome||'',etapa:p.etapa||'',categoria:p.categoria||'',titulo:p.titulo,
   responsaveis:[...pResps(p)],prazo:p.prazo||'',prioridade:p.prioridade||'media',status:p.status==='solicitada'?'concluida':p.status,descricao:p.descricao||'',passos:pClonar(pPassos(p)),confirmar_concluido:false}
   :{id:null,vinculo:'projeto',numero_orcamento:'',projeto_nome:'',etapa:'',categoria:'',titulo:'',responsaveis:[eu],prazo:'',prioridade:'media',status:'aberta',descricao:'',passos:[],confirmar_concluido:false,criado_por:eu};
- pForm()}
+ if(!pEditar.silencioso)pForm()}
 const pTravaResp=()=>P.ED.id&&!pAdmin()&&P.ED.criado_por!==pEu();
 function pProjeto(n){return (P.dados.projetos||[]).find(x=>x.numero===n)}
 function pEtapasOpcoes(){let pr=pProjeto(P.ED.numero_orcamento);let ab=pr?pr.etapas.filter(e=>!e.concluida).map(e=>e.etapa):[];let lst=ab.length?ab:(P.dados.etapas||[]).map(e=>e.nome);if(P.ED.etapa&&!lst.includes(P.ED.etapa))lst=[...lst,P.ED.etapa];return lst}
@@ -930,15 +976,16 @@ function pForm(){let E=P.ED,eu=pEu(),max=P.dados.max_responsaveis||12;let t=$('t
  ${E.vinculo==='projeto'?`<span class="fl">2. Orçamento</span><button type="button" class="sel" onclick="pEscolherProjeto()"><span class="${E.numero_orcamento?'':'ph'}">${E.numero_orcamento?esc(E.numero_orcamento+(E.projeto_nome?' — '+E.projeto_nome:'')):'Escolher orçamento'}</span><span class="seta">${IC.seta}</span></button>${pr&&pr.concluido?'<div class="nota" style="margin:4px 0 0;color:#b42318">Projeto CONCLUÍDO na Agenda.</div>':''}
   <span class="fl">Etapa</span><select class="sel" onchange="pSet('etapa',this.value,1)"><option value="">Escolha a etapa…</option>${et.map(e=>`<option ${e===E.etapa?'selected':''}>${esc(e)}</option>`).join('')}</select>${pr&&pr.etapas.some(e=>!e.concluida)?'<div class="nota" style="margin:4px 0 0">Etapas em que o projeto está na Agenda.</div>':''}`
   :`<span class="fl">2. Categoria (opcional)</span><input class="sel inpf" value="${esc(E.categoria)}" placeholder="Ex.: Cadastro de fornecedor" oninput="P.ED.categoria=this.value">`}
- <span class="fl">3. O que precisa ser feito</span><textarea class="sel inpf" rows="2" maxlength="200" placeholder="Frase curta: aparece nas listas e no e-mail" oninput="P.ED.titulo=this.value">${esc(E.titulo)}</textarea></div>
+ <span class="fl">3. O que precisa ser feito</span><textarea class="sel inpf" id="pTitTxt" rows="1" maxlength="200" placeholder="Frase curta: aparece nas listas e no e-mail" oninput="P.ED.titulo=this.value;pAutoAltura(this)">${esc(E.titulo)}</textarea></div>
  <div class="blk"><span class="fl" style="margin-top:0">4. Responsáveis · ${E.responsaveis.length} de ${max}${pTravaResp()?' · definidos por quem cadastrou':''}</span><div class="av">${E.responsaveis.map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}${pTravaResp()?'':`<b onclick="pRemResp('${esc(e)}')">✕</b>`}</span>`).join('')}${pTravaResp()||E.responsaveis.length>=max?'':'<button type="button" class="add" onclick="pEscolherResp()">+ Adicionar</button>'}</div>
  <span class="fl">5. Prazo, prioridade e situação</span><div class="g3"><input type="date" class="sel inpf" value="${esc(E.prazo)}" onchange="P.ED.prazo=this.value"><select class="sel" onchange="P.ED.prioridade=this.value">${Object.entries(PRP).map(([k,r])=>`<option value="${k}" ${E.prioridade===k?'selected':''}>${r}</option>`).join('')}</select></div>
  <select class="sel" style="margin-top:8px;width:100%" onchange="P.ED.status=this.value">${['aberta','andamento','aguardando','concluida'].map(k=>`<option value="${k}" ${E.status===k?'selected':''}>${k==='concluida'&&E.id&&E.criado_por!==eu&&!pAdmin()?'Concluída — pedir confirmação':STP[k]}</option>`).join('')}</select></div>
  <div class="pbox"><div class="hd"><span class="n">6</span><b>Passo a passo</b><small>${E.passos.length?`${E.passos.length} passo${E.passos.length>1?'s':''}`:'opcional'}</small></div>
- ${E.passos.map((a,i)=>`<div class="ln${a.feita?' feito':''}"><span class="nn">${i+1}</span><input class="lt" value="${esc(a.texto)}" oninput="P.ED.passos[${i}].texto=this.value"><input type="date" class="ld" value="${esc(a.prazo||'')}" onchange="P.ED.passos[${i}].prazo=this.value"><b onclick="P.ED.passos.splice(${i},1);pForm()">✕</b></div>`).join('')}
- <div class="ln novo"><span class="pl">+</span><input class="lt" id="pNovoPasso" placeholder="Próximo passo…" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();pAddPasso()}"><input type="date" class="ld" id="pNovoPassoData"><b class="okp" onclick="pAddPasso()">OK</b></div></div>
+ ${E.passos.map((a,i)=>`<div class="ln${a.feita?' feito':''}"><span class="nn">${i+1}</span><textarea class="lt pAuto" rows="1" oninput="P.ED.passos[${i}].texto=this.value;pAutoAltura(this)">${esc(a.texto)}</textarea><input type="date" class="ld" value="${esc(a.prazo||'')}" onchange="P.ED.passos[${i}].prazo=this.value"><b onclick="P.ED.passos.splice(${i},1);pForm()">✕</b></div>`).join('')}
+ <div class="ln novo"><span class="pl">+</span><input class="lt" id="pNovoPasso" placeholder="Próximo passo…" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();pAddPasso()}"><input type="date" class="ld" id="pNovoPassoData"><b class="okp" style="font-size:20px" onclick="pAddPasso()" aria-label="Adicionar passo">+</b></div></div>
  <div class="blk"><span class="fl" style="margin-top:0">Detalhes (opcional)</span><textarea class="sel inpf" rows="3" placeholder="Contexto e combinados…" oninput="P.ED.descricao=this.value">${esc(E.descricao)}</textarea></div>
- <div class="nota" style="margin:0 18px 40px">${E.id?'A alteração':'A pendência'} entra nas Pendências no próximo envio. Até lá aparece com “aguardando envio”.</div>`;t.scrollTop=sc}
+ <div class="nota" style="margin:0 18px 40px">${E.id?'A alteração':'A pendência'} entra nas Pendências no próximo envio. Até lá aparece com “aguardando envio”.</div>`;pAutoAltura($('pTitTxt'));t.querySelectorAll('.pAuto').forEach(pAutoAltura);t.scrollTop=sc}
+function pAutoAltura(el){if(!el)return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function pSet(k,v,sem){P.ED[k]=v;if(k==='vinculo'){let pre=v==='diversa'?'DIVERSO - ':(P.ED.numero_orcamento?P.ED.numero_orcamento+' - ':'');if(!P.ED.titulo.trim()||/^(DIVERSO|\d{7}) - $/i.test(P.ED.titulo))P.ED.titulo=pre}if(!sem)pForm()}
 function pFormFechar(){$('telaPForm')?.remove();if(!$('telaPDet'))renderPend()}
 function pAddPasso(){let t=($('pNovoPasso').value||'').trim();if(!t){$('pNovoPasso').focus();return}P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:$('pNovoPassoData').value,feita:false});pForm();setTimeout(()=>$('pNovoPasso')?.focus(),30)}
@@ -957,7 +1004,7 @@ function pRespLista(q){q=normTxt(q||'');let E=P.ED;return (P.dados.pessoas||[]).
 function pEscolherResp(){pFolha('Responsáveis (até '+(P.dados.max_responsaveis||12)+')',pRespLista(''),'pFiltrarResp')}
 function pFiltrarResp(v){$('pFolhaLista').innerHTML=pRespLista(v)}
 function pUsarResp(e){let max=P.dados.max_responsaveis||12;if(P.ED.responsaveis.length>=max){msg(`No máximo ${max} responsáveis.`);return}P.ED.responsaveis.push(e);$('pFolha')?.remove();pForm()}
-async function pSalvar(){let E=P.ED;let pend=($('pNovoPasso')?.value||'').trim();if(pend)E.passos.push({id:'cp'+pUid(),texto:pend,prazo:$('pNovoPassoData').value,feita:false});
+async function pSalvar(rapido){let E=P.ED;let pend=($('pNovoPasso')?.value||'').trim();if(pend)E.passos.push({id:'cp'+pUid(),texto:pend,prazo:$('pNovoPassoData').value,feita:false});
  E.titulo=E.titulo.trim();if(!E.titulo||/^(DIVERSO|\d{7}) -$/i.test(E.titulo)){msg('Preencha “O que precisa ser feito”.');return}
  if(E.vinculo==='projeto'&&!E.numero_orcamento){msg('Escolha o orçamento ou marque como Diversa.');return}
  if(E.vinculo==='projeto'&&!E.etapa){msg('Escolha a etapa.');return}if(!E.responsaveis.length){msg('Escolha pelo menos um responsável.');return}
@@ -965,7 +1012,7 @@ async function pSalvar(){let E=P.ED;let pend=($('pNovoPasso')?.value||'').trim()
   descricao:E.descricao,prazo:E.prazo,prioridade:E.prioridade,status:E.status,responsaveis:E.responsaveis,passos:E.passos.filter(a=>String(a.texto).trim()).map(a=>({id:a.id,texto:a.texto.trim(),prazo:a.prazo||'',feita:!!a.feita})),novas_atualizacoes:[],confirmar_concluido:!!E.confirmar_concluido};
  if(!E.id){let pid='cel-'+pUid();await pAdd({tipo:'nova',pendencia_id:pid,titulo:E.titulo,dados});$('telaPForm')?.remove();msg('Pendência guardada no iPhone. Toque em Enviar para mandar.',4500);renderPend();return}
  await pAdd(E.novo?{tipo:'editar',pendencia_id:E.id,titulo:E.titulo,dados}:{tipo:'editar',pendencia_id:E.id,base_versao:E.base_versao,titulo:E.titulo,dados});
- $('telaPForm')?.remove();msg('Alteração guardada. Toque em Enviar para mandar.');if($('telaPDet'))pDetalhe(E.id,true);else renderPend()}
+ $('telaPForm')?.remove();if(!rapido)msg('Alteração guardada. Toque em Enviar para mandar.');if($('telaPDet'))pDetalhe(E.id,true);else renderPend()}
 
 /* ---------- enviar ---------- */
 const PROT={passo:['✓','a','Passo'],atualizacao:['✎','b','Atualização registrada'],concluir:['✓','a','Concluir'],confirmar:['✓','a','Confirmar conclusão'],devolver:['↩','c','Devolver'],nova:['＋','c','Nova pendência'],editar:['✎','b','Pendência alterada']};
@@ -982,6 +1029,7 @@ function pTelaEnviar(){let it=Object.values(P.pend).sort((a,b)=>a.ord-b.ord),nEn
  ${res.slice(0,3).map(r=>`<div class="blk" style="margin:0 0 12px"><h3>Resultado do envio · ${esc(quando(r.em))}</h3>${r.erro?`<div class="res"><span class="s no">!</span><div>${esc(r.erro)}</div></div>`:(r.itens||[]).map(i=>`<div class="res"><span class="s ${i.ok?'ok':'no'}">${i.ok?'✓':'!'}</span><div>${esc(i.ok?i.texto:'Não aplicada: '+i.texto)}${i.titulo?`<br><small>${esc(i.titulo)}</small>`:''}</div></div>`).join('')}</div>`).join('')}
  </div>`;document.body.appendChild(t)}
 async function pDescartar(k){if(!confirm('Descartar esta alteração? Ela não será enviada.'))return;delete P.pend[k];await pSalvarPend();$('telaPEnv')?.remove();pTelaEnviar();renderPend()}
+async function pDescartarTudo(){if(!confirm('Descartar as alterações guardadas no iPhone?'))return;P.pend={};await pSalvarPend();renderPend()}
 async function pEsquecer(){if(!confirm('Parar de mostrar as enviadas?'))return;P.enviadas=[];await pSalvarPend();$('telaPEnv')?.remove();pTelaEnviar();renderPend()}
 async function pEnviar(){let ag=new Date(),hh=n=>String(n).padStart(2,'0');let nomeArq=`pendencias_alteracoes_${iso(ag)}_${hh(ag.getHours())}${hh(ag.getMinutes())}${hh(ag.getSeconds())}_${Math.random().toString(36).slice(2,6)}.painel`;
  let corpo={formato:'pendencias-celular-alteracoes',versao:1,usuario_email:pEu(),base_gerado_em:P.dados.gerado_em,criado_em:ag.toISOString(),alteracoes:Object.values(P.pend).sort((a,b)=>a.ord-b.ord)};
