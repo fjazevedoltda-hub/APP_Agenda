@@ -102,6 +102,9 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
 .visao{display:flex;background:var(--sup2);border-radius:9px;padding:2px;flex:0 0 auto}
 .visao button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--sub)}
 .visao button.on{background:var(--sup);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.semana8{display:flex;align-items:baseline;gap:6px;margin:18px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--sup2);font-size:13px;color:var(--sub)}.semana8 b{color:var(--txt)}.semana8 small{margin-left:auto;font-size:12px;color:var(--muted)}
+@media (max-width:430px){.titDia .visao button{padding:4px 4px;font-size:12.5px}}
+@media (max-width:360px){.titDia .visao button{font-size:11.5px;padding:4px 2px}}
 .titDia{gap:8px;align-items:center}.titDia .info{display:flex;flex-direction:column;min-width:0}
 .diaSem{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 6px;font-size:14px;font-weight:700;color:var(--txt)}
 .diaSem small{font-size:12px;color:var(--muted);font-weight:600}.diaSem.hj{color:var(--acc)}
@@ -357,7 +360,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.6.2';
+const APP_VER='1.6.4';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -447,7 +450,7 @@ const dt=s=>new Date(s+'T12:00');
 const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`.replace(/^./,c=>c.toUpperCase())};
 
 /* ---------- tela principal ---------- */
-let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
+let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30','56'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
 function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
@@ -495,7 +498,9 @@ function listaHtml(lista,q){let semana=S.visao!=='dia'&&!q;let seletor=q?'':`<di
  let cont=lista.length?(filt?`${lista.length} de ${S.totalSemFiltro} cartões`:lista.length+(lista.length===1?' cartão':' cartões'))+(eu&&!S.fMeus&&meus?` · ${meus} ${meus===1?'seu':'seus'}`:''):'nenhum cartão';
  let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${cont}</span></div>${seletor}</div>`;
  if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${nDias()} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
- if(semana){let out='';for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
+ if(semana){let out='',sem8=nDias()>30;for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);
+ if(sem8&&i%7===0){let ate=somaDias(d,6),nS=lista.filter(c=>c.data_atividade>=d&&c.data_atividade<=ate).length;out+=`<div class="semana8"><b>Semana ${i/7+1}</b> · ${esc(curto(d))} a ${esc(curto(ate))}<small>${nS?nS+(nS===1?' cartão':' cartões'):'sem cartões'}</small></div>`}
+ if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
  if(!q)return topo+lista.map(c=>cardHtml(c,q,false)).join('');  // V1.6.0: no Dia, sem grupos por etapa (a cor do cartão já mostra)
  let grupos=[];for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,et:c.etapa_id,itens:[]});x.itens.push(c)}
  return topo+grupos.map(G=>`<div class="grp">${q?'':`<i style="background:${corEtapa(G.et).borda}"></i>`}${esc(G.g)} <small>${G.itens.length}</small></div>`+G.itens.map(c=>cardHtml(c,q,false)).join('')).join('')}
@@ -503,8 +508,8 @@ const somaDias=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
 const curto=s=>{let d=dt(s);return `${SEM[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`};
 function mudaVisao(v){S.visao=v;ls.set('pa_visao',v);atualizar()}
 /* V1.4.2: Dia, 7, 15 ou 30 dias */
-const nDias=()=>({dia:1,semana:7,'15':15,'30':30})[S.visao]||1;
-const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias']];
+const nDias=()=>({dia:1,semana:7,'15':15,'30':30,'56':56})[S.visao]||1;  // V1.6.4: + 8 semanas
+const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias'],['56','8 semanas']];
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
 function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'de ontem':`de ${Math.floor(h/24)} dias atrás`;el.innerHTML=`<div class="aviso curto"><span>⚠ Cópia ${txt} (${esc(quando(S.dados.gerado_em))})</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir a nova'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
@@ -660,7 +665,7 @@ function valoresHtml(num){if(!edita())return'';let v=valoresDe(num);if(!v)return
 function mostraValores(){let el=$('valoresCard');if(el)el.innerHTML=valoresHtml(ED.numero_orcamento)}
 function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);return}let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:null,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:euPessoa()?[euPessoa()]:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
  let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value;${campo==='etapa_id'?'pintaCor()':''}">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
- let eu=euPessoa();let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" ${pode?`onclick="togg('${campo}',${x.id},this)"`:''}>${esc(x.nome)}${campo==='pessoas'&&x.id===eu?' (você)':''}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
+ let eu=euPessoa();let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).slice().sort((a,b)=>campo==='pessoas'?String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'}):0).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" ${pode?`onclick="togg('${campo}',${x.id},this)"`:''}>${esc(x.nome)}${campo==='pessoas'&&x.id===eu?' (você)':''}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
  let orcLin=`<div class="lin"><label>${novo?'Orçamento':'Trocar orçamento'}</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim();mostraValores()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>`;
  let t=document.createElement('div');t.className='tela'+(pode?'':' ro');t.id='telaCard';
  t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>${novo?'Novo cartão':pode?'Editar cartão':'Cartão'}</b>${pode?`<button class="dir" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>`:'<span></span>'}</div><div class="corpo">
