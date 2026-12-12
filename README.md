@@ -69,6 +69,7 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
   nova no OneDrive” com **Carregar**, aviso de **cópia antiga** (mais de 24 h) e Ajustes › “Procurar cópia mais nova”.
 - 1.4.2: Agenda e Pendências com o mesmo seletor de período: **Dia, 7, 15 ou 30 dias** (a escolha fica lembrada).
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
+- 1.6.2: Agenda: a versão do app volta ao topo, logo abaixo do botão “Hoje” (toque abre Ajustes).
 - 1.6.1: Agenda: a situação “Ativa” não aparece mais no cartão (as demais continuam, em cor).
 - 1.6.0: Agenda: cartão com nº + projeto (até 2 linhas), status em cor, etapa e iniciais das pessoas (você em laranja);
   Dia sem grupos repetidos por etapa; topo fixo que fica compacto ao rolar; aviso de cópia antiga numa linha; barra
