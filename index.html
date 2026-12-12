@@ -389,7 +389,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.7.2';
+const APP_VER='1.7.3';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -492,7 +492,9 @@ if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="
 atualizar({centralizar:'auto'})}
 function contagem(){let c={};for(let x of cartoes())if(x._st!=='ex'||true)c[x.data_atividade]=(c[x.data_atividade]||0)+1;return c}
 function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.ate||hoje());let ini=new Date(Math.min(a,dt(S.dia),dt(hoje())-0));let fim=new Date(Math.max(b,dt(S.dia)));ini.setDate(ini.getDate()-3);fim.setDate(fim.getDate()+3);let out=[];for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))out.push(iso(d));return out}
-function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=hoje();
+/* V1.7.3: sem a linha de chips; o filtro começa (uma vez, ao instalar a 1.7.3) com Todos + status Ativa. Depois vale a escolha guardada. */
+function filtroPadrao(){if(ls.get('pa_fpadrao'))return;let at=L().status.find(x=>normTxt(x.nome)==='ATIVA');if(!at)return;ls.set('pa_fpadrao','1');S.fMeus=false;S.fStatus=[at.id];salvaFiltros()}
+function atualizar(o={}){if(!S.dados||!$('faixa'))return;filtroPadrao();let cont=contagem(),hj=hoje();
  let f=$('faixa'),sl=f.scrollLeft;
  f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao!=='dia'&&!S.busca.trim()&&s>=S.dia&&s<=somaDias(S.dia,nDias()-1);return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
  f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
@@ -633,7 +635,8 @@ function marcaF(k,id){let a=S[k],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);fo
 function aplicaFiltros(){S.fEtapas=[...S.selEt];S.fStatus=[...S.selSt];S.fMeus=!!S.selMeus;salvaFiltros();fechaFolha();atualizar()}
 function salvaFiltros(){ls.set('pa_etapas',JSON.stringify(S.fEtapas));ls.set('pa_fstatus',JSON.stringify(S.fStatus));ls.set('pa_fmeus',S.fMeus?'1':'')}
 /* chips rápidos: Meus + status (um toque liga/desliga) + etapas escolhidas na folha */
-function desenhaChips(){let el=$('fchips');if(!el)return;let eu=euPessoa(),st=L().status.filter(x=>x.ativo);
+function desenhaChips(){let el=$('fchips');if(!el)return;el.innerHTML='';el.style.display='none';return;  // V1.7.3: filtros só no botão Filtros
+let eu=euPessoa(),st=L().status.filter(x=>x.ativo);
  let h=(eu?`<button class="${S.fMeus?'on':''}" onclick="S.fMeus=!S.fMeus;salvaFiltros();atualizar()">Meus${S.fMeus?' ✕':''}</button>`:'')+st.map(x=>`<button class="${S.fStatus.includes(x.id)?'on':''}" onclick="chipStatus(${x.id})">${esc(x.nome)}${S.fStatus.includes(x.id)?' ✕':''}</button>`).join('')+(S.fEtapas.length?`<button class="on" onclick="S.fEtapas=[];salvaFiltros();atualizar()">${S.fEtapas.length===1?esc(nome('etapas',S.fEtapas[0])):S.fEtapas.length+' etapas'} ✕</button>`:'');
  el.innerHTML=h;el.style.display=h?'':'none'}
 function chipStatus(id){let i=S.fStatus.indexOf(id);i<0?S.fStatus.push(id):S.fStatus.splice(i,1);salvaFiltros();atualizar()}
