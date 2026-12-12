@@ -344,6 +344,28 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .pq button{flex:none;border:0;border-radius:8px;background:#FB4F14;color:#fff;font-weight:800;font-size:18px;width:34px;height:32px;line-height:1}
 :root[data-tema=escuro] .pq{background:var(--sup2)}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .pq{background:var(--sup2)}}
+/* V1.7.0: aba Orçamentos (Relação de Orçamentos do Painel) */
+.orow{position:relative;background:var(--sup);border-radius:14px;padding:9px 12px 9px 15px;margin-bottom:7px;box-shadow:var(--sombra);overflow:hidden}
+.orow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ob,#94a3b8)}
+.orow:active{transform:scale(.985);filter:brightness(.97)}
+.orow .o1{font-size:15px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.orow .o1 .n{color:var(--muted);font-weight:800;margin-right:5px}
+.orow .o2{font-size:12.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .o3{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--sub)}.orow .o3 .v{margin-left:auto;font-weight:700;color:var(--txt);white-space:nowrap}
+.opill{font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--pf,#e5e7eb);color:var(--pt,#374151)}
+.ocab{display:flex;justify-content:space-between;align-items:baseline;margin:12px 4px 6px;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px}.ocab small{font-size:12px;color:var(--muted)}
+.olin{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 14px;border-bottom:.5px solid var(--linha);font-size:15px}.olin:last-child{border-bottom:0}
+.olin label{flex:0 0 auto;max-width:52%;color:var(--txt)}.olin .ov{flex:1;min-width:0;text-align:right;color:var(--sub);font-weight:600;overflow-wrap:anywhere}
+.olin button.ov{border:0;background:none;color:var(--acc);font-weight:500;font-size:15px;padding:0;min-height:34px}
+.olin input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;text-align:right;height:40px;outline:0;color:var(--acc)}
+.olin.falta{background:color-mix(in srgb,var(--perigo) 9%,transparent)}.olin.falta label::after{content:" *";color:var(--perigo)}.olin.falta button.ov{color:var(--perigo)}
+.olin.mud label{font-weight:700}
+.oesc{padding:10px 14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}.oesc button{border:0;background:none;color:var(--acc);padding:0;font-size:14px;font-weight:600}
+.oalerta{background:color-mix(in srgb,var(--perigo) 10%,var(--sup));color:var(--perigo);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.35;margin:10px 0 0}
+.oac{display:block;width:100%;text-align:left;border:0;background:var(--sup);border-radius:12px;padding:8px 12px;margin-bottom:6px;border-left:5px solid var(--cb);box-shadow:var(--sombra);color:var(--txt)}.oac small{display:block;font-size:12px;color:var(--sub);font-weight:700}.oac b{font-size:14px}
+.obusca{display:block;width:calc(100% - 28px);margin:10px 14px;height:42px;font-size:16px;border:1px solid var(--linha);border-radius:10px;background:var(--sup2);padding:0 10px;color:var(--txt)}
+.folha .op.esq{text-align:left;font-size:16px;color:var(--txt);padding:13px 16px;display:flex;justify-content:space-between}.folha .op.esq.on{color:var(--acc)}
+.omais{display:block;width:100%;border:0;background:none;color:var(--acc);font-weight:600;padding:12px;font-size:15px}
+.chg .od{font-size:12.5px;color:var(--sub);line-height:1.55;margin-top:3px}.chg .od .ob{color:var(--txt);font-weight:700}
 </style>
 </head>
 <body>
@@ -359,7 +381,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.6.5';
+const APP_VER='1.7.0';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -390,7 +412,7 @@ function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return 
  let pend=Array.isArray(d.alteracoes_pendentes)?d.alteracoes_pendentes:[],proc=Array.isArray(d.alteracoes_processadas)?d.alteracoes_processadas:null;
  /* 1) o Painel diz que revisou o arquivo (aplicado ou recusado): some, sem depender do relógio do iPhone;
     2) ainda aguardando revisão: fica; 3) sem informação: some quando a cópia já mostra a alteração, ou após 7 dias. */
- const refletido=l=>Object.values(l.itens).every(p=>{if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em});
+ const refletido=l=>Object.values(l.itens).every(p=>{if(p.tipo==='orcamento'){let r=(d.orcamentos_mod?.registros||[]).find(x=>x.numero===p.numero);return !r||r.atualizado_em!==p.base_atualizado_em}if(p.tipo==='novo')return d.cartoes.some(c=>igual(c,p.depois));let c=d.cartoes.find(x=>x.id===p.id);return !c||c.atualizado_em!==p.base_atualizado_em});
  S.enviadas=S.enviadas.filter(l=>{if(proc&&l.arq&&proc.includes(l.arq))return false;if(l.arq&&pend.includes(l.arq))return true;
   let g=new Date(d.gerado_em).getTime(),e=new Date(l.em).getTime();if(g>e-5*60e3&&refletido(l))return false;
   /* Painel novo (informa as listas) e cópia 2 h depois do envio sem o arquivo em nenhuma lista: o arquivo não está na pasta do Painel
@@ -412,7 +434,7 @@ function autoAlt(el){if(!el)return;let t=el.closest('.tela'),st=t?t.scrollTop:0;
 function defineAtividade(v){v=String(v||'').replace(/\s+/g,' ').trim();let a=v&&L().atividades.find(x=>normTxt(x.nome)===normTxt(v));if(a){ED.nome_atividade_id=a.id;delete ED.nome_atividade_novo}else{ED.nome_atividade_id=null;ED.nome_atividade_novo=v}let n=$('ativNova');if(n)n.textContent=v&&!a?'Atividade nova: será criada no Painel quando o administrador confirmar.':''}
 const base=c=>Object.fromEntries(CAMPOS.map(k=>[k,Array.isArray(c[k])?[...c[k]].sort((a,b)=>a-b):c[k]]));
 const igual=(a,b)=>JSON.stringify(base(a))===JSON.stringify(base(b));
-function efetivos(){let env={};let novos=[];(S.enviadas||[]).forEach((l,i)=>{for(let [k,p] of Object.entries(l.itens)){if(p.tipo==='novo')novos.push({...p.depois,id:'s'+i+'_'+k,_st:'envnv'});else env[p.id]=p}});
+function efetivos(){let env={};let novos=[];(S.enviadas||[]).forEach((l,i)=>{for(let [k,p] of Object.entries(l.itens)){if(p.tipo==='orcamento')continue;if(p.tipo==='novo')novos.push({...p.depois,id:'s'+i+'_'+k,_st:'envnv'});else env[p.id]=p}});
  let out=S.dados.cartoes.map(c=>{let p=env[c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'envex'};return {...c,...p.depois,_st:'env'}});return out.concat(novos)}
 const efetivo=id=>efetivos().find(c=>c.id===id);
 function cartoes(){let out=efetivos().map(c=>{let p=S.pend['e'+c.id];if(!p)return c;if(p.tipo==='excluir')return {...c,_st:'ex'};return {...c,...p.depois,_st:'mod'}});for(let [k,p] of Object.entries(S.pend))if(p.tipo==='novo')out.push({...p.depois,id:k,_st:'nv'});return out.filter(c=>c._st||statusVisivel(c))}
@@ -450,7 +472,7 @@ const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feir
 
 /* ---------- tela principal ---------- */
 let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30','56'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
-function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
+function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(MODO==='orc'&&S.dados){if(OM()){renderOrc();return}MODO='agenda';ls.set(KP.modo,'agenda')}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
 if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
 <div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
@@ -468,7 +490,7 @@ function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=
  f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
  $('mes').textContent=document.querySelector('.topo.comp')?diaCurtoTopo(S.dia):mesDe(S.dia);
  let n=Object.keys(S.pend).length;
- $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`<button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
+ $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`${orcEdita()||n?`<button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
  let q=S.busca.trim().toLowerCase();
  let fim=somaDias(S.dia,nDias()-1);let eu=euPessoa();let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(c.status_id))&&(!S.fMeus||!eu||(c.pessoas||[]).includes(eu))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
  S.totalSemFiltro=cartoes().filter(c=>q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim)).length;desenhaChips();rotuloEtapas();
@@ -519,7 +541,7 @@ function selDia(s){let dir=s>S.dia?1:-1;if(s===S.dia)return;S.dia=s;atualizar({c
 function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();let dir=h>S.dia?1:-1;S.dia=h;atualizar({centralizar:'smooth',anim:h===S.dia?0:dir})}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
 function mudaDia(n){let passo=nDias();let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
-(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||MODO==='pend'||document.querySelector('.tela,.folha,dialog[open]')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(PTR.pulling||Date.now()-PTR.lastEnd<100)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
+(function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||MODO!=='agenda'||document.querySelector('.tela,.folha,dialog[open]')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(PTR.pulling||Date.now()-PTR.lastEnd<100)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- puxar para atualizar a agenda (Safari/PWA no iPhone) ---------- */
 const PTR={tracking:false,pulling:false,ready:false,busy:false,x0:0,y0:0,lastEnd:0,LIM:54};
@@ -840,10 +862,10 @@ function ajustesOrigem(){let o=origem(),c=odCfg(),pa=odPasta(),ct=jget(OD.conta)
  return h+`<div class="lin"><label>Conta</label><span class="val">${esc(ct?.email||'conectada')}${c.tenantId==='consumers'?' (pessoal)':''}</span></div><div class="lin"><label>Pasta</label><span class="val">${pa?esc(pa.nome):'—'}</span></div><div class="lin"><button class="acao" type="button" onclick="odEscolherPasta()">${pa?'Trocar pasta':'Escolher pasta'}</button></div>${pa?`<div class="lin"><button class="acao" type="button" onclick="fecharTela();if(MODO==='pend')pOdVerificar(true);else odVerificar(true)">Procurar cópia mais nova</button></div>`:''}<div class="lin"><button class="acao" type="button" style="color:var(--perigo)" onclick="odSair()">Sair da conta Microsoft</button></div></div><div class="nota">O app procura uma cópia mais nova sempre que é aberto. “Enviar” grava as alterações direto na pasta.</div>`}
 
 /* ---------- enviar ---------- */
-function telaEnviar(){let itens=Object.entries(S.pend);let nEnv=(S.enviadas||[]).reduce((a,l)=>a+Object.keys(l.itens).length,0);let blocoEnv=nEnv?`<div class="sec">Aguardando o administrador</div><div class="grupo"><div class="lin"><label>${nEnv} alteraç${nEnv===1?'ão enviada':'ões enviadas'}</label><span class="val">${esc(quando(S.enviadas[S.enviadas.length-1].em))}</span></div><div class="lin"><button class="acao" type="button" style="color:var(--perigo)" onclick="esquecerEnviadas()">Parar de mostrar as enviadas</button></div></div><div class="nota">Aparecem com a marca “enviado” até chegar uma cópia do Painel que já as inclua (confirmadas ou recusadas).</div>`:'';let cores={novo:['#d7f2e3','#156b41'],alterado:['#dbe9ff','#1b5ea8'],excluir:['#fde2e1','#b42318']};let t=document.createElement('div');t.className='tela';
- t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>Enviar alterações</b><span></span></div><div class="corpo">${itens.length?`<div class="sec">${itens.length} alteraç${itens.length===1?'ão':'ões'} guardada${itens.length===1?'':'s'} no iPhone</div><div class="grupo">${itens.map(([k,p])=>{let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'orçamento',nome_atividade_id:'atividade',nome_atividade_novo:'atividade',etapa_id:'etapa',data_atividade:'data',status_id:'status',disciplinas:'disciplinas',pessoas:'pessoas'}[f])).join(', '):'';return `<div class="chg"><span class="tp" style="background:${cores[p.tipo][0]};color:${cores[p.tipo][1]}">${rot}</span><div><b>${esc(orc(c.numero_orcamento))}</b><small>${esc(nomeAtiv(c))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div></div>`}).join('')}</div>
+function telaEnviar(){let itens=Object.entries(S.pend);let nEnv=(S.enviadas||[]).reduce((a,l)=>a+Object.keys(l.itens).length,0);let blocoEnv=nEnv?`<div class="sec">Aguardando o administrador</div><div class="grupo"><div class="lin"><label>${nEnv} alteraç${nEnv===1?'ão enviada':'ões enviadas'}</label><span class="val">${esc(quando(S.enviadas[S.enviadas.length-1].em))}</span></div><div class="lin"><button class="acao" type="button" style="color:var(--perigo)" onclick="esquecerEnviadas()">Parar de mostrar as enviadas</button></div></div><div class="nota">Aparecem com a marca “enviado” até chegar uma cópia do Painel que já as inclua (confirmadas ou recusadas).</div>`:'';let cores={novo:['#d7f2e3','#156b41'],alterado:['#dbe9ff','#1b5ea8'],excluir:['#fde2e1','#b42318']};itens.sort((a,b)=>(a[1].tipo==='orcamento')-(b[1].tipo==='orcamento'));let t=document.createElement('div');t.className='tela';
+ t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} ${MODO==='orc'?'Orçamentos':'Agenda'}</button><b>Enviar alterações</b><span></span></div><div class="corpo">${itens.length?`<div class="sec">${itens.length} alteraç${itens.length===1?'ão':'ões'} guardada${itens.length===1?'':'s'} no iPhone</div><div class="grupo">${itens.map(([k,p])=>{if(p.tipo==='orcamento')return oChgHtml(p);let c=p.depois||p.antes;let rot={novo:'Novo',alterado:'Alterado',excluir:'Excluir'}[p.tipo];let dif=p.tipo==='alterado'?CAMPOS.filter(f=>JSON.stringify(p.antes[f])!==JSON.stringify(p.depois[f])).map(f=>({numero_orcamento:'orçamento',nome_atividade_id:'atividade',nome_atividade_novo:'atividade',etapa_id:'etapa',data_atividade:'data',status_id:'status',disciplinas:'disciplinas',pessoas:'pessoas'}[f])).join(', '):'';return `<div class="chg"><span class="tp" style="background:${cores[p.tipo][0]};color:${cores[p.tipo][1]}">${rot}</span><div><b>${esc(orc(c.numero_orcamento))}</b><small>${esc(nomeAtiv(c))} · ${br(c.data_atividade)}${dif?' · mudou: '+esc(dif):''}</small></div></div>`}).join('')}</div>
  <div class="nota">${origem()==='onedrive'&&odLogado()&&odPasta()?`Toque em <b>Enviar ao OneDrive</b>: o arquivo vai direto para a pasta <b>${esc(odPasta().nome)}</b>.`:'Toque em <b>Salvar no OneDrive</b> › <b>Salvar em Arquivos</b> › OneDrive › a sua pasta.'} No computador, o administrador revisa e confirma em “📱 Celular”, na Agenda.</div>
- <div class="botoes"><button class="btn pri" onclick="enviar()">${origem()==='onedrive'&&odLogado()&&odPasta()?'Enviar ao OneDrive':'Salvar no OneDrive'}</button>${origem()==='onedrive'&&odLogado()&&odPasta()?'':'<button class="btn" onclick="limparEnviadas()">Já salvei: limpar a lista</button>'}</div>${blocoEnv}`:`<div class="vazio">${IC.enviar}<b>Nenhuma alteração para enviar</b>Altere ou crie cartões na Agenda.</div>${blocoEnv}`}</div>`;document.body.appendChild(t)}
+ <div class="botoes"><button class="btn pri" onclick="enviar()">${origem()==='onedrive'&&odLogado()&&odPasta()?'Enviar ao OneDrive':'Salvar no OneDrive'}</button>${origem()==='onedrive'&&odLogado()&&odPasta()?'':'<button class="btn" onclick="limparEnviadas()">Já salvei: limpar a lista</button>'}</div>${blocoEnv}`:`<div class="vazio">${IC.enviar}<b>Nenhuma alteração para enviar</b>${edita()?'Altere ou crie cartões na Agenda'+(orcEdita()?' ou edite orçamentos.':'.'):'Edite orçamentos na aba Orçamentos.'}</div>${blocoEnv}`}</div>`;document.body.appendChild(t)}
 async function enviar(){let agora=new Date();let hh=n=>String(n).padStart(2,'0');let nomeArq=`alteracoes_${iso(agora)}_${hh(agora.getHours())}${hh(agora.getMinutes())}${hh(agora.getSeconds())}_${Math.random().toString(36).slice(2,6)}.painel`;S.ultimoArq=nomeArq;let corpo={formato:'painel-agenda-alteracoes',versao:1,usuario_id:S.dados.usuario?.id,base_gerado_em:S.dados.gerado_em,criado_em:agora.toISOString(),alteracoes:Object.values(S.pend)};let env=await fechar(corpo,S.codigo,{usuario_id:S.dados.usuario?.id});let file=new File([JSON.stringify(env)],nomeArq,{type:'application/octet-stream'});
  if(origem()==='onedrive'&&odLogado()&&odPasta()){try{await odGravar(nomeArq,JSON.stringify(env));S.ultimoArq=nomeArq;await moverParaEnviadas();fecharTela();msg('Alterações gravadas no OneDrive. O administrador confirma no Painel.',5000);return}catch(e){if(!confirm('Não foi possível gravar no OneDrive ('+e.message+'). Salvar como arquivo, do jeito antigo?'))return}}
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nomeArq});if(confirm('Salvou o arquivo na sua pasta do OneDrive? Toque em OK para limpar a lista do iPhone.'))await limparEnviadas(true);return}catch(e){if(e.name==='AbortError')return}}
@@ -860,7 +882,7 @@ async function esquecerEnviadas(){if(!confirm('Parar de mostrar as alterações 
    ====================================================================================================== */
 const KP={env:'pa_penv',pend:'pa_ppend',modo:'pa_modo',vis:'pa_pvis',per:'pa_pper',mod:'pa_pod_mod'};
 let P={env:null,dados:null,codigo:'',pend:{},enviadas:[],busca:'',vis:ls.get(KP.vis)==='todas'?'todas':'meu',per:[1,7,15,30].includes(+ls.get(KP.per))?+ls.get(KP.per):7,ini:false,seq:0,ED:null};
-let MODO=ls.get(KP.modo)==='pend'?'pend':'agenda';
+let MODO=['pend','orc'].includes(ls.get(KP.modo))?ls.get(KP.modo):'agenda';
 const PIC={volta:'<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>',
  atu:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>'};
 const pUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -880,9 +902,115 @@ const pPodeConcluir=p=>p.status!=='concluida'&&(p.criado_por===pEu()||(pAdmin()&
 const pAguardaMinha=p=>p.status==='solicitada'&&(p.criado_por===pEu()||(pAdmin()&&!pCriadorAtivo(p)));
 const STP={aberta:'Aberta',andamento:'Em andamento',aguardando:'Aguardando terceiros',solicitada:'Conclusão solicitada',concluida:'Concluída'};
 const PRP={baixa:'Baixa',media:'Média',alta:'Alta'};
+/* ======================================================================================================
+   V1.7.0 — Orçamentos (Relação de Orçamentos do Painel). Vem dentro do agenda.painel de quem tem acesso ao módulo
+   Orçamentos no Painel (bloco orcamentos_mod). Consulta e edição; sem criar nem excluir. Cada edição fica em S.pend
+   ('o'+número) e vai no mesmo arquivo de alterações da Agenda; o Painel confere e aplica com as regras da tela.
+   ====================================================================================================== */
+const OM=()=>S.dados?.orcamentos_mod||null;
+const orcEdita=()=>!!OM();
+const OCAMPOS=['nome','tipo_obra','cliente','comercial','segmento','publica_privada','shortlist','data_conclusao','status','tipo_contratacao','escopo','valor_estimado','venda_real','cidade','estado','motivo_encerramento'];
+const OROT={nome:'Nome',tipo_obra:'Tipo de obra',cliente:'Cliente',comercial:'Comercial',segmento:'Segmento',publica_privada:'Pública / Privada',shortlist:'ShortList',data_conclusao:'Data de conclusão',status:'Status',tipo_contratacao:'Tipo de contratação',escopo:'Escopo de serviço',valor_estimado:'Valor estimado',venda_real:'Venda real',cidade:'Cidade',estado:'Estado (UF)',motivo_encerramento:'Motivo de encerramento'};
+const OLISTAS=['status','comercial','tipo_obra','segmento','tipo_contratacao','motivo_encerramento','cliente','publica_privada','shortlist'];
+const OCORES={ATIVA:['#dbeafe','#1e40af','#2563eb'],CONTRATO:['#dcfce7','#166534','#16a34a'],DECLINADA:['#e5e7eb','#374151','#9ca3af'],PARALISADA:['#fef3c7','#92400e','#d97706'],CONCLUIDA:['#ede9fe','#5b21b6','#7c3aed'],CAPEX:['#cffafe','#155e75','#0891b2']};
+const ocor=s=>OCORES[normTxt(s)]||['#e5e7eb','#374151','#94a3b8'];
+let O={busca:'',st:'ATIVA',f:{},lim:150};
+try{let x=JSON.parse(ls.get('pa_ofilt')||'{}');if(x.st)O.st=x.st;if(x.f)O.f=x.f}catch(e){}
+const oSalvaF=()=>ls.set('pa_ofilt',JSON.stringify({st:O.st,f:O.f}));
+const oVazio=v=>v===null||v===undefined||String(v).trim()==='';
+const oMesmo=(f,a,b)=>{if(f==='valor_estimado'||f==='venda_real'){let x=oVazio(a)?null:Math.round(+a*100),y=oVazio(b)?null:Math.round(+b*100);return x===y}return String(a??'').trim().toUpperCase()===String(b??'').trim().toUpperCase()};
+function oMoeda(v,curto){if(oVazio(v))return '—';v=+v;if(curto){let a=Math.abs(v);if(a>=1e9)return 'R$ '+(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi';if(a>=1e6)return 'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';if(a>=1e3)return 'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil'}return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function oNum(t){t=String(t??'').replace(/[^0-9,.\-]/g,'');if(!t)return null;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');let n=+t;return isFinite(n)?Math.round(n*100)/100:NaN}
+const oMostra=(f,v)=>oVazio(v)?'—':(f==='valor_estimado'||f==='venda_real')?oMoeda(v):f==='data_conclusao'?br(v):String(v);
+/* registro efetivo: cópia do Painel + enviadas (aguardando) + alterações guardadas no iPhone */
+function oEnviadas(){let m={};(S.enviadas||[]).forEach(l=>{for(let p of Object.values(l.itens))if(p.tipo==='orcamento')m[p.numero]=Object.assign(m[p.numero]||{},p.depois)});return m}
+function oRegs(){let env=oEnviadas();return (OM()?.registros||[]).map(r=>{let p=S.pend['o'+r.numero],e=env[r.numero];let x={...r};if(e){Object.assign(x,e);x._st='env'}if(p){Object.assign(x,p.depois);x._st='mod'}return x})}
+const oReg=n=>oRegs().find(r=>r.numero===n);
+const oOrig=n=>(OM()?.registros||[]).find(r=>r.numero===n);
+function oObrig(d){let ob=OM()?.obrigatorios||[],qd=OM()?.obrigatorios_quando||{},st=normTxt(d.status);return ob.filter(f=>!qd[f]||qd[f].map(normTxt).includes(st))}
+const oFaltam=d=>oObrig(d).filter(f=>oVazio(d[f]));
+function oStatusChips(){let vs=[...new Set((OM()?.registros||[]).map(r=>String(r.status||'').toUpperCase()).filter(Boolean))];let ord=['ATIVA','CONTRATO','PARALISADA','DECLINADA','CONCLUIDA','CAPEX'];vs.sort((a,b)=>(ord.indexOf(a)+1||99)-(ord.indexOf(b)+1||99)||a.localeCompare(b));return vs}
+const oTit=s=>String(s||'').charAt(0)+String(s||'').slice(1).toLowerCase();
+const nOF=()=>Object.values(O.f).reduce((a,v)=>a+(v&&v.length?1:0),0);
+
+function renderOrc(){SHELL='orc';let pend=Object.keys(S.pend).length;
+ $('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes">Orçamentos</div><div class="acoes"></div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}</div>
+ <div class="busca"><label class="campoBusca">${IC.busca}<input id="oBusca" type="search" placeholder="Número, nome ou cliente" value="${esc(O.busca)}" oninput="O.busca=this.value;O.lim=150;oLista()"></label><button class="selEtapa${nOF()?' on':''}" type="button" onclick="oFiltros()">Filtros${nOF()?`<span class="n">${nOF()}</span>`:''}</button></div>
+ <div class="fchips">${oStatusChips().map(s=>`<button class="${O.st===s?'on':''}" onclick="O.st='${esc(s)}';O.lim=150;oSalvaF();renderOrc()">${esc(oTit(s))}</button>`).join('')}<button class="${O.st==='todas'?'on':''}" onclick="O.st='todas';O.lim=150;oSalvaF();renderOrc()">Todas</button></div>
+ <main><div id="aviso"></div><div id="lista"></div></main>
+ <nav class="abas" id="abas"><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${pend?`<span class="bdg">${pend}</span>`:''}</button><button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
+ topoCompacto();avisoCopia();oLista()}
+function oFiltrados(){let q=normTxt(O.busca),qd=String(O.busca||'').replace(/\D/g,'');return oRegs().filter(r=>(q?true:(O.st==='todas'||String(r.status||'').toUpperCase()===O.st))&&Object.entries(O.f).every(([k,v])=>!v||!v.length||v.includes(String(r[k]||'')))&&(!q||(qd.length>=3&&r.numero.includes(qd))||normTxt([r.numero,r.nome,r.cliente,r.cidade].join(' ')).includes(q))).sort((a,b)=>b.numero.localeCompare(a.numero))}
+function oLista(){let l=$('lista');if(!l)return;let rs=oFiltrados(),q=O.busca.trim();
+ let fil=Object.entries(O.f).filter(([k,v])=>v&&v.length).map(([k,v])=>`${OROT[k].toLowerCase()}: ${v.length===1?v[0].toLowerCase():v.length+' escolhidos'}`).join(' · ');
+ let cab=`<div class="ocab"><span>${q?'Resultados':O.st==='todas'?'Todos':esc(oTit(O.st)+(O.st.endsWith('A')?'s':''))}${fil?' · '+esc(fil):''}</span><small>${rs.length}</small></div>`;
+ if(!rs.length){l.innerHTML=cab+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':'Nenhum orçamento'}</b>${q?'Tente outro termo.':'Troque o status ou os filtros.'}</div>`;return}
+ l.innerHTML=cab+rs.slice(0,O.lim).map(oRowHtml).join('')+(rs.length>O.lim?`<button class="omais" onclick="O.lim+=150;oLista()">Mostrar mais (${rs.length-O.lim})</button>`:'')}
+function oRowHtml(r){let c=ocor(r.status);let loc=[r.cliente,[r.cidade,r.estado].filter(Boolean).join('/'),r.comercial].filter(Boolean).join(' · ');let mk=r._st==='mod'?'<span class="marca mod">alterado</span>':r._st==='env'?'<span class="marca env">enviado</span>':'';
+ return `<div class="orow" style="--ob:${c[2]}" onclick="oFicha('${esc(r.numero)}')"><div class="o1"><span class="n">${esc(r.numero)}</span>${esc(r.nome||'')}</div>${loc?`<div class="o2">${esc(loc)}</div>`:''}<div class="o3">${r.status?`<span class="opill" style="--pf:${c[0]};--pt:${c[1]}">${esc(r.status)}</span>`:''}<span>${r.data_conclusao?'Conclusão '+esc(br(r.data_conclusao).slice(0,5)):'sem data'}</span>${mk}<span class="v">${oVazio(r.valor_estimado)?'':esc(oMoeda(r.valor_estimado,true))}</span></div></div>`}
+function oFiltros(){let regs=OM()?.registros||[];O.sel=JSON.parse(JSON.stringify(O.f));let grp=(k)=>{let vs=[...new Set(regs.map(r=>String(r[k]||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(!vs.length)return '';let on=O.sel[k]||[];return `<div class="fg"><h4>${esc(OROT[k].toUpperCase())}</h4><div class="fl">${vs.map(v=>`<button class="${on.includes(v)?'on':''}" onclick="oMarcaF('${k}',this)" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`};
+ folha(`<div class="gr" style="max-height:58vh"><div class="tt"><b>Filtros</b>Escolha um ou mais valores</div>${['comercial','cliente','tipo_obra','segmento'].map(grp).join('')}<div style="height:10px"></div></div><div class="gr"><div class="facoes" style="padding:10px"><button onclick="O.sel={};oAplicaF()">Limpar</button><button class="pri" onclick="oAplicaF()">Aplicar</button></div></div>`)}
+function oMarcaF(k,el){let v=el.dataset.v,a=O.sel[k]=O.sel[k]||[];let i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);el.classList.toggle('on')}
+function oAplicaF(){O.f=O.sel||{};O.lim=150;oSalvaF();fechaFolha();renderOrc()}
+
+/* ---------- ficha (consulta) */
+function oFicha(n){let r=oReg(n);if(!r)return;let c=ocor(r.status);let pode=orcEdita()&&!r.somente_leitura;let lin=f=>`<div class="olin"><label>${esc(OROT[f])}</label><span class="ov">${esc(oMostra(f,r[f]))}</span></div>`;
+ let hj=hoje();let ag=(typeof cartoes==='function'?cartoes():[]).filter(x=>x.numero_orcamento===n&&x.data_atividade>=hj&&x._st!=='ex').sort((a,b)=>a.data_atividade.localeCompare(b.data_atividade)).slice(0,5);
+ let esco=String(r.escopo||''),longo=esco.length>220;
+ let t=document.createElement('div');t.className='tela';t.id='telaOrc';
+ t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Orçamentos</button><b>Orçamento</b>${pode?`<button class="dir" onclick="oEditar('${esc(n)}')">Editar</button>`:'<span></span>'}</div><div class="corpo">
+ <div class="edCab"><small>${esc(n)} ${r.status?`<span class="opill" style="--pf:${c[0]};--pt:${c[1]};display:inline;margin-left:4px">${esc(r.status)}</span>`:''}${r._st==='mod'?'<span class="marca mod" style="display:inline-block;margin-left:4px">alterado no iPhone</span>':r._st==='env'?'<span class="marca env" style="display:inline-block;margin-left:4px">enviado</span>':''}</small><b>${esc(r.nome||'')}</b>${r.atualizado_em?`<span>Última alteração no Painel: ${esc(quando(r.atualizado_em))}${r.atualizado_por?' · '+esc(r.atualizado_por):''}</span>`:''}</div>
+ ${r.somente_leitura?'<div class="nota" style="margin:8px 4px 0">Veio do SharePoint: só leitura enquanto a importação estiver ativa (altere no SharePoint).</div>':''}
+ <div class="sec">Cliente e comercial</div><div class="grupo">${['cliente','comercial','segmento','publica_privada'].map(lin).join('')}</div>
+ <div class="sec">Obra</div><div class="grupo">${['tipo_obra','tipo_contratacao'].map(lin).join('')}<div class="olin"><label>Local</label><span class="ov">${esc([r.cidade,r.estado].filter(Boolean).join(' / ')||'—')}</span></div></div>
+ <div class="sec">Situação</div><div class="grupo">${['data_conclusao','shortlist','motivo_encerramento'].map(lin).join('')}</div>
+ <div class="sec">Valores</div><div class="grupo">${['valor_estimado','venda_real'].map(lin).join('')}</div>
+ <div class="sec">Escopo de serviço</div><div class="grupo"><div class="oesc" id="oEsc">${esco?esc(longo?esco.slice(0,220)+'…':esco)+(longo?` <button onclick="this.parentNode.textContent=oReg('${esc(n)}').escopo">mais</button>`:''):'<span style="color:var(--muted)">—</span>'}</div></div>
+ ${ag.length?`<div class="sec">Na Agenda</div>${ag.map(x=>`<button class="oac" style="--cb:${corEtapa(x.etapa_id).borda}" onclick="editar('${x.id}')"><small>${esc(SEM[dt(x.data_atividade).getDay()].toUpperCase())} ${esc(br(x.data_atividade).slice(0,5))} · ${esc(nome('etapas',x.etapa_id))}</small><b>${esc(nomeAtiv(x))}</b></button>`).join('')}`:''}
+ ${r._st==='mod'?`<div class="botoes"><button class="btn" onclick="oDesfazer('${esc(n)}')">Desfazer alteração</button></div>`:''}
+ </div>`;document.body.appendChild(t)}
+
+/* ---------- edição */
+let OE=null;
+function oEditar(n){let r=oReg(n);if(!r||r.somente_leitura)return;OE={n,d:Object.fromEntries(OCAMPOS.map(f=>[f,r[f]??null]))};document.querySelectorAll('#telaOrcEd').forEach(x=>x.remove());let t=document.createElement('div');t.className='tela';t.id='telaOrcEd';document.body.appendChild(t);oDesenhaEd()}
+function oDesenhaEd(){let t=$('telaOrcEd');if(!t||!OE)return;let d=OE.d,orig=oOrig(OE.n)||{},falt=oFaltam(d),ob=oObrig(d);let st=t.scrollTop;
+ let cls=f=>`olin${falt.includes(f)?' falta':''}${!oMesmo(f,orig[f],d[f])?' mud':''}`;
+ let pk=f=>`<div class="${cls(f)}"><label>${esc(OROT[f])}</label><button class="ov" onclick="oEscolher('${f}')">${oVazio(d[f])?(falt.includes(f)?'escolher':'—'):esc(d[f])} ›</button></div>`;
+ let tx=(f,extra='')=>`<div class="${cls(f)}"><label>${esc(OROT[f])}</label><input value="${esc(d[f]??'')}" ${extra} oninput="OE.d.${f}=this.value" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div>`;
+ let mo=f=>`<div class="${cls(f)}"><label>${esc(OROT[f])}</label><input inputmode="decimal" value="${oVazio(d[f])?'':esc((+d[f]).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}))}" placeholder="0,00" onblur="let v=oNum(this.value);OE.d.${f}=v;if(Number.isNaN(v)){msg('Valor inválido.');return}this.value=v===null?'':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})"></div>`;
+ let qd=OM()?.obrigatorios_quando||{},condic=Object.keys(qd).filter(f=>ob.includes(f));
+ t.innerHTML=`<div class="nav"><button onclick="oCancelar()">Cancelar</button><b>Editar orçamento</b><button class="dir" onclick="oSalvar()">Salvar</button></div><div class="corpo">
+ <div class="edCab"><small>${esc(OE.n)} <span style="font-weight:600">(o número não muda)</span></small><b>${esc(d.nome||'')}</b></div>
+ ${falt.length?`<div class="oalerta">${condic.length&&d.status?`<b>Status ${esc(String(d.status).toUpperCase())}</b> pede também: ${esc(condic.map(f=>OROT[f]).join(', '))}. `:''}Falta${falt.length>1?'m':''}: ${esc(falt.map(f=>OROT[f]).join(', '))}.</div>`:''}
+ <div class="sec">Situação</div><div class="grupo">${pk('status')}<div class="${cls('data_conclusao')}"><label>${OROT.data_conclusao}</label><input type="date" value="${esc(d.data_conclusao||'')}" onchange="OE.d.data_conclusao=this.value||null"></div>${pk('shortlist')}${pk('motivo_encerramento')}</div>
+ <div class="sec">Cliente e comercial</div><div class="grupo">${tx('nome','maxlength="250"')}${pk('cliente')}${pk('comercial')}${pk('segmento')}${pk('publica_privada')}</div>
+ <div class="sec">Obra</div><div class="grupo">${pk('tipo_obra')}${pk('tipo_contratacao')}${tx('cidade','maxlength="400"')}${tx('estado','maxlength="2"')}</div>
+ <div class="sec">Valores</div><div class="grupo">${mo('valor_estimado')}${mo('venda_real')}</div>
+ <div class="sec">Escopo de serviço</div><div class="grupo"><div class="lin area"><textarea id="oEscIn" rows="2" maxlength="4000" oninput="OE.d.escopo=this.value;autoAlt(this)" autocapitalize="characters">${esc(d.escopo||'')}</textarea></div></div>
+ <div class="nota">Os campos de lista só aceitam valores já cadastrados no Painel. O texto vai em MAIÚSCULAS, como no Painel. A alteração vale depois que o Painel aplicar o envio.</div>
+ <div class="botoes"><button class="btn pri" onclick="oSalvar()">Salvar</button></div></div>`;autoAlt($('oEscIn'));t.scrollTop=st}
+function oEscolher(f){let vs=[...(OM()?.listas?.[f]||[])];let cur=OE.d[f];if(!oVazio(cur)&&!vs.some(v=>oMesmo(f,v,cur)))vs.unshift(String(cur));O.pk={f,vs};
+ folha(`<div class="gr" style="max-height:72vh"><div class="tt"><b>${esc(OROT[f])}</b>${f==='cliente'?'Cliente novo: cadastre no Painel (Orçamentos)':'Lista cadastrada no Painel'}</div>${vs.length>8?`<input class="obusca" type="search" placeholder="Buscar" oninput="oPkFiltra(this.value)" autocomplete="off">`:''}<div id="oPk">${oPkHtml('')}</div></div>`)}
+function oPkHtml(q){let {f,vs}=O.pk;q=normTxt(q);let cur=OE.d[f];let it=vs.filter(v=>!q||normTxt(v).includes(q)).slice(0,300);return (oVazio(cur)||oObrig(OE.d).includes(f)?'':`<button class="op esq" onclick="oUsar(null)"><span style="color:var(--muted)">(deixar vazio)</span></button>`)+it.map(v=>`<button class="op esq${oMesmo(f,v,cur)?' on':''}" onclick="oUsar(${esc(JSON.stringify(v))})"><span>${esc(v)}</span>${oMesmo(f,v,cur)?'<span>✓</span>':''}</button>`).join('')||'<div class="tt">Nada encontrado</div>'}
+function oPkFiltra(q){let el=$('oPk');if(el)el.innerHTML=oPkHtml(q)}
+function oUsar(v){OE.d[O.pk.f]=v;fechaFolha();oDesenhaEd()}
+function oCancelar(){let orig=oReg(OE.n)||{};let mud=OCAMPOS.some(f=>!oMesmo(f,orig[f],OE.d[f]));if(mud&&!confirm('Descartar o que você mudou neste orçamento?'))return;$('telaOrcEd')?.remove();OE=null}
+async function oSalvar(){let a=document.activeElement;if(a&&a.blur)a.blur();let d=OE.d;
+ for(let f of ['nome','cidade','estado','escopo'])if(!oVazio(d[f]))d[f]=String(d[f]).replace(/[ \t]+/g,' ').trim().toUpperCase();
+ for(let f of ['valor_estimado','venda_real'])if(Number.isNaN(d[f])){msg('Valor inválido em '+OROT[f]+'.');return}
+ if(oVazio(d.nome)){msg('Informe o nome do orçamento.');return}
+ let falt=oFaltam(d);if(falt.length){oDesenhaEd();msg('Preencha: '+falt.map(f=>OROT[f]).join(', ')+'.',5000);return}
+ let orig=oOrig(OE.n);if(!orig){msg('Orçamento não está mais na cópia.');return}
+ let mud=OCAMPOS.filter(f=>!oMesmo(f,orig[f],d[f]));let k='o'+OE.n;
+ if(!mud.length)delete S.pend[k];else S.pend[k]={tipo:'orcamento',numero:OE.n,base_atualizado_em:orig.atualizado_em||'',antes:Object.fromEntries(mud.map(f=>[f,orig[f]??null])),depois:Object.fromEntries(mud.map(f=>[f,d[f]??null]))};
+ await salvarPend();let n=OE.n;OE=null;document.querySelectorAll('.tela').forEach(t=>t.remove());renderOrc();oFicha(n);msg(mud.length?'Guardado no iPhone. Envie quando quiser.':'Nada mudou.')}
+async function oDesfazer(n){if(!confirm('Desfazer a alteração deste orçamento guardada no iPhone?'))return;delete S.pend['o'+n];await salvarPend();document.querySelectorAll('.tela').forEach(t=>t.remove());renderOrc();oFicha(n)}
+/* linha da tela Enviar */
+function oChgHtml(p){let r=oOrig(p.numero)||{};return `<div class="chg"><span class="tp" style="background:#fde68a;color:#78350f">Orçamento</span><div><b>${esc(p.numero)}${r.nome?' · '+esc(r.nome):''}</b><div class="od">${OCAMPOS.filter(f=>f in (p.depois||{})).map(f=>`${esc(OROT[f]||f)}: ${esc(oMostra(f,p.antes?.[f]))} → <span class="ob">${esc(oMostra(f,p.depois[f]))}</span>`).join('<br>')}</div></div></div>`}
+
 function irModo(m){MODO=m;ls.set(KP.modo,m);document.querySelectorAll('.tela').forEach(t=>t.remove());SHELL='';window.scrollTo(0,0);render();if(m==='pend')pIniciar()}
 function modoHtml(){if(!S.dados&&!ls.get(K.env))return'';let n=P.dados?pVista().filter(p=>pResps(p).includes(pEu())&&p.status!=='concluida'&&(pAtrasada(p)||pProx(p)===pHoje())).length:0;
- return `<div class="modo"><button type="button" class="${MODO==='agenda'?'on':''}" onclick="irModo('agenda')">Agenda</button><button type="button" class="${MODO==='pend'?'on':''}" onclick="irModo('pend')">Pendências${n?`<span class="b">${n}</span>`:''}</button></div>`}
+ return `<div class="modo"><button type="button" class="${MODO==='agenda'?'on':''}" onclick="irModo('agenda')">Agenda</button><button type="button" class="${MODO==='pend'?'on':''}" onclick="irModo('pend')">Pendências${n?`<span class="b">${n}</span>`:''}</button>${OM()?`<button type="button" class="${MODO==='orc'?'on':''}" onclick="irModo('orc')">Orçamentos</button>`:''}</div>`}
 
 /* ---------- abrir a cópia das Pendências ---------- */
 async function pCarregarEnvelope(env,opts={}){
