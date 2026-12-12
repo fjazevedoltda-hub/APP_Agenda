@@ -21,7 +21,9 @@
 :root[data-tema=claro]{color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#000;--sup:#1c1c1e;--sup2:#2c2c2e;--linha:rgba(235,235,245,.14);--txt:#f2f2f7;--sub:#aeb4bf;--muted:#7d8590;--acc:#4c9bff;--sombra:none;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overscroll-behavior-y:none}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-y:none}
+/* V1.6.0: “clip” não transforma o corpo numa área de rolagem: o topo volta a ficar fixo ao rolar */
+@supports not (overflow:clip){html{overflow-x:hidden}body{overflow-x:visible}}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 svg{display:block}
@@ -74,6 +76,27 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
 .card .t{font-weight:600;font-size:15px;line-height:1.25;display:flex;align-items:center;min-width:0}.card .t .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.card .t .marca{flex:0 0 auto}
 .card .m{font-size:13px;color:var(--sub);line-height:1.3;margin-top:1px;display:flex;align-items:center;min-width:0}.card .m .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.card .m .marca{flex:0 0 auto}
 .card .seta{color:var(--muted);flex:0 0 auto;opacity:.7}
+/* V1.6.0: cartão da Agenda — nº + projeto (até 2 linhas), status em cor, etapa e pessoas */
+.card .t2{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .r2{display:flex;align-items:center;gap:6px;margin-top:5px;min-width:0;flex-wrap:wrap}
+.card .stp{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.card .etn{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.card .avs{margin-left:auto;display:flex;flex:0 0 auto;padding-left:4px}.card .avs span{width:23px;height:23px;border-radius:50%;background:#17233f;color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--cf);margin-left:-6px;letter-spacing:-.2px}
+.card .avs span.eu{background:#FB4F14}.card .avs span.mais{background:#64748b}
+.card .r2 .marca{margin-left:0}
+/* filtros rápidos */
+.fchips{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 2px;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:0 0 auto;border:1px solid var(--linha);background:var(--sup);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+.fchips button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.selEtapa .n{display:inline-block;background:#FB4F14;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;margin-left:5px;vertical-align:1px}
+.folha .fg{padding:4px 16px 2px}.folha .fg h4{margin:10px 0 6px;font-size:12px;letter-spacing:.5px;color:var(--muted)}.folha .fg .fl{display:flex;gap:6px;flex-wrap:wrap}
+.folha .fg button{border:1px solid var(--linha);background:var(--sup);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}.folha .fg button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.folha .facoes{display:flex;gap:8px;padding:14px 16px 4px}.folha .facoes button{flex:1;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:700;background:var(--sup2);color:var(--txt)}.folha .facoes button.pri{flex:2;background:var(--acc);color:#fff}
+/* topo compacto ao rolar */
+.topo.comp .quem,.topo.comp .modo{display:none}.topo.comp .mes{font-size:18px}
+.aviso.curto{padding:7px 10px;margin:6px 0 2px;font-size:13px}.aviso.curto span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+/* edição */
+.edCab{padding:4px 4px 2px}.edCab small{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}.edCab b{display:block;font-size:18px;line-height:1.25}.edCab span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card.press{transform:scale(.97);filter:brightness(.95);transition:transform .15s}
 .visao{display:flex;background:var(--sup2);border-radius:9px;padding:2px;flex:0 0 auto}
@@ -334,7 +357,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.5.0';
+const APP_VER='1.6.0';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -408,6 +431,7 @@ function corEtapa(id){let e=L().etapas.find(x=>x.id===id)||{},n=normStage(e.nome
 
 /* ---------- ícones ---------- */
 const IC={
+ atualizar:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>',
  busca:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
  mais:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>',
  enviar:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>',
@@ -423,15 +447,16 @@ const dt=s=>new Date(s+'T12:00');
 const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`.replace(/^./,c=>c.toUpperCase())};
 
 /* ---------- tela principal ---------- */
-let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}S.visao=['dia','semana','15','30'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
+let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
 function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
-if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
+if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
 <div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
-<div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div>
+<div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar orçamento ou projeto" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div><div class="fchips" id="fchips"></div>
 <main><div id="aviso"></div><div id="lista"></div></main>
 <nav class="abas" id="abas"></nav>`;
  $('faixa').addEventListener('scroll',()=>{clearTimeout(render.t);render.t=setTimeout(mesVisivel,60)},{passive:true});rotuloEtapas()}
+ topoCompacto()
 atualizar({centralizar:'auto'})}
 function contagem(){let c={};for(let x of cartoes())if(x._st!=='ex'||true)c[x.data_atividade]=(c[x.data_atividade]||0)+1;return c}
 function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.ate||hoje());let ini=new Date(Math.min(a,dt(S.dia),dt(hoje())-0));let fim=new Date(Math.max(b,dt(S.dia)));ini.setDate(ini.getDate()-3);fim.setDate(fim.getDate()+3);let out=[];for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))out.push(iso(d));return out}
@@ -439,11 +464,12 @@ function atualizar(o={}){if(!S.dados||!$('faixa'))return;let cont=contagem(),hj=
  let f=$('faixa'),sl=f.scrollLeft;
  f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao!=='dia'&&!S.busca.trim()&&s>=S.dia&&s<=somaDias(S.dia,nDias()-1);return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
  f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
- $('mes').textContent=mesDe(S.dia);
+ $('mes').textContent=document.querySelector('.topo.comp')?diaCurtoTopo(S.dia):mesDe(S.dia);
  let n=Object.keys(S.pend).length;
- $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`<button class="aba" onclick="irHoje()">${IC.hoje}Hoje</button><button class="aba" onclick="abrirCopia()">${IC.pasta}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
+ $('abas').innerHTML=edita()?`<button class="aba pri" onclick="editar(null)">${IC.mais}Novo</button><button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button><button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`:`<button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button>`;
  let q=S.busca.trim().toLowerCase();
- let fim=somaDias(S.dia,nDias()-1);let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ let fim=somaDias(S.dia,nDias()-1);let eu=euPessoa();let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(c.status_id))&&(!S.fMeus||!eu||(c.pessoas||[]).includes(eu))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ S.totalSemFiltro=cartoes().filter(c=>q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim)).length;desenhaChips();rotuloEtapas();
  lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
  avisoCopia();let l=$('lista');l.innerHTML=listaHtml(lista,q);
  if(o.anim){l.style.transition='none';l.style.transform=`translateX(${o.anim>0?48:-48}px)`;l.style.opacity='.2';requestAnimationFrame(()=>requestAnimationFrame(()=>{l.style.transition='';l.style.transform='';l.style.opacity=''}))}}
@@ -453,12 +479,22 @@ function atividadeCurta(c){let at=nomeAtiv(c);let o=L().orcamentos.find(x=>x.num
 /* título: número · nome do orçamento; sem orçamento cadastrado (ex.: 2026XXX), número · atividade */
 function tituloCard(c){let o=L().orcamentos.find(x=>x.numero===c.numero_orcamento);if(o&&o.nome)return `${c.numero_orcamento} · ${o.nome}`;let a=nomeAtiv(c);return a&&a!=='—'?`${c.numero_orcamento} · ${a}`:String(c.numero_orcamento||'')}
 function linha2(c){return nome('etapas',c.etapa_id)}
-function cardHtml(c,q,semana){let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c._st==='env'||c._st==='envnv'?'<span class="marca env">enviado</span>':c._st==='envex'?'<span class="marca env">exclusão enviada</span>':c.feriado?'<span class="marca fer">feriado</span>':'';return `<div class="card${c._st==='ex'||c._st==='envex'?' excl':''}" data-id="${c.id}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="abrirCartao('${c.id}')"><div class="txt"><div class="t"><span class="nm">${esc(tituloCard(c))}</span></div><div class="m"><span class="nm">${esc(linha2(c))}</span>${mk}</div></div><span class="seta">${IC.seta}</span></div>`}
+function cardHtml(c,q,semana){let cor=corEtapa(c.etapa_id);let mk=c._st==='mod'?'<span class="marca mod">alterado</span>':c._st==='nv'?'<span class="marca nv">novo</span>':c._st==='ex'?'<span class="marca ex">excluir</span>':c._st==='env'||c._st==='envnv'?'<span class="marca env">enviado</span>':c._st==='envex'?'<span class="marca env">exclusão enviada</span>':c.feriado?'<span class="marca fer">feriado</span>':'';let st=L().status.find(x=>x.id===c.status_id),stc=st?corStatus(st):null;let ps=(c.pessoas||[]),eu=euPessoa();let ord=[...ps.filter(x=>x===eu),...ps.filter(x=>x!==eu)];
+ let avs=ord.slice(0,3).map(id=>`<span class="${id===eu?'eu':''}" title="${esc(nome('pessoas',id))}">${esc(iniciais(nome('pessoas',id)))}</span>`).join('')+(ord.length>3?`<span class="mais">+${ord.length-3}</span>`:'');
+ return `<div class="card${c._st==='ex'||c._st==='envex'?' excl':''}" data-id="${c.id}" style="--cf:${cor.fundo};--cb:${cor.borda}" onclick="abrirCartao('${c.id}')"><div class="txt"><div class="t2">${esc(tituloCard(c))}</div><div class="r2">${st?`<span class="stp" style="background:${stc.f};color:${stc.t}">${esc(st.nome)}</span>`:''}<span class="etn">${esc(linha2(c))}</span>${mk}${avs?`<span class="avs">${avs}</span>`:''}</div></div></div>`}
+/* V1.6.0: quem sou eu na lista de pessoas da Agenda (pelo nome do usuário da cópia) */
+function euPessoa(){let n=normTxt(S.dados?.usuario?.nome);if(!n)return null;if(euPessoa.k===n)return euPessoa.v;let p=L().pessoas.find(x=>normTxt(x.nome)===n)||L().pessoas.find(x=>{let a=normTxt(x.nome).split(' '),b=n.split(' ');return a.length>1&&a[0]===b[0]&&a[a.length-1]===b[b.length-1]});euPessoa.k=n;euPessoa.v=p?p.id:null;return euPessoa.v}
+function iniciais(nm){let w=String(nm||'').trim().split(/\s+/).filter(x=>!/^(da|de|do|das|dos|e)$/i.test(x));return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()}
+/* cor do status: usa a cor cadastrada no Painel; sem cor, tons por nome (confirmado verde, remarcar vermelho, concluído cinza) */
+function corStatus(st){let n=normTxt(st.nome),c=String(st.cor||'').trim();let pal=/CONCLU|FEITO|REALIZ/.test(n)?['#e5e7eb','#374151']:/REMARC|CANCEL|ADIAD|ATRAS/.test(n)?['#fee2e2','#991b1b']:/CONFIRM|OK/.test(n)?['#dcfce7','#166534']:['#dbeafe','#1e40af'];if(/^#[0-9a-f]{6}$/i.test(c)){let r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);let lum=(r*299+g*587+b*114)/1000;return lum>150?{f:c,t:pal[1]}:{f:pal[0],t:pal[1]}}return {f:pal[0],t:pal[1]}}
 function listaHtml(lista,q){let semana=S.visao!=='dia'&&!q;let seletor=q?'':`<div class="visao">${VISOES.map(([k,r])=>`<button class="${S.visao===k?'on':''}" onclick="mudaVisao('${k}')">${r}</button>`).join('')}</div>`;
  let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,nDias()-1)))}`:esc(diaLongo(S.dia));
- let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${lista.length?lista.length+(lista.length===1?' cartão':' cartões'):'nenhum cartão'}</span></div>${seletor}</div>`;
+ let eu=euPessoa(),meus=eu?lista.filter(c=>(c.pessoas||[]).includes(eu)).length:0,filt=S.totalSemFiltro!=null&&S.totalSemFiltro!==lista.length&&!q;
+ let cont=lista.length?(filt?`${lista.length} de ${S.totalSemFiltro} cartões`:lista.length+(lista.length===1?' cartão':' cartões'))+(eu&&!S.fMeus&&meus?` · ${meus} ${meus===1?'seu':'seus'}`:''):'nenhum cartão';
+ let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${cont}</span></div>${seletor}</div>`;
  if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${nDias()} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
  if(semana){let out='';for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
+ if(!q)return topo+lista.map(c=>cardHtml(c,q,false)).join('');  // V1.6.0: no Dia, sem grupos por etapa (a cor do cartão já mostra)
  let grupos=[];for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,et:c.etapa_id,itens:[]});x.itens.push(c)}
  return topo+grupos.map(G=>`<div class="grp">${q?'':`<i style="background:${corEtapa(G.et).borda}"></i>`}${esc(G.g)} <small>${G.itens.length}</small></div>`+G.itens.map(c=>cardHtml(c,q,false)).join('')).join('')}
 const somaDias=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -469,7 +505,7 @@ const nDias=()=>({dia:1,semana:7,'15':15,'30':30})[S.visao]||1;
 const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias']];
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
-function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'é de ontem':`tem ${Math.floor(h/24)} dias`;el.innerHTML=`<div class="aviso"><span>Esta cópia ${txt} (${esc(quando(S.dados.gerado_em))}). ${origem()==='onedrive'?'Procure a mais recente no OneDrive.':'Abra a mais recente para ver as últimas mudanças.'}</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
+function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'de ontem':`de ${Math.floor(h/24)} dias atrás`;el.innerHTML=`<div class="aviso curto"><span>⚠ Cópia ${txt} (${esc(quando(S.dados.gerado_em))})</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir a nova'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
 function mesDe(s){let d=dt(s);let m=MESES[d.getMonth()];return `${m[0].toUpperCase()+m.slice(1)} de ${d.getFullYear()}`}
 function centralizar(modo){let f=$('faixa'),el=f&&f.querySelector(`[data-d="${S.dia}"]`);if(!el)return;let x=el.offsetLeft-f.clientWidth/2+el.offsetWidth/2;f.scrollTo({left:x,behavior:modo==='auto'?'auto':'smooth'})}
 function mesVisivel(){let f=$('faixa');if(!f)return;let meio=f.scrollLeft+f.clientWidth/2;let el=[...f.children].find(e=>e.offsetLeft+e.offsetWidth>=meio);if(el)$('mes').textContent=mesDe(el.dataset.d)}
@@ -545,8 +581,28 @@ async function puxarAtualizarAgenda(){
 })();
 
 /* ---------- filtro de etapas (várias) ---------- */
-function rotuloEtapas(){let b=$('selEtapa');if(!b)return;let n=S.fEtapas.length;b.textContent=!n?'Etapas':n===1?nome('etapas',S.fEtapas[0]):`Etapas (${n})`;b.classList.toggle('on',!!n)}
-function escolherEtapas(){S.selEt=[...S.fEtapas];folhaEtapas()}
+function nFiltros(){return (S.fMeus&&euPessoa()?1:0)+(S.fStatus.length?1:0)+(S.fEtapas.length?1:0)}
+function rotuloEtapas(){let b=$('selEtapa');if(!b)return;let k=nFiltros();b.innerHTML='Filtros'+(k?`<span class="n">${k}</span>`:'');b.classList.toggle('on',!!k);return;let n=S.fEtapas.length;b.textContent=!n?'Etapas':n===1?nome('etapas',S.fEtapas[0]):`Etapas (${n})`;b.classList.toggle('on',!!n)}
+function escolherEtapas(){S.selEt=[...S.fEtapas];S.selSt=[...S.fStatus];S.selMeus=S.fMeus;folhaFiltros()}
+/* V1.6.0: filtros num lugar só — pessoas (só os meus), status e etapas; guardados neste iPhone */
+function folhaFiltros(){let eu=euPessoa(),et=L().etapas.filter(p=>p.ativo||S.selEt.includes(p.id)),st=L().status.filter(p=>p.ativo||S.selSt.includes(p.id));
+ let fim=somaDias(S.dia,nDias()-1),q=S.busca.trim().toLowerCase();let n=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.selEt.length||S.selEt.includes(c.etapa_id))&&(!S.selSt.length||S.selSt.includes(c.status_id))&&(!S.selMeus||!eu||(c.pessoas||[]).includes(eu))).length;
+ folha(`<div class="gr"><div class="tt"><b>Filtros</b>Ficam guardados neste iPhone</div>
+ ${eu?`<div class="fg"><h4>PESSOAS</h4><div class="fl"><button class="${S.selMeus?'on':''}" onclick="S.selMeus=true;folhaFiltros()">Só os meus</button><button class="${S.selMeus?'':'on'}" onclick="S.selMeus=false;folhaFiltros()">Todos</button></div></div>`:''}
+ <div class="fg"><h4>STATUS</h4><div class="fl">${st.map(x=>`<button class="${S.selSt.includes(x.id)?'on':''}" onclick="marcaF('selSt',${x.id})">${esc(x.nome)}</button>`).join('')}</div></div>
+ <div class="fg"><h4>ETAPAS</h4><div class="fl">${et.map(x=>`<button class="${S.selEt.includes(x.id)?'on':''}" onclick="marcaF('selEt',${x.id})">${esc(x.nome)}</button>`).join('')}</div></div>
+ <div class="facoes"><button onclick="S.selEt=[];S.selSt=[];S.selMeus=false;folhaFiltros()">Limpar</button><button class="pri" onclick="aplicaFiltros()">Mostrar ${n} ${n===1?'cartão':'cartões'}</button></div></div>`)}
+function marcaF(k,id){let a=S[k],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);folhaFiltros()}
+function aplicaFiltros(){S.fEtapas=[...S.selEt];S.fStatus=[...S.selSt];S.fMeus=!!S.selMeus;salvaFiltros();fechaFolha();atualizar()}
+function salvaFiltros(){ls.set('pa_etapas',JSON.stringify(S.fEtapas));ls.set('pa_fstatus',JSON.stringify(S.fStatus));ls.set('pa_fmeus',S.fMeus?'1':'')}
+/* chips rápidos: Meus + status (um toque liga/desliga) + etapas escolhidas na folha */
+function desenhaChips(){let el=$('fchips');if(!el)return;let eu=euPessoa(),st=L().status.filter(x=>x.ativo);
+ let h=(eu?`<button class="${S.fMeus?'on':''}" onclick="S.fMeus=!S.fMeus;salvaFiltros();atualizar()">Meus${S.fMeus?' ✕':''}</button>`:'')+st.map(x=>`<button class="${S.fStatus.includes(x.id)?'on':''}" onclick="chipStatus(${x.id})">${esc(x.nome)}${S.fStatus.includes(x.id)?' ✕':''}</button>`).join('')+(S.fEtapas.length?`<button class="on" onclick="S.fEtapas=[];salvaFiltros();atualizar()">${S.fEtapas.length===1?esc(nome('etapas',S.fEtapas[0])):S.fEtapas.length+' etapas'} ✕</button>`:'');
+ el.innerHTML=h;el.style.display=h?'':'none'}
+function chipStatus(id){let i=S.fStatus.indexOf(id);i<0?S.fStatus.push(id):S.fStatus.splice(i,1);salvaFiltros();atualizar()}
+/* topo compacto ao rolar (com folga para não piscar) */
+function topoCompacto(){if(topoCompacto.ok)return;topoCompacto.ok=1;document.addEventListener('scroll',()=>{let t=document.querySelector('.topo');if(!t||MODO==='pend'||document.querySelector('.tela'))return;let y=Math.max(window.scrollY||0,document.body.scrollTop||0,document.scrollingElement?.scrollTop||0);if(y>90&&!t.classList.contains('comp')){t.classList.add('comp');let m=$('mes');if(m)m.textContent=diaCurtoTopo(S.dia)}else if(y<20&&t.classList.contains('comp')){t.classList.remove('comp');let m=$('mes');if(m)m.textContent=mesDe(S.dia)}},{passive:true,capture:true})}
+function diaCurtoTopo(s){let d=dt(s);let w=SEM[d.getDay()];return `${w[0].toUpperCase()+w.slice(1).toLowerCase()}, ${d.getDate()} de ${MESES[d.getMonth()]}`}
 function folhaEtapas(){let et=L().etapas.filter(p=>p.ativo||S.selEt.includes(p.id));let n=S.selEt.length;
  folha(`<div class="gr"><div class="tt"><b>Etapas</b>${n?n+(n===1?' marcada':' marcadas'):'Todas as etapas'}</div><div class="acoesEt"><button onclick="S.selEt=[];folhaEtapas()">Limpar</button><button onclick="S.selEt=${JSON.stringify(et.map(p=>p.id))};folhaEtapas()">Marcar todas</button></div>${et.map(p=>`<button class="ck" onclick="marcaEtapa(${p.id})"><i style="background:${corEtapa(p.id).borda}"></i><span>${esc(p.nome)}</span><b>${S.selEt.includes(p.id)?'✓':''}</b></button>`).join('')}<button class="op" style="font-weight:700" onclick="aplicaEtapas()">Mostrar${n?` ${n} etapa${n===1?'':'s'}`:' todas'}</button></div>`);
  let g=document.querySelector('#folha .gr');if(g&&folhaEtapas.sc)g.scrollTop=folhaEtapas.sc;if(g)g.onscroll=()=>{folhaEtapas.sc=g.scrollTop}}
@@ -600,24 +656,27 @@ const brl=v=>v==null||v===''?'—':Number(v).toLocaleString('pt-BR',{style:'curr
 function valoresDe(num){let n=String(num||'').trim();if(!n)return null;let c=S.dados.cartoes.find(x=>String(x.numero_orcamento)===n&&('valor_estimado' in x));return c?{e:c.valor_estimado,p:c.valor_proposta}:null}
 function valoresHtml(num){if(!edita())return'';let v=valoresDe(num);if(!v)return'';return `<div class="sec">Valores do orçamento</div><div class="grupo"><div class="lin"><label>Estimado</label><span class="val">${esc(brl(v.e))}</span></div><div class="lin"><label>Proposta</label><span class="val">${esc(brl(v.p))}</span></div></div><div class="nota">Somente leitura: os valores são alterados no módulo Orçamentos do Painel.</div>`}
 function mostraValores(){let el=$('valoresCard');if(el)el.innerHTML=valoresHtml(ED.numero_orcamento)}
-function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);return}let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:null,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
+function editar(id){if(id!==null&&String(id).startsWith('s')){opcoesEnviado(id);return}let c=id===null?null:cartoes().find(x=>String(x.id)===String(id));let novo=!c;let pode=edita()&&!(c&&c.feriado);ED=novo?{numero_orcamento:'',nome_atividade_id:null,etapa_id:L().etapas.find(a=>a.ativo)?.id,data_atividade:S.dia,status_id:L().status.find(a=>a.ativo)?.id,disciplinas:[],pessoas:euPessoa()?[euPessoa()]:[]}:{...base(c)};let key=novo?null:(String(c.id).startsWith('n')?c.id:'e'+c.id);
  let sel=(lista,campo)=>`<select ${pode?'':'disabled'} onchange="ED.${campo}=+this.value;${campo==='etapa_id'?'pintaCor()':''}">${L()[lista].filter(x=>x.ativo||x.id===ED[campo]).map(x=>`<option value="${x.id}" ${x.id===ED[campo]?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>`;
- let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" onclick="togg('${campo}',${x.id},this)">${esc(x.nome)}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
+ let eu=euPessoa();let chips=(lista,campo)=>`<div class="chips">${L()[lista].filter(x=>x.ativo||ED[campo].includes(x.id)).map(x=>`<span class="${ED[campo].includes(x.id)?'on':''}" ${pode?`onclick="togg('${campo}',${x.id},this)"`:''}>${esc(x.nome)}${campo==='pessoas'&&x.id===eu?' (você)':''}</span>`).join('')||'<span style="background:none;color:var(--muted)">Nenhuma cadastrada</span>'}</div>`;
+ let orcLin=`<div class="lin"><label>${novo?'Orçamento':'Trocar orçamento'}</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim();mostraValores()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>`;
  let t=document.createElement('div');t.className='tela'+(pode?'':' ro');t.id='telaCard';
- t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>${novo?'Novo cartão':pode?'Editar':'Cartão'}</b>${pode?`<button class="dir" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>`:'<span></span>'}</div><div class="corpo">
+ t.innerHTML=`<div class="nav"><button onclick="fecharTela()">${IC.voltar} Agenda</button><b>${novo?'Novo cartão':pode?'Editar cartão':'Cartão'}</b>${pode?`<button class="dir" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>`:'<span></span>'}</div><div class="corpo">
  <div class="faixaCor" id="faixaCor"></div>
- <div class="sec">Orçamento e atividade</div><div class="grupo">
- <div class="lin"><label>Orçamento</label><input list="orcs" value="${esc(ED.numero_orcamento)}" ${pode?'':'disabled'} oninput="ED.numero_orcamento=this.value.split(' ')[0].trim();mostraValores()" placeholder="Número"><datalist id="orcs">${L().orcamentos.slice(0,800).map(o=>`<option value="${esc(o.numero)}${o.nome?' · '+esc(o.nome):''}">`).join('')}</datalist></div>
+ ${novo?'':`<div class="edCab"><small>${esc(ED.numero_orcamento)}</small><b>${esc((L().orcamentos.find(o=>o.numero===ED.numero_orcamento)||{}).nome||nomeAtiv(ED))}</b>${c&&c.atualizado_em?`<span>Última alteração no Painel: ${esc(quando(c.atualizado_em))}</span>`:''}</div>`}
+ <div class="sec">${novo?'Orçamento e atividade':'O que acontece'}</div><div class="grupo">
+ ${novo?orcLin:''}
  <div class="lin area"><label for="ativIn">Atividade</label><textarea id="ativIn" rows="1" ${pode?'':'disabled'} oninput="limpaQuebra(this);autoAlt(this);defineAtividade(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" enterkeyhint="done" placeholder="Digite a atividade" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">${esc(nomeAtiv(ED)==='—'?'':nomeAtiv(ED))}</textarea></div></div>
  <div class="nota" id="ativNova">${ED.nome_atividade_novo&&!ED.nome_atividade_id?'Atividade nova: será criada no Painel quando o administrador confirmar.':''}</div>
- ${ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}
- ${edita()?`<div id="valoresCard">${valoresHtml(ED.numero_orcamento)}</div>`:''}
- <div class="sec">Agenda</div><div class="grupo">
+ ${novo&&ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}
+ ${novo?'<div class="sec">Agenda</div>':''}<div class="grupo"${novo?'':' style="margin-top:8px"'}>
  <div class="lin"><label>Data</label><input type="date" value="${esc(ED.data_atividade)}" ${pode?'':'disabled'} onchange="ED.data_atividade=this.value"></div>
  <div class="lin"><label>Etapa</label>${sel('etapas','etapa_id')}</div>
  <div class="lin"><label>Status</label>${sel('status','status_id')}</div></div>
+ <div class="sec">Pessoas</div><div class="grupo">${chips('pessoas','pessoas')}</div>
  <div class="sec">Disciplinas</div><div class="grupo">${chips('disciplinas','disciplinas')}</div>
- ${c&&!novo&&c.atualizado_em?`<div class="nota">Última alteração no Painel: ${esc(quando(c.atualizado_em))}</div>`:''}
+ ${novo?'':`<div class="sec">Orçamento</div><div class="grupo">${orcLin}</div>${ED.numero_orcamento&&orc(ED.numero_orcamento)!==ED.numero_orcamento?`<div class="nota">${esc(orc(ED.numero_orcamento))}</div>`:''}`}
+ ${edita()?`<div id="valoresCard">${valoresHtml(ED.numero_orcamento)}</div>`:''}
  ${c&&c.feriado?'<div class="nota">Cartão automático de feriado: não é alterado pelo celular.</div>':''}
  ${pode?`<div class="botoes"><button class="btn pri" onclick="salvarCartao(${novo?'null':`'${key}'`})">Salvar</button>${c&&c._st&&c._st!=='nv'?`<button class="btn" onclick="desfazer('${key}')">Desfazer alteração</button>`:''}${novo?'':`<button class="btn dan" onclick="excluir('${key}')">${c._st==='ex'?'Desfazer exclusão':'Excluir cartão'}</button>`}</div>`:''}
  </div>`;document.body.appendChild(t);pintaCor();autoAlt($('ativIn'))}

@@ -69,6 +69,11 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
   nova no OneDrive” com **Carregar**, aviso de **cópia antiga** (mais de 24 h) e Ajustes › “Procurar cópia mais nova”.
 - 1.4.2: Agenda e Pendências com o mesmo seletor de período: **Dia, 7, 15 ou 30 dias** (a escolha fica lembrada).
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
+- 1.6.0: Agenda: cartão com nº + projeto (até 2 linhas), status em cor, etapa e iniciais das pessoas (você em laranja);
+  Dia sem grupos repetidos por etapa; topo fixo que fica compacto ao rolar; aviso de cópia antiga numa linha; barra
+  Novo · Enviar · Atualizar · Ajustes; filtros Meus / Status / Etapas (chips rápidos + folha “Filtros”, guardados no
+  iPhone); edição com o nome do projeto no título e o bloco Pessoas (o novo cartão já vem com você). “Meus” e “você”
+  usam o nome do usuário da cópia igual ao nome da pessoa na Agenda.
 - 1.5.0: Pendências organizadas por orçamento (exige Pendências V1.9.0 no computador): o cartão mostra o nº e o
   nome do projeto (ou “Diversa” + assunto); o que precisa ser feito são os passos, cada um com responsável (“você” em
   destaque) e prazo. Nova pendência num orçamento que já tem uma aberta acrescenta os passos nela. Concluir só com
