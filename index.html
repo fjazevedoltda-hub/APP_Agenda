@@ -374,7 +374,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .orow .venc{color:#b91c1c;font-weight:700}
 .oban{background:color-mix(in srgb,var(--perigo) 11%,var(--sup));color:var(--perigo);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;margin:10px 0 0}
 .ovazio{text-align:center;color:var(--muted);padding:54px 26px 20px}.ovazio svg{margin:0 auto}.ovazio>b{display:block;color:var(--sub);font-size:16px;margin:10px 0 6px}.ovazio p b{color:var(--sub)}.ovazio p{font-size:14px;line-height:1.45;margin:0 0 16px}
-</style>
+.quem em.velha{font-style:normal;color:#fcd34d;font-weight:600;text-decoration:underline;text-decoration-color:rgba(252,211,77,.5);text-underline-offset:2px;cursor:pointer}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -389,7 +389,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.7.1';
+const APP_VER='1.7.2';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -482,7 +482,7 @@ const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feir
 let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30','56'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
 function render(){if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(MODO==='orc'&&S.dados){if(OM()||orcAntigo()){renderOrc();return}MODO='agenda';ls.set(KP.modo,'agenda')}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
-if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
+if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" onclick="irHoje()">Hoje</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · ${copiaHtml(S.dados.gerado_em,'abrirCopia()')}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}<div class="faixa" id="faixa"></div></div>
 <div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
 <div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" placeholder="Buscar orçamento ou projeto" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div><div class="fchips" id="fchips"></div>
 <main><div id="aviso"></div><div id="lista"></div></main>
@@ -541,7 +541,8 @@ const nDias=()=>({dia:1,semana:7,'15':15,'30':30,'56':56})[S.visao]||1;  // V1.6
 const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias'],['56','8 semanas']];
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
-function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}let g=new Date(S.dados.gerado_em),h=(Date.now()-g)/36e5;if(!(h>24)||S.avisoFechado===S.dados.gerado_em){el.innerHTML='';return}let txt=h<48?'de ontem':`de ${Math.floor(h/24)} dias atrás`;el.innerHTML=`<div class="aviso curto"><span>⚠ Cópia ${txt} (${esc(quando(S.dados.gerado_em))})</span><button onclick="abrirCopia()">${origem()==='onedrive'?'Procurar':'Abrir a nova'}</button><button class="x" aria-label="Fechar aviso" onclick="S.avisoFechado=S.dados.gerado_em;avisoCopia()">×</button></div>`}
+function copiaHtml(g,acao){let h=(Date.now()-new Date(g))/36e5;return h>24?`<em class="velha" onclick="${acao}">⚠ cópia de ${esc(quando(g))}</em>`:`cópia de ${esc(quando(g))}`}
+function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}el.innerHTML=''}  // V1.7.2: cópia antiga é indicada na linha do topo (copiaHtml)
 function mesDe(s){let d=dt(s);let m=MESES[d.getMonth()];return `${m[0].toUpperCase()+m.slice(1)} de ${d.getFullYear()}`}
 function centralizar(modo){let f=$('faixa'),el=f&&f.querySelector(`[data-d="${S.dia}"]`);if(!el)return;let x=el.offsetLeft-f.clientWidth/2+el.offsetWidth/2;f.scrollTo({left:x,behavior:modo==='auto'?'auto':'smooth'})}
 function mesVisivel(){let f=$('faixa');if(!f)return;let meio=f.scrollLeft+f.clientWidth/2;let el=[...f.children].find(e=>e.offsetLeft+e.offsetWidth>=meio);if(el)$('mes').textContent=mesDe(el.dataset.d)}
@@ -943,10 +944,10 @@ const oTit=s=>String(s||'').charAt(0)+String(s||'').slice(1).toLowerCase();
 const nOF=()=>Object.values(O.f).reduce((a,v)=>a+(v&&v.length?1:0),0);
 
 function renderOrc(){SHELL='orc';let pend=Object.keys(S.pend).length;
- if(!OM()){$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes">Orçamentos</div><div class="acoes"></div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}</div>
+ if(!OM()){$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes">Orçamentos</div><div class="acoes"></div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · ${copiaHtml(S.dados.gerado_em,'abrirCopia()')}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}</div>
  <main><div class="ovazio">${IC.cal}<b>Orçamentos ainda não vieram nesta cópia</b><p>A cópia aberta (${esc(quando(S.dados.gerado_em))}) foi gerada por um Painel anterior à V32.2.61. Peça ao administrador para atualizar o Painel e tocar em <b>Gerar cópia agora</b>.</p><button class="btn pri" onclick="abrirCopia()">Procurar cópia mais nova</button></div><div class="nota" style="text-align:center">Quem não tem acesso ao módulo Orçamentos no Painel continua sem esta aba.</div></main>
  <nav class="abas" id="abas">${pend?`<button class="aba" onclick="telaEnviar()">${IC.enviar}Enviar<span class="bdg">${pend}</span></button>`:''}<button class="aba" onclick="abrirCopia()">${IC.atualizar||IC.pasta}Atualizar</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;return}
- $('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes">Orçamentos</div><div class="acoes"></div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · cópia de ${esc(quando(S.dados.gerado_em))}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}</div>
+ $('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes">Orçamentos</div><div class="acoes"></div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · ${copiaHtml(S.dados.gerado_em,'abrirCopia()')}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}</div>
  <div class="busca"><label class="campoBusca">${IC.busca}<input id="oBusca" type="search" placeholder="Número, nome ou cliente" value="${esc(O.busca)}" oninput="O.busca=this.value;O.lim=150;oLista()"></label><button class="selEtapa${nOF()?' on':''}" type="button" onclick="oFiltros()">Filtros${nOF()?`<span class="n">${nOF()}</span>`:''}</button></div>
  <div class="fchips orc"><button class="${O.meus?'on':''}" onclick="oMeus()">Meus</button>${oStatusChips().map(s=>`<button class="${O.st===s?'on':''}" onclick="O.st='${esc(s)}';O.lim=150;oSalvaF();renderOrc()">${esc(oTit(s))}</button>`).join('')}<button class="${O.st==='todas'?'on':''}" onclick="O.st='todas';O.lim=150;oSalvaF();renderOrc()">Todas</button></div>
  <div class="oord">Ordem:${[['conclusao','Conclusão'],['numero','Número'],['valor','Valor']].map(([k,r])=>`<button class="${(O.ord||'conclusao')===k?'on':''}" onclick="O.ord='${k}';oSalvaF();renderOrc()">${r}</button>`).join('')}</div>
@@ -1099,8 +1100,8 @@ function pAvisoCopia(){let el=$('pAviso');if(!el||!P.dados)return;let h='';
  if((falhas.length||res?.erro)&&ls.get('pa_pres_visto')!==res.arquivo)h+=`<div class="aviso pav" onclick="pTelaEnviar()"><span><b>⚠ ${res.erro?'Envio recusado':falhas.length+' alteração(ões) não entraram'}</b> no último envio. Toque para ver o motivo.</span></div>`;
  let np=Object.keys(P.pend).length;if(!pEdita()&&np)h+=`<div class="aviso"><span>Seu acesso agora é só de consulta: ${np} alteração(ões) guardada(s) no iPhone não poderão ser enviadas.</span><button onclick="pDescartarTudo()">Descartar</button></div>`;
  if(P.odNova&&origem()==='onedrive')h+=`<div class="aviso nova"><span>Há uma cópia mais nova das pendências no OneDrive (${esc(quando(P.odNova.mod))}).</span><button onclick="pOdCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="P.odNova=null;pAvisoCopia()">×</button></div>`;
- else{let hrs=(Date.now()-new Date(P.dados.gerado_em))/36e5;if(hrs>24&&P.avisoFechado!==P.dados.gerado_em){let txt=hrs<48?'é de ontem':`tem ${Math.floor(hrs/24)} dias`;
-  h+=`<div class="aviso"><span>Esta cópia das pendências ${txt} (${esc(quando(P.dados.gerado_em))}). ${origem()==='onedrive'?'Procure a mais recente no OneDrive.':'Abra a mais recente para ver as últimas mudanças.'}</span><button onclick="pAtualizar()">${origem()==='onedrive'?'Procurar':'Abrir'}</button><button class="x" aria-label="Fechar aviso" onclick="P.avisoFechado=P.dados.gerado_em;pAvisoCopia()">×</button></div>`}}
+
+ // V1.7.2: cópia antiga é indicada na linha do topo (copiaHtml)
  el.innerHTML=h}
 
 /* ---------- alterações guardadas no iPhone (aplicadas na tela até o computador confirmar) ---------- */
@@ -1141,7 +1142,7 @@ async function pAdd(ch){ch.cid=ch.cid||pUid();ch.ord=++P.seq;let pid=ch.pendenci
 
 /* ---------- tela principal ---------- */
 function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="mes">Pendências</div><div class="acoes">${P.dados&&!pEdita()?'<span class="chip">Só consulta</span>':P.dados&&pAdmin()?'<span class="chip">Administrador</span>':''}</div></div>
- <div class="quem"><span>${P.dados?`${esc(P.dados.eu.nome)} · cópia de ${esc(quando(P.dados.gerado_em))}`:'Pendências de Orçamentos'}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}
+ <div class="quem"><span>${P.dados?`${esc(P.dados.eu.nome)} · ${copiaHtml(P.dados.gerado_em,'pAtualizar()')}`:'Pendências de Orçamentos'}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}
  ${P.dados?`<div class="per"><button class="chip ${P.vis==='meu'?'on':''}" onclick="pVis('meu')">Meu dia</button><button class="chip ${P.vis==='todas'?'on':''}" onclick="pVis('todas')">Todas</button></div>`:''}</div>`;
  SHELL='';let n=Object.keys(P.pend).length;
  let abas=`<nav class="abas">${P.dados&&pEdita()?`<button class="aba pri" onclick="pEditar(null)">${IC.mais}Nova</button><button class="aba" onclick="pTelaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="pAtualizar()">${PIC.atu}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
@@ -1159,7 +1160,7 @@ function pLista(){let eu=pEu(),q=normTxt(P.busca),hj=pHoje(),fim=somaDias(hj,P.p
  pAvisoCopia();
  let seletor=`<div class="visao">${[[1,'Dia'],[7,'7 dias'],[15,'15 dias'],[30,'30 dias']].map(([n,r])=>`<button class="${P.per===n?'on':''}" onclick="pPer(${n})">${r}</button>`).join('')}</div>`;
  let tit=P.per===1?esc(diaLongo(hj)):`${esc(curto(hj))} a ${esc(curto(fim))}`;
- $('plista').innerHTML=`<div class="titDia"><div class="info"><b>${tit}</b><span>${tot} pendência${tot===1?'':'s'}${nh?` · ${nh} para hoje`:''}${P.vis==='todas'?' · todas que você vê':''}</span></div>${seletor}</div>`+
+ $('plista').innerHTML=`<div class="titDia">${P.per===1?`<div class="info"><b>${tit}</b></div>`:''}${seletor}</div>`+
   (tot?G.filter(g=>g[2].length).map(([t,c,l])=>`<div class="gt ${c}">${esc(t)}<i>${l.length}</i></div>${l.map(pCard).join('')}`).join(''):`<div class="vazio">${IC.cal}<b>Nenhuma pendência em aberto</b>${q?'Nada encontrado com essa busca.':'Toque em Nova para cadastrar uma.'}</div>`)}
 function pCard(p){let ps=pPassos(p),hj=pHoje(),eu=pEu();let mostra=[...ps.filter(a=>!a.feita),...ps.filter(a=>a.feita)].slice(0,5);
  let outros=pResps(p).filter(e=>e!==eu);
