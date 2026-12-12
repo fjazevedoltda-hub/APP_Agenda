@@ -71,6 +71,7 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
 - 1.6.4: Agenda: nova visão “8 semanas” (próximos 56 dias), com separador por semana e quantos cartões cada uma tem.
 - 1.6.5: Agenda mais limpa: nos períodos (7, 15, 30 dias e 8 semanas) saem o intervalo de datas, a contagem de cartões e as faixas de semana; no Dia fica só a data. A busca continua mostrando a quantidade.
+- 1.7.1: Orçamentos: resultado de cada envio no iPhone (aplicada ou recusada, com o motivo; aviso ao chegar a cópia e faixa na ficha), aba com explicação quando a cópia vem de Painel antigo, ordem por Conclusão/Número/Valor, data com ano, conclusão vencida em destaque, filtro Meus (Comercial = você, ajustável em Ajustes), pendências do orçamento na ficha e Criar cartão na Agenda. Requer o Painel V32.2.62 para o resultado dos envios.
 - 1.7.0: nova aba Orçamentos (para quem tem acesso ao módulo Orçamentos no Painel): lista com busca, status e filtros, ficha completa com os próximos cartões da Agenda e edição dos campos do cadastro. As edições vão no mesmo Enviar da Agenda e o Painel (V32.2.61) confere e aplica. Requer o Painel V32.2.61.
 - 1.6.3: Agenda: na edição do cartão, as pessoas aparecem em ordem alfabética.
 - 1.6.2: Agenda: a versão do app volta ao topo, logo abaixo do botão “Hoje” (toque abre Ajustes).
