@@ -102,7 +102,6 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 86px)}
 .visao{display:flex;background:var(--sup2);border-radius:9px;padding:2px;flex:0 0 auto}
 .visao button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--sub)}
 .visao button.on{background:var(--sup);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.semana8{display:flex;align-items:baseline;gap:6px;margin:18px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--sup2);font-size:13px;color:var(--sub)}.semana8 b{color:var(--txt)}.semana8 small{margin-left:auto;font-size:12px;color:var(--muted)}
 @media (max-width:430px){.titDia .visao button{padding:4px 4px;font-size:12.5px}}
 @media (max-width:360px){.titDia .visao button{font-size:11.5px;padding:4px 2px}}
 .titDia{gap:8px;align-items:center}.titDia .info{display:flex;flex-direction:column;min-width:0}
@@ -360,7 +359,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.6.4';
+const APP_VER='1.6.5';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -496,10 +495,10 @@ function listaHtml(lista,q){let semana=S.visao!=='dia'&&!q;let seletor=q?'':`<di
  let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,nDias()-1)))}`:esc(diaLongo(S.dia));
  let eu=euPessoa(),meus=eu?lista.filter(c=>(c.pessoas||[]).includes(eu)).length:0,filt=S.totalSemFiltro!=null&&S.totalSemFiltro!==lista.length&&!q;
  let cont=lista.length?(filt?`${lista.length} de ${S.totalSemFiltro} cartões`:lista.length+(lista.length===1?' cartão':' cartões'))+(eu&&!S.fMeus&&meus?` · ${meus} ${meus===1?'seu':'seus'}`:''):'nenhum cartão';
- let topo=`<div class="titDia"><div class="info"><b>${tit}</b><span>${cont}</span></div>${seletor}</div>`;
+ let topo=`<div class="titDia">${q?`<div class="info"><b>${tit}</b><span>${cont}</span></div>`:semana?'':`<div class="info"><b>${tit}</b></div>`}${seletor}</div>`;  // V1.6.5: períodos sem intervalo/contagem; Dia só com a data; busca com quantidade
  if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${nDias()} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
- if(semana){let out='',sem8=nDias()>30;for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);
- if(sem8&&i%7===0){let ate=somaDias(d,6),nS=lista.filter(c=>c.data_atividade>=d&&c.data_atividade<=ate).length;out+=`<div class="semana8"><b>Semana ${i/7+1}</b> · ${esc(curto(d))} a ${esc(curto(ate))}<small>${nS?nS+(nS===1?' cartão':' cartões'):'sem cartões'}</small></div>`}
+ if(semana){let out='';for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);
+
  if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
  if(!q)return topo+lista.map(c=>cardHtml(c,q,false)).join('');  // V1.6.0: no Dia, sem grupos por etapa (a cor do cartão já mostra)
  let grupos=[];for(let c of lista){let g=q?br(c.data_atividade):nome('etapas',c.etapa_id);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,et:c.etapa_id,itens:[]});x.itens.push(c)}

@@ -70,6 +70,7 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
 - 1.4.2: Agenda e Pendências com o mesmo seletor de período: **Dia, 7, 15 ou 30 dias** (a escolha fica lembrada).
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
 - 1.6.4: Agenda: nova visão “8 semanas” (próximos 56 dias), com separador por semana e quantos cartões cada uma tem.
+- 1.6.5: Agenda mais limpa: nos períodos (7, 15, 30 dias e 8 semanas) saem o intervalo de datas, a contagem de cartões e as faixas de semana; no Dia fica só a data. A busca continua mostrando a quantidade.
 - 1.6.3: Agenda: na edição do cartão, as pessoas aparecem em ordem alfabética.
 - 1.6.2: Agenda: a versão do app volta ao topo, logo abaixo do botão “Hoje” (toque abre Ajustes).
 - 1.6.1: Agenda: a situação “Ativa” não aparece mais no cartão (as demais continuam, em cor).
