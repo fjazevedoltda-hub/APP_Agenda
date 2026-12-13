@@ -409,7 +409,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.7.6';
+const APP_VER='1.7.7';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -914,7 +914,7 @@ async function esquecerEnviadas(){if(!confirm('Parar de mostrar as alterações 
    nas Pendências com as regras do app (o resultado volta na próxima cópia).
    ====================================================================================================== */
 const KP={env:'pa_penv',pend:'pa_ppend',modo:'pa_modo',vis:'pa_pvis',per:'pa_pper',mod:'pa_pod_mod'};
-let P={env:null,dados:null,codigo:'',pend:{},enviadas:[],busca:'',vis:ls.get(KP.vis)==='todas'?'todas':'meu',per:[1,7,15,30].includes(+ls.get(KP.per))?+ls.get(KP.per):7,ini:false,seq:0,ED:null};
+let P={env:null,dados:null,codigo:'',pend:{},enviadas:[],busca:'',vis:'todas',per:[1,7,15,30].includes(+ls.get(KP.per))?+ls.get(KP.per):7,ini:false,seq:0,ED:null};
 let MODO=['pend','orc'].includes(ls.get(KP.modo))?ls.get(KP.modo):'agenda';
 const PIC={volta:'<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>',
  atu:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>'};
@@ -1166,7 +1166,7 @@ async function pAdd(ch){ch.cid=ch.cid||pUid();ch.ord=++P.seq;let pid=ch.pendenci
 /* ---------- tela principal ---------- */
 function renderPend(){let topo=`<div class="topo"><div class="l1"><div class="mes">Pendências</div><div class="acoes">${P.dados&&!pEdita()?'<span class="chip">Só consulta</span>':P.dados&&pAdmin()?'<span class="chip">Administrador</span>':''}</div></div>
  <div class="quem"><span>${P.dados?`${esc(P.dados.eu.nome)} · ${copiaHtml(P.dados.gerado_em,'pAtualizar()')}`:'Pendências de Orçamentos'}</span><b class="ver" title="Versão do app" onclick="telaAjustes()">v${APP_VER}</b></div>${modoHtml()}
- ${P.dados?`<div class="per"><button class="chip ${P.vis==='meu'?'on':''}" onclick="pVis('meu')">Meu dia</button><button class="chip ${P.vis==='todas'?'on':''}" onclick="pVis('todas')">Todas</button></div>`:''}</div>`;
+ </div>`;
  SHELL='';let n=Object.keys(P.pend).length;
  let abas=`<nav class="abas">${P.dados&&pEdita()?`<button class="aba pri" onclick="pEditar(null)">${IC.mais}Nova</button><button class="aba" onclick="pTelaEnviar()">${IC.enviar}Enviar${n?`<span class="bdg">${n}</span>`:''}</button>`:''}<button class="aba" onclick="pAtualizar()">${PIC.atu}${origem()==='onedrive'?'Atualizar':'Abrir cópia'}</button><button class="aba" onclick="telaAjustes()">${IC.ajustes}Ajustes</button></nav>`;
  if(!P.dados){$('app').innerHTML=topo+`<main><div class="inicio" style="padding-top:28px"><h2>Pendências no iPhone</h2><p>As suas pendências de orçamentos, com os passos para marcar.</p><ol class="passos"><li>O administrador liga as <b>Pendências no celular</b> no computador. O arquivo <b>pendencias.painel</b> aparece na mesma pasta da agenda.painel.</li><li>${origem()==='onedrive'?'Toque em <b>Atualizar</b>.':'Toque em <b>Abrir cópia</b> e escolha <b>pendencias.painel</b> em Arquivos › OneDrive › a sua pasta.'}</li><li>Use o mesmo código da Agenda.</li></ol><button class="btn pri" onclick="pAtualizar()">${origem()==='onedrive'?'Buscar no OneDrive':'Abrir pendencias.painel'}</button></div></main>`+abas;return}

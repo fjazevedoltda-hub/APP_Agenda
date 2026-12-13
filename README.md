@@ -71,6 +71,7 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
 - 1.6.4: Agenda: nova visão “8 semanas” (próximos 56 dias), com separador por semana e quantos cartões cada uma tem.
 - 1.6.5: Agenda mais limpa: nos períodos (7, 15, 30 dias e 8 semanas) saem o intervalo de datas, a contagem de cartões e as faixas de semana; no Dia fica só a data. A busca continua mostrando a quantidade.
+- 1.7.7: Pendências sem os botões "Meu dia" e "Todas": a lista mostra sempre todas as pendências que a pessoa pode ver.
 - 1.7.6: Pendências: escolha de ordem (Prazo, com os grupos de sempre, ou Nº do orçamento, do mais alto para o mais baixo, com as Diversas no fim e etiqueta "atrasada" no cartão). A escolha fica guardada no iPhone.
 - 1.7.5: Pendências, tela Editar: passos com o texto em largura total, Responsável e Prazo em botões com rótulo (mesmos atalhos de prazo), ✕ no canto com confirmação, "+ Adicionar passo" igual ao da tela da pendência, sem a borda laranja; prazo geral, prioridade e situação com rótulo. Corrige o texto do passo espremido em coluna estreita no iPhone.
 - 1.7.4: Pendências: nova forma de adicionar passo. A linha "+ Adicionar passo" abre o texto em largura total, com Responsável e Prazo em botões com rótulo (Sem prazo, Hoje, Amanhã, Prazo da pendência, Escolher data) e os botões Cancelar e Adicionar; o passo novo aparece destacado e o campo fica pronto para o próximo.
