@@ -374,7 +374,17 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .orow .venc{color:#b91c1c;font-weight:700}
 .oban{background:color-mix(in srgb,var(--perigo) 11%,var(--sup));color:var(--perigo);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;margin:10px 0 0}
 .ovazio{text-align:center;color:var(--muted);padding:54px 26px 20px}.ovazio svg{margin:0 auto}.ovazio>b{display:block;color:var(--sub);font-size:16px;margin:10px 0 6px}.ovazio p b{color:var(--sub)}.ovazio p{font-size:14px;line-height:1.45;margin:0 0 16px}
-.quem em.velha{font-style:normal;color:#fcd34d;font-weight:600;text-decoration:underline;text-decoration-color:rgba(252,211,77,.5);text-underline-offset:2px;cursor:pointer}</style>
+.quem em.velha{font-style:normal;color:#fcd34d;font-weight:600;text-decoration:underline;text-decoration-color:rgba(252,211,77,.5);text-underline-offset:2px;cursor:pointer}/* V1.7.4: adicionar passo */
+.nqAdd{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:.5px solid var(--linha);background:none;padding:10px 0 4px;margin-top:2px;font-size:15px;font-weight:600;color:var(--acc);text-align:left}
+.ck.nq,.nqAdd .ck{width:22px;height:22px;border-radius:50%;border:2px dashed currentColor;flex:none;display:grid;place-items:center;font-size:15px;line-height:1}.ck.nq{color:#b8bec8;margin-top:9px}
+.nqBox{border-top:.5px solid var(--linha);margin-top:2px;padding-top:10px}
+.nqTxt{display:flex;gap:10px;align-items:flex-start}.nqTxt textarea{flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.35;border:1.5px solid var(--acc);border-radius:10px;padding:8px 10px;resize:none;background:var(--sup);color:var(--txt);outline:0;min-height:40px}
+.nqOp{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0 32px}.nqOp button{border:0;border-radius:999px;background:var(--sup2);color:var(--sub);font-size:13px;padding:7px 10px;white-space:nowrap}.nqOp button b{color:var(--txt)}.nqOp button.on{background:color-mix(in srgb,var(--acc) 14%,var(--sup));color:var(--acc)}.nqOp button.on b{color:var(--acc)}
+.nqMenu{margin:8px 0 0 32px;border:1px solid var(--linha);border-radius:12px;overflow:hidden}.nqMenu button,.nqMenu label{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--linha);background:var(--sup);padding:11px 12px;font-size:15px;color:var(--txt);text-align:left}.nqMenu>:first-child{border-top:0}.nqMenu small{color:var(--muted);font-size:13px}.nqMenu .on{color:var(--acc);font-weight:700}.nqMenu .on small{color:var(--acc)}
+.nqData input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0}
+.nqAc{display:flex;gap:8px;margin:12px 0 2px 32px}.nqAc button{flex:1;border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:700;background:var(--sup2);color:var(--sub)}.nqAc button.p{background:var(--acc);color:#fff}.nqAc button.p:disabled{opacity:.45}
+.nqNovo{background:color-mix(in srgb,var(--ok) 13%,transparent);border-radius:8px;transition:background .6s}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -389,7 +399,7 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.7.3';
+const APP_VER='1.7.4';
 const APP_DATA='2026-12-10';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1181,7 +1191,7 @@ function pCab(p){return p.vinculo==='projeto'?`<span class="on">${esc(p.numero_o
 function pChipResp(a){if(!a.responsavel)return '';let eu=pEu();return `<span class="pchip${a.responsavel===eu?' eu':''}">${a.responsavel===eu?'você':esc(pNome(a.responsavel).split(' ')[0])}</span>`}
 function pOpResp(lst,sel){return `<option value="">todos</option>`+lst.map(e=>`<option value="${esc(e)}" ${e===sel?'selected':''}>${esc(e===pEu()?'você':pNome(e).split(' ')[0])}</option>`).join('')}
 function pAbertaDoOrc(n,exceto){return pVista().find(x=>x.vinculo==='projeto'&&x.numero_orcamento===n&&x.status!=='concluida'&&x.id!==exceto)}
-function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<label${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' '}class="${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
+function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<label data-passo="${esc(a.id)}"${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' '}class="${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
 function pMarcar(pid,sid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
  if(navigator.vibrate)navigator.vibrate(8);pAdd({tipo:'passo',pendencia_id:pid,passo_id:sid,feita:!a.feita,passo_texto:a.texto,titulo:pNomeP(p)}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)})}
 
@@ -1198,7 +1208,7 @@ function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pend
  <div class="blk"><h3>Responsáveis · ${pResps(p).length}</h3><div class="av">${pResps(p).map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}</span>`).join('')}</div></div>
  ${(()=>{let pode=pEdita()&&p.status!=='concluida';if(!ps.length&&!pode)return '';
   return `<div class="blk"><h3>O que precisa ser feito${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
-  ${pode?`<div class="pq"><input class="lt" id="pPqTxt" placeholder="Novo passo…" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();pPassoRapido('${esc(pid)}')}"><select class="lr" id="pPqResp" aria-label="Responsável do passo">${pOpResp(pResps(p),'')}</select><input type="date" class="ld" id="pPqData" title="Prazo do passo (opcional)"><button type="button" onclick="pPassoRapido('${esc(pid)}')" aria-label="Adicionar passo">+</button></div>`:''}
+  ${pode?`<div id="pNq" data-pid="${esc(pid)}">${pNqHtml(p)}</div>`:''}
   <div class="nota" style="margin:6px 0 0">${pEdita()?(ps.length?'Toque no círculo para marcar. ':'')+'Tudo segue no próximo envio.':'Acesso só de consulta: os passos são marcados no computador.'}</div></div>`})()}
  <div class="blk"><h3>Atualizações</h3><ul class="log">${(p.atualizacoes||[]).slice().reverse().map(a=>`<li>${esc(a.texto)}<small>${a.autor===eu?'Você':esc(pNome(a.autor))} · ${a.local?'será enviada':esc(quando(a.em))}</small></li>`).join('')||'<li class="nada">Nenhuma atualização ainda.</li>'}</ul>
  ${p.status!=='concluida'&&pEdita()?`<div class="linhaAt"><input class="inp" id="pAtTxt" placeholder="Registrar atualização…" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();pRegistrar('${esc(pid)}')}"><button class="okAt" onclick="pRegistrar('${esc(pid)}')">OK</button></div>`:''}</div>
@@ -1208,7 +1218,32 @@ function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pend
 async function pPassoRapido(pid){let i=$('pPqTxt');let t=(i?.value||'').trim();if(!t){i?.focus();return}let d=$('pPqData')?.value||'',r=$('pPqResp')?.value||'';
  pEditar.silencioso=1;try{pEditar(pid)}finally{pEditar.silencioso=0}if(!P.ED)return;P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:d,feita:false,responsavel:r});
  await pSalvar(true);setTimeout(()=>$('pPqTxt')?.focus(),40);msg('Passo guardado. Toque em Enviar para mandar.')}
-function pFechar(){document.querySelectorAll('.tela').forEach(t=>t.remove());renderPend()}
+/* V1.7.4: adicionar passo — linha "+ Adicionar passo" que abre texto largo, responsável e prazo com rótulo */
+P.nq=null;
+function pNqHtml(p){let q=P.nq&&P.nq.pid===p.id?P.nq:null;
+ if(!q)return `<button type="button" class="nqAdd" onclick="pNqAbrir('${esc(p.id)}')"><span class="ck">+</span>Adicionar passo</button>`;
+ let rs=pResps(p),hj=pHoje(),am=somaDias(hj,1);
+ let rNome=q.resp?(q.resp===pEu()?'você':pNome(q.resp).split(' ')[0]):'Todos';
+ let pz=!q.prazo?'sem prazo':q.prazo===hj?'hoje, '+br(q.prazo).slice(0,5):q.prazo===am?'amanhã, '+br(q.prazo).slice(0,5):br(q.prazo);
+ let menu='';
+ if(q.menu==='resp')menu=`<div class="nqMenu"><button class="${!q.resp?'on':''}" onclick="pNqSet('resp','')"><span>Todos</span><small>${!q.resp?'✓':'sem responsável específico'}</small></button>${rs.map(e=>`<button class="${q.resp===e?'on':''}" onclick="pNqSet('resp',${esc(JSON.stringify(e))})"><span>${esc(e===pEu()?'Você':pNome(e))}</span><small>${q.resp===e?'✓':''}</small></button>`).join('')}</div>`;
+ if(q.menu==='prazo'){let op=[['','Sem prazo',''],[hj,'Hoje',br(hj).slice(0,5)],[am,'Amanhã',br(am).slice(0,5)]];if(p.prazo&&![hj,am].includes(p.prazo))op.push([p.prazo,'Prazo da pendência',br(p.prazo).slice(0,5)]);
+  menu=`<div class="nqMenu">${op.map(([v,r,d])=>`<button class="${q.prazo===v?'on':''}" onclick="pNqSet('prazo','${v}')"><span>${r}</span><small>${d}${q.prazo===v?' ✓':''}</small></button>`).join('')}<label class="nqData"><span>Escolher data…</span><small>${q.prazo&&!op.some(o=>o[0]===q.prazo)?br(q.prazo)+' ✓':'›'}</small><input type="date" value="${esc(q.prazo||'')}" onchange="pNqSet('prazo',this.value||'')"></label></div>`}
+ return `<div class="nqBox"><div class="nqTxt"><span class="ck nq"></span><textarea id="pNqTxt" rows="1" placeholder="${q.ultimo?'Próximo passo…':'O que precisa ser feito?'}" enterkeyhint="done" oninput="P.nq.txt=this.value;autoAlt(this);pNqBotao()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();pNqAdd()}">${esc(q.txt||'')}</textarea></div>
+ <div class="nqOp"><button type="button" class="${q.resp?'on':''}" onclick="pNqMenu('resp')">Responsável: <b>${esc(rNome)}</b> ${q.menu==='resp'?'▴':'▾'}</button><button type="button" class="${q.prazo?'on':''}" onclick="pNqMenu('prazo')">Prazo: <b>${esc(pz)}</b> ${q.menu==='prazo'?'▴':'▾'}</button></div>${menu}
+ <div class="nqAc"><button type="button" onclick="pNqFechar()">${q.ultimo?'Fechar':'Cancelar'}</button><button type="button" class="p" id="pNqOk" ${String(q.txt||'').trim()?'':'disabled'} onclick="pNqAdd()">Adicionar</button></div></div>`}
+function pNqDesenha(foco){let el=$('pNq');if(!el)return;let p=pVista().find(x=>x.id===el.dataset.pid);if(!p)return;el.innerHTML=pNqHtml(p);let t=$('pNqTxt');if(t){autoAlt(t);if(foco){t.focus();let n=t.value.length;try{t.setSelectionRange(n,n)}catch(e){}}}}
+function pNqBotao(){let b=$('pNqOk');if(b)b.disabled=!String(P.nq?.txt||'').trim()}
+function pNqAbrir(pid){P.nq={pid,txt:'',resp:'',prazo:'',menu:''};pNqDesenha(true)}
+function pNqMenu(m){if(!P.nq)return;P.nq.menu=P.nq.menu===m?'':m;pNqDesenha(false)}
+function pNqSet(k,v){if(!P.nq)return;P.nq[k]=v;P.nq.menu='';pNqDesenha(false)}
+function pNqFechar(){if(P.nq&&String(P.nq.txt||'').trim()&&!confirm('Descartar o passo que você digitou?'))return;P.nq=null;pNqDesenha(false)}
+async function pNqAdd(){let q=P.nq;if(!q)return;let t=String(q.txt||'').trim();if(!t){$('pNqTxt')?.focus();return}
+ pEditar.silencioso=1;try{pEditar(q.pid)}finally{pEditar.silencioso=0}if(!P.ED)return;let id='cp'+pUid();P.ED.passos.push({id,texto:t,prazo:q.prazo||'',feita:false,responsavel:q.resp||''});
+ P.nq={pid:q.pid,txt:'',resp:'',prazo:'',menu:'',ultimo:id};await pSalvar(true);pNqDesenha(true);
+ let l=document.querySelector(`#telaPDet [data-passo="${id}"]`);if(l){l.classList.add('nqNovo');setTimeout(()=>l.classList.remove('nqNovo'),2200)}
+ msg('Passo guardado. Toque em Enviar para mandar.')}
+function pFechar(){P.nq=null;document.querySelectorAll('.tela').forEach(t=>t.remove());renderPend()}
 async function pRegistrar(pid){let v=($('pAtTxt')?.value||'').trim();if(!v)return;let p=pVista().find(x=>x.id===pid);await pAdd({tipo:'atualizacao',pendencia_id:pid,texto:v,titulo:p?pNomeP(p):''});pDetalhe(pid,true);msg('Atualização guardada. Toque em Enviar para mandar.')}
 async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;let ch={tipo,pendencia_id:pid,titulo:pNomeP(p)};
  if(tipo==='concluir'){let ab=pPassos(p).filter(a=>!a.feita).length;if(ab){msg(`Ainda há ${ab} passo(s) sem marcar. Marque todos antes de concluir.`,4500);return}}
