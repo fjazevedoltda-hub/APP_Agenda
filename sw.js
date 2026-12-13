@@ -1,8 +1,9 @@
 /* Painel Agenda — service worker: guarda o app para abrir sem internet. Ao publicar uma versão nova,
    mude APP_VER em index.html, a versão em version.json e o CACHE abaixo (os três iguais). */
-const CACHE = 'painel-agenda-1.7.7';
+const CACHE = 'painel-agenda-1.7.8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
+// V1.7.8: busca os arquivos sempre no servidor ao instalar (não reaproveita a memória do navegador)
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
