@@ -71,6 +71,7 @@ A chave **Agenda | Pendências** no topo abre as **Pendências de Orçamentos** 
 - 1.4.3: **arrastar a tela para a direita volta** (Editar cartão, Enviar, Ajustes e as telas das Pendências), igual ao botão do canto superior esquerdo.
 - 1.6.4: Agenda: nova visão “8 semanas” (próximos 56 dias), com separador por semana e quantos cartões cada uma tem.
 - 1.6.5: Agenda mais limpa: nos períodos (7, 15, 30 dias e 8 semanas) saem o intervalo de datas, a contagem de cartões e as faixas de semana; no Dia fica só a data. A busca continua mostrando a quantidade.
+- 1.8.0: nova barra de baixo, ao alcance do polegar: Agenda · Pendências · Orçamentos · Enviar · Mais (Atualizar cópia, Ajustes, Sobre o app). Novo/Nova vira o botão + flutuante; "Hoje" vira botão flutuante embaixo (aparece fora de hoje) e tocar de novo em Agenda volta para hoje. O topo fica só com o título, a data da cópia e a faixa de dias; a versão está em Mais › Sobre o app.
 - 1.7.8: atualização mais confiável: ao instalar uma versão nova o app busca todos os arquivos no servidor (não reaproveita cópia antiga guardada pelo navegador) e verifica o sw.js sem cache; version.json com data e novidades corretas.
 - 1.7.7: Pendências sem os botões "Meu dia" e "Todas": a lista mostra sempre todas as pendências que a pessoa pode ver.
 - 1.7.6: Pendências: escolha de ordem (Prazo, com os grupos de sempre, ou Nº do orçamento, do mais alto para o mais baixo, com as Diversas no fim e etiqueta "atrasada" no cartão). A escolha fica guardada no iPhone.
