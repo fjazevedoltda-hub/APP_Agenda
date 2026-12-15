@@ -232,6 +232,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .pbox .ln .ln2 .lr{flex:1;max-width:none}
 .ps{border-top:.5px solid var(--linha);padding:4px 12px 8px}
 .ps label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;cursor:pointer}
+/* V1.8.4: passo — só o círculo marca (área de toque de 44 px) */
+.ps .pst{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px}.ps .pst.meu span.tx2{font-weight:650}.ps .pst.ro .ck{opacity:.6}
+.ckz{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -8px -10px -11px;flex:none;cursor:pointer}.ps .pst .tx2{flex:1}
+#desfazerBar{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));background:#1f2937;color:#fff;border-radius:12px;padding:12px 14px;display:none;gap:12px;align-items:center;justify-content:space-between;font-size:15px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#desfazerBar.on{display:flex}#desfazerBar span{flex:1;min-width:0;font-weight:400;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#desfazerBar button{border:0;background:none;color:#93c5fd;font:inherit;font-weight:700;padding:6px 4px}
 .ps .ck{width:22px;height:22px;border-radius:50%;border:2px solid #b8bec8;flex:none;display:grid;place-items:center}
 .ps .ck.on{background:var(--ok);border-color:var(--ok);color:#fff;font-size:13px;font-weight:700}
 .ps .done{color:var(--muted);text-decoration:line-through}
@@ -415,7 +420,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.8.3';
+const APP_VER='1.8.4';
 const APP_DATA='2026-12-14';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1236,9 +1241,18 @@ function pCab(p){return p.vinculo==='projeto'?`<span class="on">${esc(p.numero_o
 function pChipResp(a){if(!a.responsavel)return '';let eu=pEu();return `<span class="pchip${a.responsavel===eu?' eu':''}">${a.responsavel===eu?'você':esc(pNome(a.responsavel).split(' ')[0])}</span>`}
 function pOpResp(lst,sel){return `<option value="">todos</option>`+lst.map(e=>`<option value="${esc(e)}" ${e===sel?'selected':''}>${esc(e===pEu()?'você':pNome(e).split(' ')[0])}</option>`).join('')}
 function pAbertaDoOrc(n,exceto){return pVista().find(x=>x.vinculo==='projeto'&&x.numero_orcamento===n&&x.status!=='concluida'&&x.id!==exceto)}
-function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<label data-passo="${esc(a.id)}"${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')"`:' '}class="${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</label>`}
+/* V1.8.4 (aprovado pelo Flavio em 15/12/2026): só o círculo marca ou desmarca o passo (área de toque maior); tocar no texto ou
+   na data abre a pendência (na lista, o toque segue para o cartão). */
+function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<div data-passo="${esc(a.id)}" class="pst ${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ckz"${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')" role="checkbox" aria-checked="${a.feita?'true':'false'}" aria-label="${a.feita?'Desmarcar':'Marcar'} passo"`:''}><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span></span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</div>`}
 function pMarcar(pid,sid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
- if(navigator.vibrate)navigator.vibrate(8);pAdd({tipo:'passo',pendencia_id:pid,passo_id:sid,feita:!a.feita,passo_texto:a.texto,titulo:pNomeP(p)}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)})}
+ /* V1.8.4: desmarcar um passo já feito pede confirmação; depois de marcar ou desmarcar, “Desfazer” por 5 segundos */
+ if(a.feita&&!confirm(`Desmarcar o passo “${a.texto}”? Ele volta a ficar pendente.`))return;
+ let feita=!a.feita,base={tipo:'passo',pendencia_id:pid,passo_id:sid,passo_texto:a.texto,titulo:pNomeP(p)};
+ if(navigator.vibrate)navigator.vibrate(8);pAdd({...base,feita}).then(()=>{if($('telaPDet'))pDetalhe(pid,true);
+  pDesfazerBarra(`${feita?'Passo marcado':'Passo desmarcado'}: “${a.texto.length>48?a.texto.slice(0,47)+'…':a.texto}”`,()=>pAdd({...base,feita:!feita}).then(()=>{if($('telaPDet'))pDetalhe(pid,true)}))})}
+function pDesfazerBarra(texto,desfazer){let b=$('desfazerBar');if(!b){b=document.createElement('div');b.id='desfazerBar';b.setAttribute('role','status');document.body.appendChild(b)}
+ b.innerHTML=`<span>${esc(texto)}</span><button type="button">Desfazer</button>`;b.classList.add('on');clearTimeout(pDesfazerBarra.t);
+ b.querySelector('button').onclick=()=>{clearTimeout(pDesfazerBarra.t);b.classList.remove('on');desfazer()};pDesfazerBarra.t=setTimeout(()=>b.classList.remove('on'),5000)}
 
 /* ---------- detalhe ---------- */
 function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pendência não encontrada.');return}let eu=pEu(),hj=pHoje();
