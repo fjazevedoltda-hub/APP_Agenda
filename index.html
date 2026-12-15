@@ -232,6 +232,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .pbox .ln .ln2 .lr{flex:1;max-width:none}
 .ps{border-top:.5px solid var(--linha);padding:4px 12px 8px}
 .ps label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;cursor:pointer}
+/* V1.8.6: passo aberto pela pendência fica destacado por alguns segundos */
+#pPassosF .pst.alvo{outline:2px solid #2563eb;outline-offset:4px;border-radius:10px}
 /* V1.8.5: modo busca — com texto na busca, sai o que não vale para a busca e os resultados ganham a tela */
 body.mb .topo .quem,body.mb .topo .modo,body.mb .topo .faixa,body.mb .fchips.orc,body.mb #plista .visao,body.mb .fab,body.mb .hojeFab{display:none!important}
 body.mb .topo .mes{font-size:18px}
@@ -425,7 +427,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.8.5';
+const APP_VER='1.8.6';
 const APP_DATA='2026-12-14';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1252,7 +1254,17 @@ function pOpResp(lst,sel){return `<option value="">todos</option>`+lst.map(e=>`<
 function pAbertaDoOrc(n,exceto){return pVista().find(x=>x.vinculo==='projeto'&&x.numero_orcamento===n&&x.status!=='concluida'&&x.id!==exceto)}
 /* V1.8.4 (aprovado pelo Flavio em 15/12/2026): só o círculo marca ou desmarca o passo (área de toque maior); tocar no texto ou
    na data abre a pendência (na lista, o toque segue para o cartão). */
-function pPassoHtml(p,a){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu();return `<div data-passo="${esc(a.id)}" class="pst ${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ckz"${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')" role="checkbox" aria-checked="${a.feita?'true':'false'}" aria-label="${a.feita?'Desmarcar':'Marcar'} passo"`:''}><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span></span><span class="tx2 ${a.feita?'done':''}">${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}">${br(a.prazo).slice(0,5)}</span>`:''}</div>`}
+function pPassoHtml(p,a,det){let hj=pHoje(),meu=!a.feita&&a.responsavel===pEu(),ed=q=>det?` onclick="event.stopPropagation();pEditarPasso('${esc(p.id)}','${esc(a.id)}','${q}')"`:'';return `<div data-passo="${esc(a.id)}" class="pst ${pEdita()?'':'ro '}${meu?'meu':''}"><span class="ckz"${pEdita()?` onclick="event.stopPropagation();pMarcar('${esc(p.id)}','${esc(a.id)}')" role="checkbox" aria-checked="${a.feita?'true':'false'}" aria-label="${a.feita?'Desmarcar':'Marcar'} passo"`:''}><span class="ck${a.feita?' on':''}">${a.feita?'✓':''}</span></span><span class="tx2 ${a.feita?'done':''}"${ed('texto')}>${esc(a.texto)}${pChipResp(a)}</span>${a.prazo?`<span class="d${!a.feita&&a.prazo<hj?' late':''}"${ed('prazo')}>${br(a.prazo).slice(0,5)}</span>`:''}</div>`}
+/* V1.8.6: na pendência aberta, tocar no texto do passo abre Editar nesse passo, pronto para digitar; tocar na data abre
+   Editar com o prazo do passo aberto. Na lista, o toque continua abrindo a pendência. Consulta: o aviso de sempre. */
+function pEditarPasso(pid,passoId,qual){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}
+ pEditar(pid);if(!P.ED||P.ED.id!==pid)return;let i=P.ED.passos.findIndex(a=>a.id===passoId);if(i<0)return;let a=P.ED.passos[i];
+ if(qual==='prazo'&&!a.feita){P.FM={k:String(i),m:'prazo'};pFDesenha(false)}
+ let row=$('pPassosF')?.querySelectorAll(':scope > .pst')[i];if(!row)return;
+ row.classList.add('alvo');setTimeout(()=>row.classList.remove('alvo'),2500);
+ let ta=row.querySelector('textarea');
+ if(qual!=='prazo'&&ta){ta.focus();let l=ta.value.length;try{ta.setSelectionRange(l,l)}catch(e){}}
+ row.scrollIntoView({block:'center'})}
 function pMarcar(pid,sid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}let p=pVista().find(x=>x.id===pid);if(!p)return;if(p.status==='concluida'){msg('Pendência concluída.');return}let a=pPassos(p).find(x=>x.id===sid);if(!a)return;
  /* V1.8.4: desmarcar um passo já feito pede confirmação; depois de marcar ou desmarcar, “Desfazer” por 5 segundos */
  if(a.feita&&!confirm(`Desmarcar o passo “${a.texto}”? Ele volta a ficar pendente.`))return;
@@ -1275,7 +1287,7 @@ function pDetalhe(pid,refaz){let p=pVista().find(x=>x.id===pid);if(!p){msg('Pend
  ${p._m?`<div class="nota" style="margin:6px 0 0;color:#8a4b00">${p._m==='pend'?'⏳ Há alterações guardadas no iPhone, aguardando envio.':'↑ Alterações enviadas, aguardando o Painel.'}</div>`:''}</div>
  <div class="blk"><h3>Responsáveis · ${pResps(p).length}</h3><div class="av">${pResps(p).map(e=>`<span class="${e===eu?'eu':''}"><i>${esc(pIni(pNome(e)))}</i>${esc(pNome(e))}</span>`).join('')}</div></div>
  ${(()=>{let pode=pEdita()&&p.status!=='concluida';if(!ps.length&&!pode)return '';
-  return `<div class="blk"><h3>O que precisa ser feito${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
+  return `<div class="blk"><h3>O que precisa ser feito${ps.length?` · ${f} de ${ps.length}`:''}</h3>${ps.length?`<div class="ps" style="border:0;padding:0">${ps.map(a=>pPassoHtml(p,a,1)).join('')}</div>`:'<div class="nota" style="margin:0">Nenhum passo ainda. Divida a pendência em passos para acompanhar.</div>'}
   ${pode?`<div id="pNq" data-pid="${esc(pid)}">${pNqHtml(p)}</div>`:''}
   <div class="nota" style="margin:6px 0 0">${pEdita()?(ps.length?'Toque no círculo para marcar. ':'')+'Tudo segue no próximo envio.':'Acesso só de consulta: os passos são marcados no módulo Pendências do Painel.'}</div></div>`})()}
  <div class="blk"><h3>Atualizações</h3><ul class="log">${(p.atualizacoes||[]).slice().reverse().map(a=>`<li>${esc(a.texto)}<small>${a.autor===eu?'Você':esc(pNome(a.autor))} · ${a.local?'será enviada':esc(quando(a.em))}</small></li>`).join('')||'<li class="nada">Nenhuma atualização ainda.</li>'}</ul>
