@@ -427,8 +427,8 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.8.6';
-const APP_DATA='2026-12-14';
+const APP_VER='1.8.7';
+const APP_DATA='2026-12-19';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -584,6 +584,9 @@ const nDias=()=>({dia:1,semana:7,'15':15,'30':30,'56':56})[S.visao]||1;  // V1.6
 const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias'],['56','8 semanas']];
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
+/* V1.8.7 (aprovado em 19/12/2026): arrastar para atualizar sem cópia nova — com a cópia aberta há mais de 24 h, a tarja explica
+   que as estações podem estar desligadas (fica 6 s); abaixo disso, a tarja de sempre */
+function semCopiaNova(g,pend){let h=g?(Date.now()-new Date(g))/36e5:0;if(h>24)msg(`Não há cópia mais nova ${pend?'das pendências ':''}no OneDrive. A última foi gerada em ${quando(g)}; as estações que geram as cópias podem estar desligadas.`,6000);else msg(pend?'Pendências atualizadas. Nenhuma alteração encontrada.':'Agenda atualizada. Nenhuma alteração encontrada.',4000)}
 function copiaHtml(g,acao){let h=(Date.now()-new Date(g))/36e5;return h>24?`<em class="velha" onclick="${acao}">⚠ cópia de ${esc(quando(g))}</em>`:`cópia de ${esc(quando(g))}`}
 function avisoCopia(){let el=$('aviso');if(!el)return;if(S.odNova&&origem()==='onedrive'){el.innerHTML=`<div class="aviso nova"><span>Há uma cópia mais nova no OneDrive (${esc(quando(S.odNova.mod))}).</span><button onclick="odCarregar()">Carregar</button><button class="x" aria-label="Fechar aviso" onclick="S.odNova=null;avisoCopia()">×</button></div>`;return}el.innerHTML=''}  // V1.7.2: cópia antiga é indicada na linha do topo (copiaHtml)
 function mesDe(s){let d=dt(s);let m=MESES[d.getMonth()];return `${m[0].toUpperCase()+m.slice(1)} de ${d.getFullYear()}`}
@@ -854,7 +857,7 @@ async function odVerificar(manual,opts={}){
    S.odNova=novo?{mod:it.lastModifiedDateTime,url:it['@microsoft.graph.downloadUrl']}:null;
    if(ptr){
     if(novo)await odCarregar({ptr:true});
-    else{avisoCopia();msg('Agenda atualizada. Nenhuma alteração encontrada.',4000)}
+    else{avisoCopia();semCopiaNova(S.dados?.gerado_em,false)}
    }else if(manual){
     if(novo)await odCarregar();else msg('Você já está com a cópia mais recente ('+quando(it.lastModifiedDateTime)+').');
    }else if(novo&&!S.dados)await odCarregar();
@@ -879,7 +882,7 @@ async function odCarregar(opts={}){
   let r=await fetch(n.url);if(!r.ok)throw new Error('HTTP '+r.status);
   let env=JSON.parse(await r.text());
   if(ptr&&S.env&&env.formato==='painel-agenda-cifrado'&&env.dados&&env.gerado_em===S.env.gerado_em&&env.dados===S.env.dados){
-   ls.set(OD.mod,n.mod);S.odNova=null;avisoCopia();msg('Agenda atualizada. Nenhuma alteração encontrada.',4000);return true;
+   ls.set(OD.mod,n.mod);S.odNova=null;avisoCopia();semCopiaNova(S.dados?.gerado_em,false);return true;
   }
   S.odNova=null;
   let ok=await carregarEnvelope(env,ptr?{semMsgSucesso:true}:{});
@@ -1152,14 +1155,14 @@ async function pOdVerificar(manual,opts={}){let ptr=!!opts.ptr;
   let it=await odGraph(`/drives/${pa.d}/items/${pa.id}:/pendencias.painel`);
   let novo=!P.dados||it.lastModifiedDateTime!==ls.get(KP.mod);
   P.odNova=novo?{mod:it.lastModifiedDateTime,url:it['@microsoft.graph.downloadUrl']}:null;
-  if(!novo){if(ptr)msg('Pendências atualizadas. Nenhuma alteração encontrada.',4000);else if(manual)msg('Você já está com a cópia mais recente ('+quando(it.lastModifiedDateTime)+').');pAvisoCopia();return}
+  if(!novo){if(ptr)semCopiaNova(P.dados?.gerado_em,true);else if(manual)msg('Você já está com a cópia mais recente ('+quando(it.lastModifiedDateTime)+').');pAvisoCopia();return}
   if(manual||ptr||!P.dados)await pOdCarregar({ptr,quieto:!manual&&!ptr});else pAvisoCopia();
  }catch(e){if(ptr)msg(!navigator.onLine?'Sem conexão com a internet. Os dados atuais foram mantidos.':(e.st===404?'Não achei pendencias.painel na pasta '+pa.nome+'. Os dados atuais foram mantidos.':'Não foi possível verificar as pendências: '+e.message+'. Os dados atuais foram mantidos.'),6000);
   else if(manual||!P.dados)msg(e.st===404?'Ainda não há pendencias.painel na pasta '+pa.nome+'. Peça ao administrador para ligar as Pendências no celular.':'OneDrive: '+e.message,6000)}})();
  pOdVerificar._em=run;try{return await run}finally{pOdVerificar._em=null}}
 async function pOdCarregar(opts={}){let n=P.odNova;if(!n)return pOdVerificar(true,opts);
  try{if(!opts.ptr&&!opts.quieto)msg('Baixando do OneDrive…',15000);let r=await fetch(n.url);if(!r.ok)throw new Error('HTTP '+r.status);let env=JSON.parse(await r.text());
-  if(P.env&&env.gerado_em===P.env.gerado_em&&env.dados===P.env.dados){ls.set(KP.mod,n.mod);P.odNova=null;pAvisoCopia();if(opts.ptr)msg('Pendências atualizadas. Nenhuma alteração encontrada.',4000);return true}
+  if(P.env&&env.gerado_em===P.env.gerado_em&&env.dados===P.env.dados){ls.set(KP.mod,n.mod);P.odNova=null;pAvisoCopia();if(opts.ptr)semCopiaNova(P.dados?.gerado_em,true);return true}
   P.odNova=null;let ok=await pCarregarEnvelope(env,{quieto:true});
   if(ok){ls.set(KP.mod,n.mod);if(!opts.quieto)msg(opts.ptr?'Pendências atualizadas com sucesso.':`Pendências carregadas: ${P.dados.pendencias.length}.`,4000);return true}pAvisoCopia();return false}
  catch(e){msg((opts.ptr?'Não foi possível baixar as pendências: ':'Não foi possível baixar: ')+e.message+(opts.ptr?'. Os dados atuais foram mantidos.':''),6000);return false}}
