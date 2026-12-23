@@ -427,8 +427,8 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.8.7';
-const APP_DATA='2026-12-19';
+const APP_VER='1.8.9';
+const APP_DATA='2026-12-22';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
 const $=id=>document.getElementById(id);
@@ -1302,6 +1302,11 @@ async function pPassoRapido(pid){let i=$('pPqTxt');let t=(i?.value||'').trim();i
  pEditar.silencioso=1;try{pEditar(pid)}finally{pEditar.silencioso=0}if(!P.ED)return;P.ED.passos.push({id:'cp'+pUid(),texto:t,prazo:d,feita:false,responsavel:r});
  await pSalvar(true);setTimeout(()=>$('pPqTxt')?.focus(),40);msg('Passo guardado. Toque em Enviar para mandar.')}
 /* V1.7.4: adicionar passo — linha "+ Adicionar passo" que abre texto largo, responsável e prazo com rótulo */
+/* V1.8.8: no iPhone o campo de data muda de valor já ao girar a roda do mês/ano; aplicar no “change” redesenhava o quadro
+   do passo e fechava o calendário antes de a pessoa escolher o dia. No iPhone a data é aplicada ao fechar o calendário (blur);
+   nos outros aparelhos, no “change”, como antes. data-ap guarda o valor já aplicado (sem mudança, não redesenha). */
+const IOS_DATA=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function dataPronta(el,ev,aplicar){if(IOS_DATA?ev!=='blur':ev!=='change')return;let v=el.value||'';if(el.dataset.ap===v)return;el.dataset.ap=v;aplicar(v)}
 P.nq=null;
 function pNqHtml(p){let q=P.nq&&P.nq.pid===p.id?P.nq:null;
  if(!q)return `<button type="button" class="nqAdd" onclick="pNqAbrir('${esc(p.id)}')"><span class="ck">+</span>Adicionar passo</button>`;
@@ -1311,7 +1316,7 @@ function pNqHtml(p){let q=P.nq&&P.nq.pid===p.id?P.nq:null;
  let menu='';
  if(q.menu==='resp')menu=`<div class="nqMenu"><button class="${!q.resp?'on':''}" onclick="pNqSet('resp','')"><span>Todos</span><small>${!q.resp?'✓':'sem responsável específico'}</small></button>${rs.map(e=>`<button class="${q.resp===e?'on':''}" onclick="pNqSet('resp',${esc(JSON.stringify(e))})"><span>${esc(e===pEu()?'Você':pNome(e))}</span><small>${q.resp===e?'✓':''}</small></button>`).join('')}</div>`;
  if(q.menu==='prazo'){let op=[['','Sem prazo',''],[hj,'Hoje',br(hj).slice(0,5)],[am,'Amanhã',br(am).slice(0,5)]];if(p.prazo&&![hj,am].includes(p.prazo))op.push([p.prazo,'Prazo da pendência',br(p.prazo).slice(0,5)]);
-  menu=`<div class="nqMenu">${op.map(([v,r,d])=>`<button class="${q.prazo===v?'on':''}" onclick="pNqSet('prazo','${v}')"><span>${r}</span><small>${d}${q.prazo===v?' ✓':''}</small></button>`).join('')}<label class="nqData"><span>Escolher data…</span><small>${q.prazo&&!op.some(o=>o[0]===q.prazo)?br(q.prazo)+' ✓':'›'}</small><input type="date" value="${esc(q.prazo||'')}" onchange="pNqSet('prazo',this.value||'')"></label></div>`}
+  menu=`<div class="nqMenu">${op.map(([v,r,d])=>`<button class="${q.prazo===v?'on':''}" onclick="pNqSet('prazo','${v}')"><span>${r}</span><small>${d}${q.prazo===v?' ✓':''}</small></button>`).join('')}<label class="nqData"><span>Escolher data…</span><small>${q.prazo&&!op.some(o=>o[0]===q.prazo)?br(q.prazo)+' ✓':'›'}</small><input type="date" value="${esc(q.prazo||'')}" data-ap="${esc(q.prazo||'')}" onchange="dataPronta(this,'change',v=>pNqSet('prazo',v))" onblur="dataPronta(this,'blur',v=>pNqSet('prazo',v))"></label></div>`}
  return `<div class="nqBox"><div class="nqTxt"><span class="ck nq"></span><textarea id="pNqTxt" rows="1" placeholder="${q.ultimo?'Próximo passo…':'O que precisa ser feito?'}" enterkeyhint="done" oninput="P.nq.txt=this.value;autoAlt(this);pNqBotao()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();pNqAdd()}">${esc(q.txt||'')}</textarea></div>
  <div class="nqOp"><button type="button" class="${q.resp?'on':''}" onclick="pNqMenu('resp')">Responsável: <b>${esc(rNome)}</b> ${q.menu==='resp'?'▴':'▾'}</button><button type="button" class="${q.prazo?'on':''}" onclick="pNqMenu('prazo')">Prazo: <b>${esc(pz)}</b> ${q.menu==='prazo'?'▴':'▾'}</button></div>${menu}
  <div class="nqAc"><button type="button" onclick="pNqFechar()">${q.ultimo?'Fechar':'Cancelar'}</button><button type="button" class="p" id="pNqOk" ${String(q.txt||'').trim()?'':'disabled'} onclick="pNqAdd()">Adicionar</button></div></div>`}
@@ -1342,13 +1347,16 @@ function pEditar(pid){if(!pEdita()){msg('Seu acesso às Pendências no celular �
  if(!pEditar.silencioso)pForm()}
 const pTravaResp=()=>P.ED.id&&!pAdmin()&&P.ED.criado_por!==pEu();
 function pProjeto(n){return (P.dados.projetos||[]).find(x=>x.numero===n)}
+/* V1.8.9: com uma só etapa em aberto na Agenda, o aviso diz qual é e onde mudar (a pendência segue a Agenda, V33.0.1). */
+function pEtapaNota(pr){let ab=pr?[...new Set(pr.etapas.filter(e=>!e.concluida).map(e=>e.etapa))]:[];if(!ab.length)return '';
+ return `<div class="nota" style="margin:4px 0 0">${ab.length===1?`Na Agenda este orçamento está em ${esc(ab[0])}. Para mudar a etapa, mude o cartão na Agenda.`:'Etapas em que o projeto está na Agenda.'}</div>`}
 function pEtapasOpcoes(){let pr=pProjeto(P.ED.numero_orcamento);let ab=pr?pr.etapas.filter(e=>!e.concluida).map(e=>e.etapa):[];let lst=ab.length?ab:(P.dados.etapas||[]).map(e=>e.nome);if(P.ED.etapa&&!lst.includes(P.ED.etapa))lst=[...lst,P.ED.etapa];return lst}
 function pForm(){if(P.ED&&!P.ED.passos.length&&!P.FN&&!pForm.ja){P.FN={txt:'',resp:'',prazo:'',add:0}}pForm.ja=1;let E=P.ED,eu=pEu(),max=P.dados.max_responsaveis||12;let t=$('telaPForm');if(!t){t=document.createElement('div');t.className='tela';t.id='telaPForm';document.body.appendChild(t)}
  let sc=t.scrollTop;let et=pEtapasOpcoes();let pr=pProjeto(E.numero_orcamento);
  t.innerHTML=`<div class="cabT"><button onclick="pFormFechar()">Cancelar</button><b>${E.id?(E.vinculo==='projeto'?'Editar orçamento':'Editar pendência'):'Nova pendência'}</b><button class="dir" onclick="pSalvar()">Salvar</button></div>
  <div class="blk"><span class="fl" style="margin-top:0">1. Vínculo</span><div class="segf">${[['projeto','Projeto / etapa'],['diversa','Diversa']].map(([k,r])=>`<button type="button" class="${E.vinculo===k?'on':''}" onclick="pSet('vinculo','${k}')">${r}</button>`).join('')}</div>
  ${E.vinculo==='projeto'?`<span class="fl">2. Orçamento</span><button type="button" class="sel" onclick="pEscolherProjeto()"><span class="${E.numero_orcamento?'':'ph'}">${E.numero_orcamento?esc(E.numero_orcamento+(E.projeto_nome?' — '+E.projeto_nome:'')):'Escolher orçamento'}</span><span class="seta">${IC.seta}</span></button>${pr&&pr.concluido?'<div class="nota" style="margin:4px 0 0;color:#b42318">Projeto CONCLUÍDO na Agenda.</div>':''}
-  <span class="fl">Etapa</span><select class="sel" onchange="pSet('etapa',this.value,1)"><option value="">Escolha a etapa…</option>${et.map(e=>`<option ${e===E.etapa?'selected':''}>${esc(e)}</option>`).join('')}</select>${pr&&pr.etapas.some(e=>!e.concluida)?'<div class="nota" style="margin:4px 0 0">Etapas em que o projeto está na Agenda.</div>':''}`
+  <span class="fl">Etapa</span><select class="sel" onchange="pSet('etapa',this.value,1)"><option value="">Escolha a etapa…</option>${et.map(e=>`<option ${e===E.etapa?'selected':''}>${esc(e)}</option>`).join('')}</select>${pEtapaNota(pr)}`
   :`<span class="fl">2. Categoria (opcional)</span><input class="sel inpf" value="${esc(E.categoria)}" placeholder="Ex.: Cadastro de fornecedor" oninput="P.ED.categoria=this.value">`}
  ${E.vinculo==='diversa'?`<span class="fl">3. Assunto</span><textarea class="sel inpf" id="pTitTxt" rows="1" maxlength="200" placeholder="Frase curta: aparece nas listas e no e-mail" oninput="P.ED.titulo=this.value;pAutoAltura(this)">${esc(E.titulo)}</textarea>`:''}
  ${!E.id&&E.vinculo==='projeto'&&E.numero_orcamento&&pAbertaDoOrc(E.numero_orcamento)?`<div class="nota" style="margin:8px 0 0;color:#8a4b00"><b>Este orçamento já tem uma pendência aberta.</b> Os passos daqui serão acrescentados a ela.</div>`:''}</div>
@@ -1367,7 +1375,7 @@ function pChipsHtml(k,resp,prazo){let E=P.ED,m=P.FM&&P.FM.k===String(k)?P.FM.m:'
  let h=`<div class="nqOp"><button type="button" class="${resp?'on':''}" onclick="pFMenu('${k}','resp')">Responsável: <b>${esc(pRespTxt(resp))}</b> ${m==='resp'?'▴':'▾'}</button><button type="button" class="${prazo?'on':''}" onclick="pFMenu('${k}','prazo')">Prazo: <b>${esc(pPzTxt(prazo))}</b> ${m==='prazo'?'▴':'▾'}</button></div>`;
  if(m==='resp')h+=`<div class="nqMenu"><button class="${!resp?'on':''}" onclick="pFSet('${k}','resp','')"><span>Todos</span><small>${!resp?'✓':'sem responsável específico'}</small></button>${E.responsaveis.map(e=>`<button class="${resp===e?'on':''}" onclick="pFSet('${k}','resp',${esc(JSON.stringify(e))})"><span>${esc(e===pEu()?pNome(e)+' (você)':pNome(e))}</span><small>${resp===e?'✓':''}</small></button>`).join('')}</div>`;
  if(m==='prazo'){let op=[['','Sem prazo',''],[hj,'Hoje',br(hj).slice(0,5)],[am,'Amanhã',br(am).slice(0,5)]];if(E.prazo&&![hj,am].includes(E.prazo))op.push([E.prazo,'Prazo da pendência',br(E.prazo).slice(0,5)]);
-  h+=`<div class="nqMenu">${op.map(([v,r,d])=>`<button class="${prazo===v?'on':''}" onclick="pFSet('${k}','prazo','${v}')"><span>${r}</span><small>${d}${prazo===v?' ✓':''}</small></button>`).join('')}<label class="nqData"><span>Escolher data…</span><small>${prazo&&!op.some(o=>o[0]===prazo)?br(prazo)+' ✓':'›'}</small><input type="date" value="${esc(prazo||'')}" onchange="pFSet('${k}','prazo',this.value||'')"></label></div>`}
+  h+=`<div class="nqMenu">${op.map(([v,r,d])=>`<button class="${prazo===v?'on':''}" onclick="pFSet('${k}','prazo','${v}')"><span>${r}</span><small>${d}${prazo===v?' ✓':''}</small></button>`).join('')}<label class="nqData"><span>Escolher data…</span><small>${prazo&&!op.some(o=>o[0]===prazo)?br(prazo)+' ✓':'›'}</small><input type="date" value="${esc(prazo||'')}" data-ap="${esc(prazo||'')}" onchange="dataPronta(this,'change',v=>pFSet('${k}','prazo',v))" onblur="dataPronta(this,'blur',v=>pFSet('${k}','prazo',v))"></label></div>`}
  return h}
 function pPassosForm(){let E=P.ED,n=P.FN;
  let h=E.passos.map((a,i)=>`<div class="pst${a.feita?' feito':''}"><div class="l1"><span class="nn">${i+1}</span><textarea class="lt pAuto" rows="1" oninput="P.ED.passos[${i}].texto=this.value;pAutoAltura(this)">${esc(a.texto)}</textarea><button type="button" class="x" aria-label="Remover passo ${i+1}" onclick="pRemPasso(${i})">✕</button></div>${a.feita?'<div class="feitoTx">feito</div>':pChipsHtml(i,a.responsavel||'',a.prazo||'')}</div>`).join('');
