@@ -384,6 +384,9 @@ textarea.sel,.inpf{display:block;font-family:inherit}
 .fchips.orc{-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent);padding-right:30px}
 .oord{display:flex;align-items:center;gap:6px;padding:8px 16px 0;font-size:12.5px;color:var(--muted)}.oord button{border:0;border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--sup2);color:var(--sub)}.oord button.on{background:var(--marca);color:#fff}
 .oord .pdfBt{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;background:var(--sup);border:1px solid var(--linha);color:var(--acc)}
+.folha .pdfAc .facoes{padding:10px 12px}
+.folha .fg .pdfPs{gap:5px}
+.folha .fg .pdfPs button{padding:4px 10px;font-size:13px}
 .folha .pdfDica{margin:6px 0 2px;font-size:13px;color:var(--muted)}
 .orow .venc{color:#b91c1c;font-weight:700}
 .oban{background:color-mix(in srgb,var(--perigo) 11%,var(--sup));color:var(--perigo);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;margin:10px 0 0}
@@ -429,7 +432,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 const APP_DATA='2026-12-25';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1349,13 +1352,29 @@ function pJs(src){return new Promise((ok,er)=>{let s=document.createElement('scr
 function pPdfPreparar(){if(!pPdfPreparar.p)pPdfPreparar.p=(async()=>{if(!window.jspdf)for(const f of PDF_LIBS)await pJs(f);
   try{let b=await (await fetch('logo-construcap.jpg')).blob();pPdfPreparar.logo=await new Promise(ok=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}catch(e){pPdfPreparar.logo=''}})().catch(e=>{pPdfPreparar.p=null;throw e});
  return pPdfPreparar.p}
+/* V1.9.1 (pedido de 25/12/2026; textos aprovados pelo Flavio na mesma data, botões com nome curto a pedido dele): no PDF, organizar por responsável (a pendência de vários responsáveis aparece em cada um,
+   como no Painel) e escolher os responsáveis que entram. Vale só para o PDF; a lista da tela não muda. */
+P.pdfOrg='lista';P.pdfResp=[];
+function pPdfPessoas(){let u=P.ultimaLista,s=new Set();for(const g of u.G)for(const p of g[2])pResps(p).forEach(e=>e&&s.add(e));return [...s].sort((a,b)=>pNome(a).localeCompare(pNome(b),'pt-BR'))}
+/* nome curto nos botões da janela: primeiro nome; dois com o mesmo primeiro nome levam a inicial do sobrenome (Ana S.) */
+function pPdfCurto(e,ps){let n=String(pNome(e)||e).trim().split(/\s+/),pr=n[0];if(ps.filter(x=>String(pNome(x)||x).trim().split(/\s+/)[0]===pr).length>1&&n.length>1)return `${pr} ${n[n.length-1][0]}.`;return pr}
+function pPdfRespTroca(e){if(e===''){P.pdfResp=[]}else{let i=P.pdfResp.indexOf(e);i<0?P.pdfResp.push(e):P.pdfResp.splice(i,1)}pPdfAbrir()}
+const pPdfUrg=(a,b)=>(pAtrasada(a)?0:1)-(pAtrasada(b)?0:1)||({alta:0,media:1,baixa:2}[a.prioridade]??1)-({alta:0,media:1,baixa:2}[b.prioridade]??1)||(pProx(a)||'9').localeCompare(pProx(b)||'9');
+function pPdfGrupos(){let u=P.ultimaLista,sel=P.pdfResp.filter(e=>pPdfPessoas().includes(e)),entra=p=>!sel.length||pResps(p).some(e=>sel.includes(e));
+ let todas=[],vistos=new Set();for(const g of u.G)for(const p of g[2])if(entra(p)&&!vistos.has(p.id)){vistos.add(p.id);todas.push(p)}
+ let G=P.pdfOrg==='resp'?(sel.length?sel:pPdfPessoas()).sort((a,b)=>pNome(a).localeCompare(pNome(b),'pt-BR')).map(e=>[pNome(e),'',todas.filter(p=>pResps(p).includes(e)).sort(pPdfUrg)]).filter(g=>g[2].length)
+  :u.G.map(([t,c,l])=>[t,c,l.filter(entra)]).filter(g=>g[2].length);
+ return {G,tot:todas.length,sel}}
 function pPdfAbrir(){let u=P.ultimaLista;if(!u||!u.tot){msg('Nenhuma pendência na lista para gerar o PDF.');return}
  pPdfPreparar().catch(()=>{});let pa=ls.get('pa_pdf_papel')==='A3'?'A3':'A4',ori=ls.get('pa_pdf_ori')==='portrait'?'portrait':'landscape';
- folha(`<div class="gr"><div class="tt"><b>Gerar PDF</b>${u.tot} pendência(s), como estão na lista</div>
+ let ps=pPdfPessoas(),g=pPdfGrupos(),sc=document.querySelector('#folha .gr')?.scrollTop||0;
+ folha(`<div class="gr"><div class="tt"><b>Gerar PDF</b>${g.tot} pendência(s) no PDF</div>
+ <div class="fg"><h4>ORGANIZAR</h4><div class="fl">${[['lista','Como na lista'],['resp','Por responsável']].map(([k,r])=>`<button class="${P.pdfOrg===k?'on':''}" onclick="P.pdfOrg='${k}';pPdfAbrir()">${r}</button>`).join('')}</div></div>
+ <div class="fg"><h4>RESPONSÁVEIS</h4><div class="fl pdfPs"><button class="${g.sel.length?'':'on'}" onclick="pPdfRespTroca('')">Todos</button>${ps.map(e=>`<button class="${g.sel.includes(e)?'on':''}" onclick="pPdfRespTroca(${esc(JSON.stringify(e))})">${esc(pPdfCurto(e,ps))}</button>`).join('')}</div></div>
  <div class="fg"><h4>PAPEL</h4><div class="fl">${['A4','A3'].map(x=>`<button class="${pa===x?'on':''}" onclick="ls.set('pa_pdf_papel','${x}');pPdfAbrir()">${x}</button>`).join('')}</div></div>
  <div class="fg"><h4>ORIENTAÇÃO</h4><div class="fl">${[['landscape','Deitada (paisagem)'],['portrait','Em pé (retrato)']].map(([k,r])=>`<button class="${ori===k?'on':''}" onclick="ls.set('pa_pdf_ori','${k}');pPdfAbrir()">${r}</button>`).join('')}</div></div>
  <div class="fg"><p class="pdfDica">O PDF abre no Compartilhar: escolha Salvar em Arquivos, Mail, WhatsApp ou Imprimir.</p></div>
- <div class="facoes"><button class="pri" id="pPdfOk" onclick="pPdfGerar()">Gerar PDF</button></div></div>`)}
+ </div><div class="gr pdfAc"><div class="facoes"><button class="pri" id="pPdfOk" onclick="pPdfGerar()">Gerar PDF</button></div></div>`);let gr=document.querySelector('#folha .gr');if(gr)gr.scrollTop=sc}
 async function pPdfGerar(){let b=$('pPdfOk');if(b){b.disabled=true;b.textContent='Gerando…'}
  try{await pPdfPreparar()}catch(e){fechaFolha();msg('Não foi possível preparar o PDF. Abra o app com internet uma vez e tente de novo.',5000);return}
  let f;try{f=pPdfMontar()}catch(e){console.error(e);fechaFolha();msg('Não foi possível gerar o PDF.',4000);return}
@@ -1368,7 +1387,7 @@ function pDataAgenda(p){if(p.vinculo!=='projeto'||!p.numero_orcamento)return '';
  let e=pr.etapas.find(x=>normTxt(x.etapa)===normTxt(p.etapa))||pr.etapas.filter(x=>!x.concluida&&x.proxima_data).sort((a,b)=>a.proxima_data.localeCompare(b.proxima_data))[0];return e?.proxima_data||''}
 const pPdfData=s=>s==='2050-12-31'?'Aguardando':s==='2099-12-31'?'sem data':br(s);
 const pPdfReal=s=>s&&s!=='2050-12-31'&&s!=='2099-12-31';
-function pPdfMontar(){const {jsPDF}=window.jspdf;let u=P.ultimaLista,hj=pHoje();
+function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),porResp=P.pdfOrg==='resp';
  let pa=ls.get('pa_pdf_papel')==='A3'?'A3':'A4',ori=ls.get('pa_pdf_ori')==='portrait'?'portrait':'landscape';
  let doc=new jsPDF({orientation:ori,unit:'mm',format:pa.toLowerCase()}),k=pa==='A3'?Math.SQRT2:1;
  let W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=10*k,CW=W-2*M;
@@ -1384,15 +1403,15 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=P.ultimaLista,hj=pHoje();
  let meta=doc.splitTextToSize(`Módulo Pendências · App do iPhone · gerado por ${P.dados.eu.nome} em ${agora} · ${pa} ${ori==='landscape'?'deitada':'em pé'} · cópia do Painel de ${quando(P.dados.gerado_em)}`,W-M-lx);
  doc.text(meta,lx,y+8.6*k);y+=Math.max(11*k,8.6*k+meta.length*mm(8.5*k)*1.15+.6*k);doc.setDrawColor(...LAR);doc.setLineWidth(.8*k);doc.line(M,y,W-M,y);y+=3*k;
  // filtros e organização
- let fil=[todas?'todas as pendências em aberto':'as suas pendências em aberto e as que aguardam a sua confirmação'];if(String(P.busca||'').trim())fil.push(`pesquisa “${P.busca.trim()}”`);
- let org=P.ord==='numero'?'Nº do orçamento (Diversas no fim)':`Prazo · ${P.per===1?'hoje':`próximos ${P.per} dias`} · dentro do grupo: urgência`;
+ let fil=[todas?'todas as pendências em aberto':'as suas pendências em aberto e as que aguardam a sua confirmação'];if(String(P.busca||'').trim())fil.push(`pesquisa “${P.busca.trim()}”`);if(u.sel.length)fil.push(`responsáveis: ${u.sel.map(pNome).join(', ')}`);
+ let org=porResp?'Por responsável · dentro do responsável: urgência · a pendência com mais de um responsável aparece em cada um':P.ord==='numero'?'Nº do orçamento (Diversas no fim)':`Prazo · ${P.per===1?'hoje':`próximos ${P.per} dias`} · dentro do grupo: urgência`;
  let lin=[['Filtros: ',fil.join(' · ')],['Organização: ',org],['Total: ',`${u.tot} pendência(s)`]].map(([r,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(8.5*k);let rw=doc.getTextWidth(r);doc.setFont('helvetica','normal');return {r,rw,v:doc.splitTextToSize(v,CW-4*k-rw)}});
  let lh2=mm(8.5*k)*1.2,bh=lin.reduce((s,l)=>s+l.v.length,0)*lh2+3*k;
  doc.setFillColor(242,245,248);doc.setDrawColor(215,221,228);doc.setLineWidth(.2);doc.roundedRect(M,y,CW,bh,1,1,'FD');
  let yy=y+1.5*k+mm(8.5*k)*.85;doc.setTextColor(...TX);for(const l of lin){doc.setFont('helvetica','bold');doc.text(l.r,M+2*k,yy);doc.setFont('helvetica','normal');l.v.forEach((t,i)=>doc.text(t,M+2*k+l.rw,yy+i*lh2));yy+=l.v.length*lh2}
  y+=bh+3*k;
  // colunas (as mesmas do Painel)
- let cols=[['orc','Orçamento / etapa',.19]];if(todas)cols.push(['resp','Responsáveis',.12]);
+ let cols=[['orc','Orçamento / etapa',.19]];if(todas||porResp)cols.push(['resp','Responsáveis',.12]);
  cols.push(['oq','O que precisa ser feito — passo a passo',0],['pz','Prazo /\nAgenda',.11],['st','Situação',.10],['pr','Prioridade',.09],['np','Passos',.07]);
  const palavra=(t,fs,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(fs);return Math.max(0,...String(t).split(/\s+/).map(x=>doc.getTextWidth(x)))};
  const curtas={st:Object.values(PDF_ST),pr:Object.values(PDF_PR),pz:['00/00/0000','Aguardando'],np:['00/00']};
@@ -1405,7 +1424,7 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=P.ultimaLista,hj=pHoje();
   let wo=larg('orc');
   if(p.vinculo==='projeto'){r.orc=[...quebra(p.numero_orcamento,wo,1).map(t=>({t,b:1})),...quebra(p.projeto_nome,wo).map(t=>({t})),...(p.etapa?[{tag:p.etapa}]:[])]}
   else r.orc=[{t:'Diversa',b:1},...quebra(p.categoria,wo).map(t=>({t}))];
-  if(todas)r.resp=pResps(p).map(pNome).join(', ');
+  if(todas||porResp)r.resp=pResps(p).map(pNome).join(', ');
   let wq=larg('oq'),ind=3.6*k,L=[],as=pAssunto(p);if(as)quebra(as,wq,1).forEach(t=>L.push({t,b:1}));
   for(const a of [...ps].sort((x,y)=>(x.prazo||'9').localeCompare(y.prazo||'9'))){let tx=a.texto+(a.responsavel?` · ${pNome(a.responsavel)}`:'')+(a.prazo?` · ${br(a.prazo)}`:'');
    quebra(tx,wq-ind).forEach((t,i)=>L.push({t,x:ind,box:i===0?(a.feita?2:1):0,cinza:a.feita}))}
