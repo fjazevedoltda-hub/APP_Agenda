@@ -28,7 +28,7 @@ corpo='\n'.join([const('STAGE_VISUALS')]+[fn(n) for n in iguais])
 a="let logoSrc=document.querySelector('.official-logo')?.src||'';"; assert corpo.count(a)==1; corpo=corpo.replace(a,"let logoSrc=ctx.logo||'';")
 a="img=logoSrc.includes('jpeg')?"; assert corpo.count(a)==1; corpo=corpo.replace(a,"img=/jpe?g/i.test(logoSrc)?")
 cab='''/* Agenda de propostas em PDF no iPhone (V1.9.5, pedido de 25/12/2026): o MESMO desenho do “Gerar PDF” da Agenda do Painel.
-   As funções abaixo de “copiadas do Painel” vêm do Painel_Area_Tecnica.html da V33.0.3 sem mudança, exceto o logo
+   As funções abaixo de “copiadas do Painel” vêm do Painel_Area_Tecnica.html do Painel (V33.0.4) sem mudança, exceto o logo
    (o do app, em JPEG). O que muda é só de onde vêm os dados: a cópia da Agenda neste iPhone, no período e com os filtros da tela.
    Gerado por scripts/agpdf_build.py; para mudar o desenho, mude no Painel e gere de novo. */
 window.agendaPdfIphone=async function(ctx){
