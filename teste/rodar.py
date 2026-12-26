@@ -85,6 +85,13 @@ async def t_pdf_agenda(b, url):
         await pg.evaluate(f"()=>{{ls.set('pa_apdf_papel','{pa}');agPdfAbrir()}}"); await pg.wait_for_timeout(400)
         nome, by = await baixar(pg, '#aPdfOk')
         ok(f'PDF da Agenda {pa}', by[:5] == b'%PDF-' and nome.startswith('Agenda_orcamentos_CCPS_') and by.count(b'/Type /Page\n') + by.count(b'/Type /Page ') + by.count(b'/Type /Page>') >= 1, f'{nome}, {len(by)} bytes')
+    # com alterações não enviadas: a linha de aviso entra (o arquivo fica maior) e nada vai para o registro de erros
+    await pg.evaluate("()=>{let c=window.__ag.cartoes[5];S.pend={['e'+c.id]:{tipo:'alterado',id:c.id,base_atualizado_em:'',antes:base(c),depois:{...base(c),data_atividade:hoje()}}};ls.set('pa_apdf_papel','A3');agPdfAbrir()}"); await pg.wait_for_timeout(400)
+    nome2, by2 = await baixar(pg, '#aPdfOk')
+    await pg.evaluate("()=>{S.pend={};agPdfAbrir()}"); await pg.wait_for_timeout(400)
+    nome3, by3 = await baixar(pg, '#aPdfOk')
+    erros = await pg.evaluate("ls.get('pa_erros')||''")
+    ok('PDF da Agenda avisa as alterações não enviadas', len(by2) > len(by3) and 'aviso no PDF da Agenda' not in erros, f'{len(by2)} x {len(by3)} bytes')
     ok('sem erros no PDF da Agenda', not pg.erros, '; '.join(pg.erros)); await ctx.close()
 
 async def t_codigo_anterior(b, url):
