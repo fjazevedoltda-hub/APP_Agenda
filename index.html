@@ -432,7 +432,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.9.3';
+const APP_VER='1.9.5';
 const APP_DATA='2026-12-25';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -444,6 +444,12 @@ function br(s){if(!s)return'';let [y,m,d]=s.slice(0,10).split('-');return `${d}/
 function quando(s){if(!s)return'—';let d=new Date(s);return isNaN(d)?s:d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function msg(t,ms=3500){let m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),ms)}
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* V1.9.4 (avaliação de 25/12/2026; textos aprovados pelo Flavio na mesma data): os erros ficam registrados neste iPhone (os 30 últimos, sem dados das pendências nem o
+   código) e saem em Ajustes › Copiar diagnóstico. */
+const ERR_K='pa_erros';
+function logErro(onde,e){try{let l=JSON.parse(ls.get(ERR_K)||'[]');l.push({em:new Date().toISOString(),v:typeof APP_VER==='string'?APP_VER:'',onde,m:String((e&&e.message)||e||'').slice(0,300),s:String((e&&e.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400)});ls.set(ERR_K,JSON.stringify(l.slice(-30)))}catch(x){}}
+window.addEventListener('error',ev=>logErro('tela',ev.error||ev.message));
+window.addEventListener('unhandledrejection',ev=>logErro('tarefa',ev.reason));
 
 /* ---------- cifra: AES-256-GCM com chave PBKDF2-SHA256 (igual ao Painel) ---------- */
 const b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
@@ -457,7 +463,23 @@ function pedirCodigo(texto){return new Promise(res=>{$('dlgCodigoTxt').textConte
 async function desbloquear(env,motivo){let salvo=ls.get(K.cod);if(salvo&&ls.get(K.bio)&&!(await bioVerificar()))salvo=null;if(salvo){try{return {dados:await abrir(env,salvo),codigo:salvo}}catch(e){ls.del(K.cod);ls.del(K.bio)}}for(let i=0;i<5;i++){let c=await pedirCodigo(i?'Código não confere. Confira e digite de novo.':motivo);if(!c)return null;try{let dados=await abrir(env,c);if($('lembrar').checked)ls.set(K.cod,c.toUpperCase());else ls.del(K.cod);return {dados,codigo:c.toUpperCase()}}catch(e){}}return null}
 $('arq').onchange=async ev=>{let f=ev.target.files[0];ev.target.value='';if(!f)return;let env;try{env=JSON.parse(await f.text())}catch(e){msg('Arquivo inválido. Escolha o arquivo agenda.painel da sua pasta.');return}await carregarEnvelope(env)};
 async function carregarEnvelope(env,opts={}){if(env.modo==='pendencias')return pCarregarEnvelope(env,opts);if(env.formato!=='painel-agenda-cifrado'||!env.dados){msg('Este não é o arquivo agenda.painel gerado pelo Painel.');return}if(Object.keys(S.pend).length&&S.env&&env.gerado_em!==S.env.gerado_em&&!confirm('Você tem alterações que ainda não foram enviadas. Elas continuam guardadas e serão comparadas com a cópia nova. Continuar?'))return;let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)} para ${env.para||''}. Digite o seu código.`);if(!r)return;if(r.dados.formato!=='painel-agenda-celular'){msg('Arquivo não reconhecido.');return}S.env=env;S.dados=r.dados;S.codigo=r.codigo;if(!ls.set(K.env,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar a cópia; ela vale só até fechar o app.');await carregarPend();if(!opts.semMsgSucesso)msg(`Agenda carregada: ${S.dados.cartoes.length} cartões.`);render();avisoResultados();return true}
-async function carregarPend(){S.pend={};S.enviadas=[];let raw=ls.get(K.pend);if(raw){try{let env=JSON.parse(raw);let p=await abrir(env,S.codigo);if(p.usuario===S.dados.usuario?.id){S.pend=p.itens||{};S.enviadas=p.enviadas||[]}}catch(e){}}if(podarEnviadas())await salvarPend()}
+/* V1.9.4 (avaliação de 25/12/2026): alterações não enviadas que o código atual não abre (o administrador gerou um código novo)
+   não são mais descartadas. Ficam guardadas à parte e o app pede o código anterior para recuperá-las. */
+function guardarAntigo(chave,raw){let l=[];try{l=JSON.parse(ls.get(chave+'_antigos')||'[]')}catch(e){}if(!l.includes(raw))l.push(raw);
+ if(!ls.set(chave+'_antigos',JSON.stringify(l))){msg('Sem espaço no iPhone para guardar as alterações.',6000);return false}ls.del(chave);return true}
+async function recuperarAntigos(chave,usuario,juntar,salvar){let l=[];try{l=JSON.parse(ls.get(chave+'_antigos')||'[]')}catch(e){}if(!l.length)return;
+ if($('dlgCodigo')?.open){setTimeout(()=>recuperarAntigos(chave,usuario,juntar,salvar),1500);return}
+ if(!confirm('Há alterações não enviadas guardadas com o código anterior. Recuperar agora?'))return;
+ let resto=[...l];for(const raw of l){let ok=false;
+  for(let i=0;i<5&&!ok;i++){let c=await pedirCodigo(i?'Código não confere. Digite o código anterior.':'Digite o código anterior para recuperar as alterações não enviadas.');
+   if(!c){if(confirm('Descartar as alterações guardadas com o código anterior? Elas não poderão ser recuperadas.')){resto=resto.filter(x=>x!==raw);ok=true}else break;continue}
+   let p;try{p=await abrir(JSON.parse(raw),c)}catch(e){continue}
+   if(p.usuario!==usuario){msg('Essas alterações são de outra pessoa. Elas continuam guardadas.',5000);break}
+   juntar(p);await salvar();resto=resto.filter(x=>x!==raw);ok=true;msg('Alterações recuperadas. Toque em Enviar para mandar.',5000)}
+  if(!ok)break}
+ resto.length?ls.set(chave+'_antigos',JSON.stringify(resto)):ls.del(chave+'_antigos')}
+async function carregarPend(){S.pend={};S.enviadas=[];let raw=ls.get(K.pend);if(raw){try{let env=JSON.parse(raw);let p=await abrir(env,S.codigo);if(p.usuario===S.dados.usuario?.id){S.pend=p.itens||{};S.enviadas=p.enviadas||[]}}catch(e){logErro('alterações da Agenda',e);guardarAntigo(K.pend,raw)}}if(podarEnviadas())await salvarPend();
+ setTimeout(()=>recuperarAntigos(K.pend,S.dados.usuario?.id,p=>{S.pend={...(p.itens||{}),...S.pend};S.enviadas=[...(p.enviadas||[]),...S.enviadas]},async()=>{await salvarPend();if(MODO!=='pend')render()}),800)}
 /* Enviadas: ficam visíveis (marca "enviado") até chegar uma cópia do Painel que já as inclua. */
 function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return false;
  let pend=Array.isArray(d.alteracoes_pendentes)?d.alteracoes_pendentes:[],proc=Array.isArray(d.alteracoes_processadas)?d.alteracoes_processadas:null;
@@ -470,7 +492,7 @@ function podarEnviadas(){let d=S.dados,antes=S.enviadas.length;if(!antes)return 
      (outra pasta, renomeado ou apagado). Não adianta esperar: tira a marca. */
   if(proc&&g>e+2*36e5)return false;return Date.now()-e<=7*864e5});
  return S.enviadas.length!==antes}
-async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend,enviadas:S.enviadas||[]},S.codigo);ls.set(K.pend,JSON.stringify(env))}
+async function salvarPend(){let env=await fechar({usuario:S.dados.usuario?.id,itens:S.pend,enviadas:S.enviadas||[]},S.codigo);if(!ls.set(K.pend,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar as alterações.')}  // V1.9.4: avisa como nas Pendências
 
 /* ---------- dados ---------- */
 const L=()=>S.dados.listas;
@@ -525,7 +547,7 @@ const diaLongo=s=>{let d=dt(s);return `${['domingo','segunda-feira','terça-feir
 let SHELL='';try{S.fEtapas=JSON.parse(ls.get('pa_etapas')||'[]').map(Number).filter(Boolean)}catch(e){S.fEtapas=[]}try{S.fStatus=JSON.parse(ls.get('pa_fstatus')||'[]').map(Number).filter(Boolean)}catch(e){S.fStatus=[]}S.fMeus=!!ls.get('pa_fmeus');S.visao=['dia','semana','15','30','56'].includes(ls.get('pa_visao'))?ls.get('pa_visao'):'dia';S.lp=0;S.avisoFechado='';
 function render(){mbAtualizar();if(MODO!=='pend'&&!S.dados&&!ls.get(K.env)&&ls.get(KP.env)){MODO='pend';ls.set(KP.modo,'pend')}if(MODO==='pend'){renderPend();pIniciar();return}if(MODO==='orc'&&S.dados){if(OM()||orcAntigo()){renderOrc();return}MODO='agenda';ls.set(KP.modo,'agenda')}if(!S.dados){SHELL='';$('app').innerHTML=`<div class="inicio"><div class="logo">PA</div><h2>Painel Agenda</h2><p>A Agenda da Área Técnica no seu iPhone.</p><ol class="passos"><li>No computador, o administrador autoriza você e passa o seu <b>código</b>.</li><li>Toque em <b>Abrir Agenda</b> e escolha <b>agenda.painel</b> em Arquivos › OneDrive › a sua pasta.</li><li>Digite o código. Pronto.</li></ol>${origem()==='onedrive'?`<button class="btn pri" onclick="abrirCopia()">${odLogado()?'Buscar no OneDrive':'Entrar com a conta Microsoft'}</button><button class="btn" style="margin-top:10px" onclick="$('arq').click()">Abrir arquivo (como antes)</button>`:`<button class="btn pri" onclick="$('arq').click()">Abrir Agenda</button>`}<button class="btn" style="margin-top:10px" onclick="irModo('pend')">Abrir as Pendências</button><button class="btn" style="margin-top:10px" onclick="telaAjustes()">Ajustes e aparência</button><p style="font-size:12px;color:var(--muted);margin-top:18px">Versão ${APP_VER} · Para instalar: Safari › Compartilhar › Adicionar à Tela de Início</p></div>`;return}
 let chave=S.dados.modo+'|'+(S.dados.usuario?.id||'')+'|'+S.dados.gerado_em;
-if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes">${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · ${copiaHtml(S.dados.gerado_em,'abrirCopia()')}</span></div><div class="faixa" id="faixa"></div></div>
+if(SHELL!==chave){SHELL=chave;$('app').innerHTML=`<div class="topo"><div class="l1"><div class="mes" id="mes"></div><div class="acoes"><button class="chip" type="button" onclick="agPdfAbrir()">Gerar PDF</button>${edita()?'':'<span class="chip">Leitura</span>'}</div></div><div class="quem"><span>${esc(S.dados.usuario?.nome||'')} · ${copiaHtml(S.dados.gerado_em,'abrirCopia()')}</span></div><div class="faixa" id="faixa"></div></div>
 <div class="ptr" id="ptr" aria-live="polite"><span class="ptr-ic" id="ptrIc">↓</span><span class="ptr-txt" id="ptrTxt">Puxe para atualizar</span></div>
 <div class="busca"><label class="campoBusca">${IC.busca}<input id="buscaIn" type="search" autocomplete="off" name="filtro_agenda" placeholder="Buscar orçamento ou projeto" value="${esc(S.busca)}" oninput="S.busca=this.value;atualizar()"></label><button class="selEtapa" id="selEtapa" type="button" onclick="escolherEtapas()"></button></div><div class="fchips" id="fchips"></div>
 <main><div id="aviso"></div><div id="lista"></div></main>
@@ -791,7 +813,8 @@ function telaAjustes(){let d=S.dados,t=document.createElement('div');t.className
  ${OM()?`<div class="sec">Orçamentos</div><div class="grupo"><div class="lin"><button class="acao" type="button" onclick="oQualComercial(false)" style="display:flex;align-items:center;justify-content:space-between"><span>Meu nome em Comercial</span><span class="val" style="flex:0 1 auto">${esc(oEuComercial()||'escolher')}</span></button></div></div><div class="nota">Usado no filtro “Meus” da aba Orçamentos.</div>`:''}
  ${ajustesOrigem()}
  <div class="sec">Segurança</div><div class="grupo"><div class="lin" id="linBio" style="display:none"><label style="flex:1">Desbloquear com Face ID</label><button class="tog${ls.get(K.bio)?' on':''}" type="button" aria-label="Desbloquear com Face ID" onclick="${ls.get(K.bio)?'bioDesativar()':'bioAtivar()'}"></button></div><div class="lin"><button class="acao" type="button" onclick="esquecerCodigo()">Esquecer o código neste iPhone</button></div></div><div class="nota" id="notaBio" style="display:none">Com o Face ID (ou Touch ID) ativado, o app abre sem digitar o código. O código fica guardado neste iPhone e só é usado depois que o Face ID confirmar que é você.</div>
- <div class="sec">App</div><div class="grupo"><div class="lin"><label>Versão</label><span class="val">${APP_VER}</span></div><div class="lin"><button class="acao" type="button" onclick="telaSobre()" style="display:flex;align-items:center;justify-content:space-between"><span>Sobre o aplicativo</span><span class="seta">${IC.seta}</span></button></div></div>
+ <div class="sec">App</div><div class="grupo"><div class="lin"><label>Versão</label><span class="val">${APP_VER}</span></div><div class="lin"><button class="acao" type="button" onclick="telaSobre()" style="display:flex;align-items:center;justify-content:space-between"><span>Sobre o aplicativo</span><span class="seta">${IC.seta}</span></button></div><div class="lin"><button class="acao" type="button" onclick="copiarDiagnostico()">Copiar diagnóstico</button></div></div>
+ <div class="nota">O diagnóstico traz a versão, o aparelho e os últimos erros do app, para enviar ao suporte. Não leva o código nem o conteúdo das pendências.</div>
  </div>`;document.body.appendChild(t);bioDisponivel().then(ok=>{if(ok&&(S.codigo||ls.get(K.bio))){$('linBio').style.display='';$('notaBio').style.display=''}})}
 function fmtDataVer(s){if(!s)return'';return /^\d{4}-\d{2}-\d{2}$/.test(s)?br(s):s}
 function sobreStatus(){if(UPD.st==='chk')return'Verificando…';if(UPD.st==='ok')return'Versão atualizada';if(UPD.st==='disp')return`Nova versão disponível (${UPD.versao})`;if(UPD.st==='pronta')return'Atualização pronta para instalar';if(UPD.st==='off')return'Offline — sem conexão para verificar';return'Ainda não verificado'}
@@ -806,6 +829,21 @@ function voltarSobre(){if($('telaAjustes'))$('telaSobre')?.remove();else fecharT
 function telaSobre(){$('telaSobre')?.remove();let t=document.createElement('div');t.className='tela';t.id='telaSobre';
  t.innerHTML=`<div class="nav"><button onclick="voltarSobre()">${IC.voltar} Ajustes</button><b>Sobre o aplicativo</b><span></span></div><div class="corpo" id="sobreCorpo">${sobreCorpoHtml()}</div>`;
  document.body.appendChild(t)}
+/* V1.9.4: pede ao iPhone para manter os dados guardados e avisa quem usa pelo Safari (sem instalar na Tela de Início),
+   onde o iPhone pode apagar os dados após 7 dias sem uso. */
+const INSTALADO=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+function pGuardaDados(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
+ if(!INSTALADO()&&/iP(hone|ad|od)/.test(navigator.userAgent)&&(ls.get(K.env)||ls.get(KP.env))&&!sessionStorage.getItem('pa_aviso_inst')){try{sessionStorage.setItem('pa_aviso_inst','1')}catch(e){}
+  setTimeout(()=>msg('Abra o app pela Tela de Início. Pelo Safari, o iPhone pode apagar a cópia e as alterações não enviadas após 7 dias sem uso.',8000),4000)}}
+function diagnostico(){let e=[];try{e=JSON.parse(ls.get(ERR_K)||'[]')}catch(x){}let tam=0;try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);tam+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(x){}
+ return [`Painel Agenda no iPhone — diagnóstico`,`Versão ${APP_VER} (${APP_DATA}) · ${new Date().toLocaleString('pt-BR')}`,`Aparelho: ${navigator.userAgent}`,`Aberto pela Tela de Início: ${INSTALADO()?'sim':'não'}`,
+  `Agenda: ${S.dados?'cópia de '+quando(S.dados.gerado_em)+' · não enviadas: '+Object.keys(S.pend||{}).length:'não aberta'}`,`Pendências: ${P.dados?'cópia de '+quando(P.dados.gerado_em)+' · não enviadas: '+Object.keys(P.pend||{}).length:'não aberta'}`,
+  `Guardadas com código anterior: Agenda ${(JSON.parse(ls.get(K.pend+'_antigos')||'[]')).length} · Pendências ${(JSON.parse(ls.get(KP.pend+'_antigos')||'[]')).length}`,`Espaço usado: ${Math.round(tam/1024)} KB`,
+  `Erros registrados: ${e.length}`,...e.slice().reverse().map(x=>`- ${quando(x.em)} · v${x.v} · ${x.onde}: ${x.m}${x.s?' ['+x.s+']':''}`)].join('\n')}
+async function copiarDiagnostico(){let t;try{t=diagnostico()}catch(e){t='diagnóstico indisponível: '+e.message}
+ try{await navigator.clipboard.writeText(t);msg('Diagnóstico copiado. Cole na mensagem para o suporte.',5000)}catch(e){
+  let a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();
+  msg(ok?'Diagnóstico copiado. Cole na mensagem para o suporte.':'Não foi possível copiar o diagnóstico.',5000)}}
 function esquecerCodigo(){ls.del(K.cod);ls.del(K.bio);msg('Código esquecido: o app vai pedir o código na próxima abertura.');if($('telaAjustes')){fecharTela();telaAjustes()}}
 /* ---- Face ID / Touch ID: o código fica guardado neste iPhone e só é usado depois da biometria */
 async function bioDisponivel(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
@@ -1143,7 +1181,10 @@ async function pCarregarEnvelope(env,opts={}){
 async function pIniciar(){if(P.ini)return;P.ini=true;
  let raw=ls.get(KP.env);if(raw&&!P.dados){try{await pCarregarEnvelope(JSON.parse(raw),{quieto:true})}catch(e){}}
  if(origem()==='onedrive'&&odLogado()&&odPasta())pOdVerificar(false)}
-async function pCarregarPend(){P.pend={};P.enviadas=[];let raw=ls.get(KP.pend);if(raw){try{let p=await abrir(JSON.parse(raw),P.codigo);if(p.usuario===pEu()){P.pend=p.itens||{};P.enviadas=p.enviadas||[];P.seq=p.seq||0}}catch(e){}}if(pPodar())await pSalvarPend()}
+async function pCarregarPend(){P.pend={};P.enviadas=[];let raw=ls.get(KP.pend);if(raw){try{let p=await abrir(JSON.parse(raw),P.codigo);if(p.usuario===pEu()){P.pend=p.itens||{};P.enviadas=p.enviadas||[];P.seq=p.seq||0}}catch(e){logErro('alterações das Pendências',e);guardarAntigo(KP.pend,raw)}}if(pPodar())await pSalvarPend();
+ // recuperadas entram antes das atuais, na ordem em que foram feitas
+ setTimeout(()=>recuperarAntigos(KP.pend,pEu(),p=>{let n=0,ve=Object.values(p.itens||{}).sort((a,b)=>a.ord-b.ord),at=Object.values(P.pend).sort((a,b)=>a.ord-b.ord);
+   ve.forEach(x=>x.ord=++n);at.forEach(x=>x.ord=++n);P.pend={...(p.itens||{}),...P.pend};P.enviadas=[...(p.enviadas||[]),...P.enviadas];P.seq=n},async()=>{await pSalvarPend();if(MODO==='pend')renderPend()}),800)}
 async function pSalvarPend(){let env=await fechar({usuario:pEu(),itens:P.pend,enviadas:P.enviadas,seq:P.seq},P.codigo);if(!ls.set(KP.pend,JSON.stringify(env)))msg('Sem espaço no iPhone para guardar as alterações.')}
 /* enviadas somem quando o computador avisa que leu o arquivo; continuam enquanto ele estiver na pasta aguardando */
 function pPodar(){let d=P.dados,antes=P.enviadas.length;if(!antes)return false;let proc=d.envios_processados||[],pend=d.envios_pendentes||[],g=new Date(d.gerado_em).getTime();
@@ -1390,7 +1431,8 @@ const pPdfData=s=>s==='2050-12-31'?'Aguardando':s==='2099-12-31'?'sem data':br(s
 const pPdfReal=s=>s&&s!=='2050-12-31'&&s!=='2099-12-31';
 function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),porResp=P.pdfOrg==='resp';
  let pa=ls.get('pa_pdf_papel')==='A3'?'A3':'A4',ori=ls.get('pa_pdf_ori')==='portrait'?'portrait':'landscape';
- let doc=new jsPDF({orientation:ori,unit:'mm',format:pa.toLowerCase()}),k=pa==='A3'?Math.SQRT2:1;
+ let doc=new jsPDF({orientation:ori,unit:'mm',format:pa.toLowerCase(),compress:true}),  // V1.9.4: comprimido, cerca de 7 vezes menor
+ k=pa==='A3'?Math.SQRT2:1;
  let W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=10*k,CW=W-2*M;
  const NAVY=[23,35,63],LAR=[251,79,20],RED=[180,35,24],CZ=[85,85,85],TX=[28,30,28];
  const rgb=h=>{let m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return [232,235,240];let n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255]};
@@ -1461,6 +1503,26 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),p
  let ag=new Date(),hm=String(ag.getHours()).padStart(2,'0')+String(ag.getMinutes()).padStart(2,'0');  // V1.9.3: com a hora e o tipo, para um PDF não substituir outro do mesmo dia
  let nome=`Pendencias_${(P.dados.eu.nome||'').split(' ')[0].normalize('NFD').replace(/[^A-Za-z0-9]/g,'')}_${hj}_${hm}${porResp?'_por-responsavel':''}.pdf`;
  return new File([doc.output('blob')],nome,{type:'application/pdf'})}
+
+/* V1.9.5 (pedido de 25/12/2026; textos aprovados pelo Flavio na mesma data): PDF da Agenda igual ao do Painel. O desenho está em agenda-pdf.js, copiado do Painel sem
+   mudança (pdf-lib, a mesma biblioteca do Painel); aqui só se monta a lista com o período e os filtros da tela do iPhone. */
+function agPdfPreparar(){if(!agPdfPreparar.p)agPdfPreparar.p=(async()=>{if(!window.PDFLib)await pJs('pdf-lib.min.js');if(!window.agendaPdfIphone)await pJs('agenda-pdf.js')})().catch(e=>{agPdfPreparar.p=null;throw e});return agPdfPreparar.p}
+function agPdfDados(){let eu=euPessoa(),q=normTxt(S.busca||''),de=S.dia,ate=somaDias(S.dia,nDias()-1);
+ let atvs=cartoes().filter(c=>c._st!=='ex'&&c._st!=='envex').map(c=>({id:c.id,numero_orcamento:String(c.numero_orcamento||''),nome_atividade:nomeAtiv(c),etapa:nome('etapas',c.etapa_id),etapa_id:c.etapa_id,status_id:c.status_id,disciplinas:c.disciplinas||[],pessoas:c.pessoas||[],data_atividade:c.data_atividade,exibir_agenda:true}));
+ let filtro=(x,semEtapa)=>(!q||normTxt([x.numero_orcamento,x.nome_atividade,...x.pessoas.map(id=>nome('pessoas',id))].join(' ')).includes(q))&&(semEtapa||!S.fEtapas.length||S.fEtapas.includes(x.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(x.status_id))&&(!S.fMeus||!eu||x.pessoas.includes(eu));
+ return {cats:{etapas:L().etapas,disciplinas:L().disciplinas,pessoas:L().pessoas},atvs,de,ate,filtro}}
+function agPdfAbrir(){if(!S.dados){msg('Abra a Agenda antes de gerar o PDF.');return}agPdfPreparar().catch(()=>{});
+ let f=ls.get('pa_apdf_papel')==='A4'?'A4':'A3',d=agPdfDados(),n=d.atvs.filter(x=>x.data_atividade>=d.de&&x.data_atividade<=d.ate&&d.filtro(x)).length,fil=nFiltros()||String(S.busca||'').trim();
+ folha(`<div class="gr"><div class="tt"><b>Gerar PDF da Agenda</b>${br(d.de)} a ${br(d.ate)} · ${n} ${n===1?'cartão':'cartões'}${fil?' · com os filtros da tela':''}</div>
+ <div class="fg"><h4>PAPEL</h4><div class="fl">${['A3','A4'].map(x=>`<button class="${f===x?'on':''}" onclick="ls.set('pa_apdf_papel','${x}');agPdfAbrir()">${x} deitada</button>`).join('')}</div></div>
+ <div class="fg"><p class="pdfDica">Uma página, igual ao PDF da Agenda do Painel. O PDF abre no Compartilhar: escolha Salvar em Arquivos, Mail, WhatsApp ou Imprimir.</p></div></div>
+ <div class="gr pdfAc"><div class="facoes"><button class="pri" id="aPdfOk" onclick="agPdfGerar()">Gerar PDF</button></div></div>`)}
+async function agPdfGerar(){let b=$('aPdfOk');if(b){b.disabled=true;b.textContent='Gerando…'}
+ try{await agPdfPreparar()}catch(e){logErro('preparar o PDF da Agenda',e);fechaFolha();msg('Não foi possível preparar o PDF. Abra o app com internet uma vez e tente de novo.',5000);return}
+ let r;try{r=await window.agendaPdfIphone({...agPdfDados(),formato:ls.get('pa_apdf_papel')==='A4'?'A4':'A3',logo:'logo-construcap.jpg'})}catch(e){logErro('gerar o PDF da Agenda',e);fechaFolha();msg('Não foi possível gerar o PDF.',4000);return}
+ fechaFolha();let ag=new Date(),hm=String(ag.getHours()).padStart(2,'0')+String(ag.getMinutes()).padStart(2,'0');
+ if(r.nota)msg(r.nota.trim(),9000);
+ pPdfEntregar(new File([r.blob],`Agenda_orcamentos_CCPS_${hoje()}_${hm}.pdf`,{type:'application/pdf'}))}
 
 /* ---------- nova / editar ---------- */
 function pEditar(pid){if(!pEdita()){msg('Seu acesso às Pendências no celular é só de consulta.');return}P.FM=null;P.FN=null;pForm.ja=0;let p=pid?pVista().find(x=>x.id===pid):null;let eu=pEu();
@@ -1607,13 +1669,13 @@ async function checarVersao(manual){if(UPD.st==='chk')return;UPD.st='chk';render
   else{UPD.st=swReg&&swReg.waiting?'pronta':'ok';if(manual&&UPD.st==='ok')msg('Você já está na versão mais recente ('+APP_VER+').')}
  }catch(e){UPD.st=swReg&&swReg.waiting?'pronta':'off';UPD.em=Date.now();if(manual)msg('Sem internet para verificar agora.')}
  renderSobre()}
-async function atualizarApp(){$('novaVersaoTxt').textContent='atualizando…';try{if(swReg){await swReg.update();let w=swReg.waiting||swReg.installing;if(w){w.postMessage('atualizar');setTimeout(()=>location.reload(),1500);return}}}catch(e){}if('caches' in window){for(let k of await caches.keys())await caches.delete(k)}location.reload()}
+async function atualizarApp(){$('novaVersaoTxt').textContent='atualizando…';try{if(swReg){await swReg.update();let w=swReg.waiting||swReg.installing;if(w){w.postMessage('atualizar');setTimeout(()=>location.reload(),1500);return}}}catch(e){logErro('atualizar o app',e)}if('caches' in window){for(let k of await caches.keys())await caches.delete(k)}location.reload()}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checarVersao();if(MODO==='pend'&&P.dados&&origem()==='onedrive'&&odLogado()&&odPasta())pOdVerificar(false)}});
 setInterval(checarVersao,30*60*1000);
 
 /* ---------- início ---------- */
-(async function(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;observarSw(r)}).catch(()=>{});setTimeout(checarVersao,1500);try{let r=await fetch('onedrive.json?t='+Date.now(),{cache:'no-store'});if(r.ok){let j=await r.json();if(j.clientId&&j.tenantId)ODCFG_SITE=j}}catch(e){}await odRetornoLogin();let raw=ls.get(K.env);if(raw){try{let env=JSON.parse(raw);let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)}. Digite o seu código para abrir.`);if(r&&r.dados.formato==='painel-agenda-celular'){S.env=env;S.dados=r.dados;S.codigo=r.codigo;await carregarPend()}}catch(e){}}render();avisoResultados();if(origem()==='onedrive'&&odLogado()){if(!odPasta()){if(S.odPosLogin)odEscolherPasta()}else odVerificar(false)}})();
+(async function(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;observarSw(r)}).catch(()=>{});setTimeout(checarVersao,1500);try{let r=await fetch('onedrive.json?t='+Date.now(),{cache:'no-store'});if(r.ok){let j=await r.json();if(j.clientId&&j.tenantId)ODCFG_SITE=j}}catch(e){}await odRetornoLogin();let raw=ls.get(K.env);if(raw){try{let env=JSON.parse(raw);let r=await desbloquear(env,`Cópia de ${quando(env.gerado_em)}. Digite o seu código para abrir.`);if(r&&r.dados.formato==='painel-agenda-celular'){S.env=env;S.dados=r.dados;S.codigo=r.codigo;await carregarPend()}}catch(e){logErro('abrir a Agenda guardada',e)}}render();pGuardaDados();avisoResultados();if(origem()==='onedrive'&&odLogado()){if(!odPasta()){if(S.odPosLogin)odEscolherPasta()}else odVerificar(false)}})();
 </script>
 </body>
 </html>
