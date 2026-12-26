@@ -1,7 +1,7 @@
 /* Painel Agenda — service worker: guarda o app para abrir sem internet. Ao publicar uma versão nova,
    mude APP_VER em index.html, a versão em version.json e o CACHE abaixo (os três iguais). */
-const CACHE = 'painel-agenda-1.9.5';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'jspdf.umd.min.js', 'jspdf.plugin.autotable.min.js', 'logo-construcap.jpg', 'pdf-lib.min.js', 'agenda-pdf.js'];
+const CACHE = 'painel-agenda-1.9.6';
+const FILES = ['./', 'index.html', 'js/base.js', 'js/agenda.js', 'js/ajustes.js', 'js/agenda-envio.js', 'js/pendencias-base.js', 'js/orcamentos.js', 'js/menu.js', 'js/pendencias.js', 'js/pdf.js', 'js/pendencias-editar.js', 'js/inicio.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'jspdf.umd.min.js', 'jspdf.plugin.autotable.min.js', 'logo-construcap.jpg', 'pdf-lib.min.js', 'agenda-pdf.js'];
 // V1.8.0: busca os arquivos sempre no servidor ao instalar (não reaproveita a memória do navegador)
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => {
