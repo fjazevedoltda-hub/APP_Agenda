@@ -17,13 +17,13 @@ function diasDaFaixa(){let p=S.dados.periodo||{};let a=dt(p.de||hoje()),b=dt(p.a
 function filtroPadrao(){if(ls.get('pa_fpadrao'))return;let at=L().status.find(x=>normTxt(x.nome)==='ATIVA');if(!at)return;ls.set('pa_fpadrao','1');S.fMeus=false;S.fStatus=[at.id];salvaFiltros()}
 function atualizar(o={}){mbAtualizar();if(!S.dados||!$('faixa'))return;filtroPadrao();let cont=contagem(),hj=hoje();
  let f=$('faixa'),sl=f.scrollLeft;
- f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao!=='dia'&&!S.busca.trim()&&s>=S.dia&&s<=somaDias(S.dia,nDias()-1);return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
+ f.innerHTML=diasDaFaixa().map(s=>{let d=dt(s),n=cont[s]||0,fds=d.getDay()===0||d.getDay()===6;let rng=S.visao!=='dia'&&!S.busca.trim()&&s>=PER().de&&s<=PER().ate;return `<button class="dia${s===S.dia?' on':''}${s===hj?' hoje':''}${fds?' fds':''}${rng?' rng':''}" data-d="${s}" onclick="selDia('${s}')"><span class="sem">${SEM[d.getDay()]}</span><span class="num">${d.getDate()}</span><span class="pts">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`}).join('');
  f.scrollLeft=sl;if(o.centralizar)centralizar(o.centralizar);
  $('mes').textContent=document.querySelector('.topo.comp')?diaCurtoTopo(S.dia):mesDe(S.dia);
  let n=Object.keys(S.pend).length;
  $('abas').innerHTML=barraHtml();$('fabBox').innerHTML=fabHtml();$('hojeFab').style.display=S.dia!==hj||S.busca.trim()?'':'none';
  let q=S.busca.trim().toLowerCase();
- let fim=somaDias(S.dia,nDias()-1);let eu=euPessoa();let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(c.status_id))&&(!S.fMeus||!eu||(c.pessoas||[]).includes(eu))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
+ let {de:ini,ate:fim}=PER();let eu=euPessoa();let lista=cartoes().filter(c=>(q?true:(c.data_atividade>=ini&&c.data_atividade<=fim))&&(!S.fEtapas.length||S.fEtapas.includes(c.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(c.status_id))&&(!S.fMeus||!eu||(c.pessoas||[]).includes(eu))&&(!q||[orc(c.numero_orcamento),nomeAtiv(c),nome('etapas',c.etapa_id)].join(' ').toLowerCase().includes(q)));
  S.totalSemFiltro=cartoes().filter(c=>q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim)).length;desenhaChips();rotuloEtapas();
  lista.sort((a,b)=>(a.data_atividade||'').localeCompare(b.data_atividade||'')||ordemEtapa(a.etapa_id)-ordemEtapa(b.etapa_id));
  avisoCopia();let l=$('lista');l.innerHTML=listaHtml(lista,q);
@@ -48,12 +48,12 @@ function statusNeutro(st){return /^(ATIVA|ATIVO|ATIVAS|ATIVOS)$/.test(normTxt(st
 /* cor do status: usa a cor cadastrada no Painel; sem cor, tons por nome (confirmado verde, remarcar vermelho, concluído cinza) */
 function corStatus(st){let n=normTxt(st.nome),c=String(st.cor||'').trim();let pal=/CONCLU|FEITO|REALIZ/.test(n)?['#e5e7eb','#374151']:/REMARC|CANCEL|ADIAD|ATRAS/.test(n)?['#fee2e2','#991b1b']:/CONFIRM|OK/.test(n)?['#dcfce7','#166534']:['#dbeafe','#1e40af'];if(/^#[0-9a-f]{6}$/i.test(c)){let r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);let lum=(r*299+g*587+b*114)/1000;return lum>150?{f:c,t:pal[1]}:{f:pal[0],t:pal[1]}}return {f:pal[0],t:pal[1]}}
 function listaHtml(lista,q){let semana=S.visao!=='dia'&&!q;let seletor=q?'':`<div class="visao">${VISOES.map(([k,r])=>`<button class="${S.visao===k?'on':''}" onclick="mudaVisao('${k}')">${r}</button>`).join('')}</div>`;
- let tit=q?'Resultados':semana?`${esc(curto(S.dia))} a ${esc(curto(somaDias(S.dia,nDias()-1)))}`:esc(diaLongo(S.dia));
+ let tit=q?'Resultados':semana?`${esc(curto(PER().de))} a ${esc(curto(PER().ate))}`:esc(diaLongo(S.dia));
  let eu=euPessoa(),meus=eu?lista.filter(c=>(c.pessoas||[]).includes(eu)).length:0,filt=S.totalSemFiltro!=null&&S.totalSemFiltro!==lista.length&&!q;
  let cont=lista.length?(filt?`${lista.length} de ${S.totalSemFiltro} cartões`:lista.length+(lista.length===1?' cartão':' cartões'))+(eu&&!S.fMeus&&meus?` · ${meus} ${meus===1?'seu':'seus'}`:''):'nenhum cartão';
  let topo=`<div class="titDia">${q?`<div class="info"><b>${tit}</b><span>${cont}</span></div>`:semana?'':`<div class="info"><b>${tit}</b></div>`}${seletor}</div>`;  // V1.6.5: períodos sem intervalo/contagem; Dia só com a data; busca com quantidade
- if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${nDias()} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
- if(semana){let out='';for(let i=0;i<nDias();i++){let d=somaDias(S.dia,i),cs=lista.filter(c=>c.data_atividade===d);
+ if(!lista.length)return topo+`<div class="vazio">${IC.cal}<b>${q?'Nada encontrado':semana?`Sem cartões nestes ${PER().n} dias`:'Sem cartões neste dia'}</b>${q?'Tente outro termo.':'Arraste para o lado ou role a barra de datas.'}</div>`;
+ if(semana){let out='';for(let i=0;i<PER().n;i++){let d=somaDias(PER().de,i),cs=lista.filter(c=>c.data_atividade===d);
 
  if(!cs.length&&nDias()>7&&d!==hoje())continue;out+=`<div class="diaSem${d===hoje()?' hj':''}">${esc(diaLongo(d))}${d===hoje()?' · hoje':''}<small>${cs.length||''}</small></div>`+(cs.length?cs.map(c=>cardHtml(c,q,true)).join(''):'<div class="semCart">Sem cartões</div>')}return topo+out}
  if(!q)return topo+lista.map(c=>cardHtml(c,q,false)).join('');  // V1.6.0: no Dia, sem grupos por etapa (a cor do cartão já mostra)
@@ -64,7 +64,11 @@ const curto=s=>{let d=dt(s);return `${SEM[d.getDay()]} ${d.getDate()}/${String(d
 function mudaVisao(v){S.visao=v;ls.set('pa_visao',v);atualizar()}
 /* V1.4.2: Dia, 7, 15 ou 30 dias */
 const nDias=()=>({dia:1,semana:7,'15':15,'30':30,'56':56})[S.visao]||1;  // V1.6.4: + 8 semanas
-const VISOES=[['dia','Dia'],['semana','7 dias'],['15','15 dias'],['30','30 dias'],['56','8 semanas']];
+/* V1.9.8 (pedido de 26/12/2026): fora da visão Dia, a Agenda começa no domingo da semana do dia escolhido e vai até o sábado,
+   em semanas completas (7 dias = 1 semana; 15 dias = 3 semanas; 30 dias = 5 semanas; 8 semanas = 8). */
+const domingoDe=s=>{let d=dt(s);d.setDate(d.getDate()-d.getDay());return iso(d)};
+function PER(){if(S.visao==='dia')return {de:S.dia,ate:S.dia,n:1};let de=domingoDe(S.dia),n=Math.ceil(nDias()/7)*7;return {de,ate:somaDias(de,n-1),n}}
+const VISOES=[['dia','Dia'],['semana','1 semana'],['15','3 semanas'],['30','5 semanas'],['56','8 semanas']];  // V1.9.8: semanas completas, de domingo a sábado (aprovado em 26/12/2026)
 function abrirCartao(id){if(Date.now()-S.lp<800||Date.now()-PTR.lastEnd<350)return;editar(id)}
 /* ---- aviso de cópia antiga (mais de 24 h) */
 /* V1.8.7 (aprovado em 19/12/2026): arrastar para atualizar sem cópia nova — com a cópia aberta há mais de 24 h, a tarja explica
@@ -78,7 +82,7 @@ function mesVisivel(){let f=$('faixa');if(!f)return;let meio=f.scrollLeft+f.clie
 function selDia(s){let dir=s>S.dia?1:-1;if(s===S.dia)return;S.dia=s;atualizar({centralizar:'smooth',anim:dir})}
 function irHoje(){S.busca='';if($('buscaIn'))$('buscaIn').value='';let h=hoje();let dir=h>S.dia?1:-1;S.dia=h;atualizar({centralizar:'smooth',anim:h===S.dia?0:dir})}
 function ordemEtapa(id){let e=L().etapas.find(x=>x.id===id);return e?e.ordem:999}
-function mudaDia(n){let passo=nDias();let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
+function mudaDia(n){let passo=PER().n;let d=dt(S.dia);d.setDate(d.getDate()+n*passo);S.dia=iso(d);atualizar({centralizar:'smooth',anim:n})}
 (function(){let x0=null,y0=null,t0=0;document.addEventListener('touchstart',e=>{if(!S.dados||MODO!=='agenda'||document.querySelector('.tela,.folha,dialog[open]')||S.busca.trim()||e.touches.length!==1||e.target.closest('input,select,.faixa,.abas,dialog,.topo'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;let t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(PTR.pulling||Date.now()-PTR.lastEnd<100)return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)mudaDia(dx<0?1:-1)},{passive:true})})();
 
 /* ---------- puxar para atualizar a agenda (Safari/PWA no iPhone) ---------- */
@@ -152,7 +156,7 @@ function rotuloEtapas(){let b=$('selEtapa');if(!b)return;let k=nFiltros();b.inne
 function escolherEtapas(){S.selEt=[...S.fEtapas];S.selSt=[...S.fStatus];S.selMeus=S.fMeus;folhaFiltros()}
 /* V1.6.0: filtros num lugar só — pessoas (só os meus), status e etapas; guardados neste iPhone */
 function folhaFiltros(){let eu=euPessoa(),et=L().etapas.filter(p=>p.ativo||S.selEt.includes(p.id)),st=L().status.filter(p=>p.ativo||S.selSt.includes(p.id));
- let fim=somaDias(S.dia,nDias()-1),q=S.busca.trim().toLowerCase();let n=cartoes().filter(c=>(q?true:(c.data_atividade>=S.dia&&c.data_atividade<=fim))&&(!S.selEt.length||S.selEt.includes(c.etapa_id))&&(!S.selSt.length||S.selSt.includes(c.status_id))&&(!S.selMeus||!eu||(c.pessoas||[]).includes(eu))).length;
+ let {de:ini,ate:fim}=PER(),q=S.busca.trim().toLowerCase();let n=cartoes().filter(c=>(q?true:(c.data_atividade>=ini&&c.data_atividade<=fim))&&(!S.selEt.length||S.selEt.includes(c.etapa_id))&&(!S.selSt.length||S.selSt.includes(c.status_id))&&(!S.selMeus||!eu||(c.pessoas||[]).includes(eu))).length;
  folha(`<div class="gr"><div class="tt"><b>Filtros</b>Ficam guardados neste iPhone</div>
  ${eu?`<div class="fg"><h4>PESSOAS</h4><div class="fl"><button class="${S.selMeus?'on':''}" onclick="S.selMeus=true;folhaFiltros()">Só os meus</button><button class="${S.selMeus?'':'on'}" onclick="S.selMeus=false;folhaFiltros()">Todos</button></div></div>`:''}
  <div class="fg"><h4>STATUS</h4><div class="fl">${st.map(x=>`<button class="${S.selSt.includes(x.id)?'on':''}" onclick="marcaF('selSt',${x.id})">${esc(x.nome)}</button>`).join('')}</div></div>
@@ -196,7 +200,7 @@ function moverRapido(id,n){let c=achaCartao(id);let d=somaDias(c.data_atividade,
 async function aplicarRapido(id,patch,texto,segue){let c=achaCartao(id);let key=chaveDe(c);let novo={...base(c),...patch};
  if(key.startsWith('n'))S.pend[key].depois=base(novo);
  else{let orig=S.dados.cartoes.find(x=>x.id===+key.slice(1));if(igual(efetivo(orig.id),novo))delete S.pend[key];else S.pend[key]={tipo:'alterado',id:orig.id,base_atualizado_em:orig.atualizado_em,antes:base(orig),depois:base(novo)}}
- await salvarPend();fechaFolha();if(segue&&patch.data_atividade){S.dia=S.visao!=='dia'&&patch.data_atividade>=S.dia&&patch.data_atividade<=somaDias(S.dia,nDias()-1)?S.dia:patch.data_atividade;atualizar({centralizar:'smooth'})}else atualizar();msg(texto+'. Guardado no iPhone.')}
+ await salvarPend();fechaFolha();if(segue&&patch.data_atividade){S.dia=S.visao!=='dia'&&patch.data_atividade>=PER().de&&patch.data_atividade<=PER().ate?S.dia:patch.data_atividade;atualizar({centralizar:'smooth'})}else atualizar();msg(texto+'. Guardado no iPhone.')}
 async function duplicarRapido(id,d){let c=achaCartao(id);S.pend['n'+Date.now()]={tipo:'novo',id:null,depois:{...base(c),data_atividade:d}};await salvarPend();fechaFolha();atualizar();msg('Cópia criada em '+br(d)+'. Guardado no iPhone.')}
 async function excluirRapido(id){let c=achaCartao(id);let key=chaveDe(c);fechaFolha();if(key.startsWith('n')){if(!confirm('Descartar este cartão novo?'))return;delete S.pend[key]}else{if(!confirm('Marcar este cartão para excluir? Só será excluído depois que o administrador confirmar no módulo Agenda.'))return;let orig=S.dados.cartoes.find(x=>x.id===+key.slice(1));S.pend[key]={tipo:'excluir',id:orig.id,base_atualizado_em:orig.atualizado_em,antes:base(orig)}}await salvarPend();atualizar()}
 async function desfazerRapido(id){let c=achaCartao(id);delete S.pend[chaveDe(c)];await salvarPend();atualizar();msg('Exclusão desfeita.')}

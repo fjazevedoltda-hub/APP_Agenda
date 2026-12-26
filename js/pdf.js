@@ -61,13 +61,17 @@ function pPdfMontar(){let u=pPdfGrupos(),hj=pHoje(),porResp=P.pdfOrg==='resp',to
 /* V1.9.5 (pedido de 25/12/2026; textos aprovados pelo Flavio na mesma data): PDF da Agenda igual ao do Painel. O desenho está em agenda-pdf.js, copiado do Painel sem
    mudança (pdf-lib, a mesma biblioteca do Painel); aqui só se monta a lista com o período e os filtros da tela do iPhone. */
 function agPdfPreparar(){if(!agPdfPreparar.p)agPdfPreparar.p=(async()=>{if(!window.PDFLib)await pJs('pdf-lib.min.js');if(!window.agendaPdfIphone)await pJs('agenda-pdf.js')})().catch(e=>{agPdfPreparar.p=null;throw e});return agPdfPreparar.p}
-function agPdfDados(){let eu=euPessoa(),q=normTxt(S.busca||''),de=S.dia,ate=somaDias(S.dia,nDias()-1);
+/* V1.9.8: o PDF começa no domingo desta semana ou no domingo da semana da data escolhida, e termina no sábado, com as semanas da tela. */
+S.apdfIni='';
+function agPdfPeriodo(){let de=domingoDe(S.apdfIni||hoje()),n=S.visao==='dia'?7:PER().n;return {de,ate:somaDias(de,n-1)}}
+function agPdfDados(){let eu=euPessoa(),q=normTxt(S.busca||''),{de,ate}=agPdfPeriodo();
  let atvs=cartoes().filter(c=>c._st!=='ex'&&c._st!=='envex').map(c=>({id:c.id,numero_orcamento:String(c.numero_orcamento||''),nome_atividade:nomeAtiv(c),etapa:nome('etapas',c.etapa_id),etapa_id:c.etapa_id,status_id:c.status_id,disciplinas:c.disciplinas||[],pessoas:c.pessoas||[],data_atividade:c.data_atividade,exibir_agenda:true}));
  let filtro=(x,semEtapa)=>(!q||normTxt([x.numero_orcamento,x.nome_atividade,...x.pessoas.map(id=>nome('pessoas',id))].join(' ')).includes(q))&&(semEtapa||!S.fEtapas.length||S.fEtapas.includes(x.etapa_id))&&(!S.fStatus.length||S.fStatus.includes(x.status_id))&&(!S.fMeus||!eu||x.pessoas.includes(eu));
  return {cats:{etapas:L().etapas,disciplinas:L().disciplinas,pessoas:L().pessoas},atvs,de,ate,filtro}}
-function agPdfAbrir(){if(!S.dados){msg('Abra a Agenda antes de gerar o PDF.');return}agPdfPreparar().catch(()=>{});
+function agPdfAbrir(){if(!S.dados){msg('Abra a Agenda antes de gerar o PDF.');return}agPdfPreparar().catch(()=>{});let dom=domingoDe(hoje()),esc0=S.apdfIni&&domingoDe(S.apdfIni)!==dom?domingoDe(S.apdfIni):'';
  let f=ls.get('pa_apdf_papel')==='A4'?'A4':'A3',d=agPdfDados(),n=d.atvs.filter(x=>x.data_atividade>=d.de&&x.data_atividade<=d.ate&&d.filtro(x)).length,fil=nFiltros()||String(S.busca||'').trim();
  folha(`<div class="gr"><div class="tt"><b>Gerar PDF da Agenda</b>${br(d.de)} a ${br(d.ate)} · ${n} ${n===1?'cartão':'cartões'}${fil?' · com os filtros da tela':''}</div>
+ <div class="fg"><h4>INÍCIO</h4><div class="fl"><button class="${esc0?'':'on'}" onclick="S.apdfIni='';agPdfAbrir()">Domingo desta semana · ${br(dom).slice(0,5)}</button><label class="pdfData${esc0?' on':''}">${esc0?`Semana de ${br(esc0).slice(0,5)}`:'Escolher data…'}<input type="date" value="${esc(S.apdfIni||'')}" data-ap="${esc(S.apdfIni||'')}" onchange="dataPronta(this,'change',v=>{S.apdfIni=v;agPdfAbrir()})" onblur="dataPronta(this,'blur',v=>{S.apdfIni=v;agPdfAbrir()})"></label></div></div>
  <div class="fg"><h4>PAPEL</h4><div class="fl">${['A3','A4'].map(x=>`<button class="${f===x?'on':''}" onclick="ls.set('pa_apdf_papel','${x}');agPdfAbrir()">${x} deitada</button>`).join('')}</div></div>
  <div class="fg"><p class="pdfDica">Uma página, igual ao PDF da Agenda do Painel. O PDF abre no Compartilhar: escolha Salvar em Arquivos, Mail, WhatsApp ou Imprimir.</p></div></div>
  <div class="gr pdfAc"><div class="facoes"><button class="pri" id="aPdfOk" onclick="agPdfGerar()">Gerar PDF</button></div></div>`)}
