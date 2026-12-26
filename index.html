@@ -432,7 +432,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.9.1';
+const APP_VER='1.9.2';
 const APP_DATA='2026-12-25';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1412,7 +1412,7 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),p
  y+=bh+3*k;
  // colunas (as mesmas do Painel)
  let cols=[['orc','Orçamento / etapa',.19]];if(todas||porResp)cols.push(['resp','Responsáveis',.12]);
- cols.push(['oq','O que precisa ser feito — passo a passo',0],['pz','Prazo /\nAgenda',.11],['st','Situação',.10],['pr','Prioridade',.09],['np','Passos',.07]);
+ cols.push(['oq','O que precisa ser feito — passo a passo',0],['pz','Prazo /\nAgenda',.11],['st','Situação',.10],['pr','Prioridade',.09]);  // V1.9.2 (pedido de 25/12/2026): sem a coluna Passos; o espaço vai para o passo a passo
  const palavra=(t,fs,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(fs);return Math.max(0,...String(t).split(/\s+/).map(x=>doc.getTextWidth(x)))};
  const curtas={st:Object.values(PDF_ST),pr:Object.values(PDF_PR),pz:['00/00/0000','Aguardando'],np:['00/00']};
  cols.forEach(c=>{if(!c[2])return;let min=Math.max(palavra(c[1],8.5*k,1),...(curtas[c[0]]||[]).map(t=>palavra(t,FS,c[0]==='pz')))+2*PAD+.5;c.w=Math.max(c[2]*CW,min)});
