@@ -94,6 +94,13 @@ async def t_pdf_agenda(b, url):
     ok('PDF da Agenda avisa as alterações não enviadas', len(by2) > len(by3) and 'aviso no PDF da Agenda' not in erros, f'{len(by2)} x {len(by3)} bytes')
     ok('sem erros no PDF da Agenda', not pg.erros, '; '.join(pg.erros)); await ctx.close()
 
+async def t_domingo(b, url):
+    """V1.9.8: fora da visão Dia, a Agenda e o PDF começam no domingo e terminam no sábado (semanas completas)."""
+    ctx, pg = await nova(b, url); await pg.evaluate(AM_A)
+    r = await pg.evaluate("""()=>{MODO='agenda';S.dados=window.__ag;S.pend={};S.enviadas=[];S.codigo='X';S.dia='2027-01-07';S.fStatus=[];S.fEtapas=[];SHELL='';
+      return ['semana','15','30','56'].map(v=>{S.visao=v;render();let p=PER();return [new Date(p.de+'T12:00').getDay(),new Date(p.ate+'T12:00').getDay(),p.n]}).concat([(S.apdfIni='2027-01-07',agPdfPeriodo().de)])}""")
+    ok('Agenda e PDF começam no domingo e terminam no sábado', all(x[0] == 0 and x[1] == 6 and x[2] % 7 == 0 for x in r[:4]) and r[4] == '2027-01-03', str(r)); await ctx.close()
+
 async def t_codigo_anterior(b, url):
     ctx, pg = await nova(b, url); await pg.evaluate(AM_P)
     await pg.evaluate("""async()=>{MODO='pend';P.dados=window.__snap;renderPend();
@@ -151,7 +158,7 @@ async def main():
     async with async_playwright() as p:
         chrome = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if Path('/usr/bin/google-chrome').exists() else None)
         b = await p.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if chrome else await p.chromium.launch()
-        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
+        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_domingo, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
             try: await t(b, url)
             except Exception as e: ok(t.__name__, False, str(e)[:300])
         await b.close()
