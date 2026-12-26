@@ -10,4 +10,4 @@ O que é testado: os arquivos e a versão do app (se faltar um arquivo, a atuali
 
 Os dados de `amostra_*.js` são fictícios. O roteiro sai com código 0 quando tudo passa.
 
-O gerador do PDF das Pendências (pendencias-pdf.js) é o mesmo arquivo do Painel (assets/pendencias-pdf.js): quando ele mudar no Painel, copie para cá e rode os testes.
+O gerador do PDF das Pendências (pendencias-pdf.js) e a regra das maiúsculas (maiusculas.js) são os mesmos arquivos do Painel (assets/): quando mudarem no Painel, copie para cá e rode os testes.

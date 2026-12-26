@@ -101,6 +101,20 @@ async def t_domingo(b, url):
       return ['semana','15','30','56'].map(v=>{S.visao=v;render();let p=PER();return [new Date(p.de+'T12:00').getDay(),new Date(p.ate+'T12:00').getDay(),p.n]}).concat([(S.apdfIni='2027-01-07',agPdfPeriodo().de)])}""")
     ok('Agenda e PDF começam no domingo e terminam no sábado', all(x[0] == 0 and x[1] == 6 and x[2] % 7 == 0 for x in r[:4]) and r[4] == '2027-01-03', str(r)); await ctx.close()
 
+async def t_maiusculas(b, url):
+    """V1.9.9: o que é digitado ou colado vai em MAIÚSCULAS; busca, código, e-mail e campos data-livre ficam como digitados."""
+    ctx, pg = await nova(b, url)
+    await pg.evaluate("""()=>{let d=document.createElement('div');d.id='tm';d.innerHTML='<textarea id="tA"></textarea><input id="tB"><input id="tC" type="search">'+
+      '<input id="tD" type="email"><input id="tE" data-livre=""><div data-livre=""><input id="tF"></div>';document.body.appendChild(d)}""")
+    for i in 'ABCDEF':
+        await pg.fill('#t' + i, 'ação técnica ç')
+    await pg.focus('#tA'); await pg.keyboard.insert_text(' colado')
+    await pg.focus('#tB'); await pg.keyboard.type(' é')
+    r = await pg.evaluate("['A','B','C','D','E','F'].map(i=>$('t'+i).value)")
+    livres = await pg.evaluate("['codigo'].map(i=>$(i).hasAttribute('data-livre'))")
+    ok('texto digitado ou colado vai em MAIÚSCULAS; busca, e-mail e código ficam como digitados',
+       r[0] == 'AÇÃO TÉCNICA Ç COLADO' and r[1] == 'AÇÃO TÉCNICA Ç É' and r[2:] == ['ação técnica ç'] * 4 and all(livres), str(r)); await ctx.close()
+
 async def t_codigo_anterior(b, url):
     ctx, pg = await nova(b, url); await pg.evaluate(AM_P)
     await pg.evaluate("""async()=>{MODO='pend';P.dados=window.__snap;renderPend();
@@ -158,7 +172,7 @@ async def main():
     async with async_playwright() as p:
         chrome = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if Path('/usr/bin/google-chrome').exists() else None)
         b = await p.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if chrome else await p.chromium.launch()
-        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_domingo, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
+        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_domingo, t_maiusculas, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
             try: await t(b, url)
             except Exception as e: ok(t.__name__, False, str(e)[:300])
         await b.close()
