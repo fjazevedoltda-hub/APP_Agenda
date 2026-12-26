@@ -432,7 +432,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 /* Painel Agenda (PWA) — abre a cópia cifrada da Agenda gerada pelo Painel da Área Técnica, permite alterar (só
    Administradores) e gera o arquivo de alterações para revisão no Painel. Nada sai do iPhone sem você salvar. */
 const APP_NOME='Painel Agenda';
-const APP_VER='1.9.2';
+const APP_VER='1.9.3';
 const APP_DATA='2026-12-25';
 const K={bio:'pa_bio',env:'pa_env',cod:'pa_cod',pend:'pa_pend',dia:'pa_dia'};
 let S={env:null,dados:null,codigo:'',pend:{},enviadas:[],dia:hoje(),busca:'',fPessoa:'',fEtapa:''};
@@ -1344,7 +1344,8 @@ async function pAcao(tipo,pid){let p=pVista().find(x=>x.id===pid);if(!p)return;l
  else if(tipo==='concluir'&&!confirm(pPodeConcluir(p)?'Concluir esta pendência?':`Pedir a conclusão? Ela vai para a confirmação de ${pNome(p.criado_por)}, que cadastrou.`))return;
  await pAdd(ch);pDetalhe(pid,true);msg('Guardado no iPhone. Toque em Enviar para mandar.')}
 
-/* V1.9.0 (pedido de 25/12/2026; desenho e textos aprovados pelo Flavio na mesma data): PDF das Pendências, como o “Gerar PDF” do módulo no Painel: o que está na lista (busca,
+/* V1.9.3 (pedido de 25/12/2026; textos aprovados pelo Flavio na mesma data): aviso de alterações não enviadas no topo, “Uso interno · Construcap” no rodapé e nome do arquivo com a hora.
+   V1.9.0 (pedido de 25/12/2026; desenho e textos aprovados pelo Flavio na mesma data): PDF das Pendências, como o “Gerar PDF” do módulo no Painel: o que está na lista (busca,
    Minhas/Todas e ordem), em tabela com os passos, gerado no próprio iPhone (jsPDF guardado no app, funciona sem internet)
    e aberto no Compartilhar (Salvar em Arquivos, Mail, WhatsApp, Imprimir). */
 const PDF_LIBS=['jspdf.umd.min.js','jspdf.plugin.autotable.min.js'],PDF_ST={aberta:'Aberta',andamento:'Em andamento',aguardando:'Aguardando terceiros',solicitada:'Conclusão solicitada',concluida:'Concluída'},PDF_PR={baixa:'Baixa',media:'Média',alta:'Alta'};
@@ -1410,6 +1411,10 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),p
  doc.setFillColor(242,245,248);doc.setDrawColor(215,221,228);doc.setLineWidth(.2);doc.roundedRect(M,y,CW,bh,1,1,'FD');
  let yy=y+1.5*k+mm(8.5*k)*.85;doc.setTextColor(...TX);for(const l of lin){doc.setFont('helvetica','bold');doc.text(l.r,M+2*k,yy);doc.setFont('helvetica','normal');l.v.forEach((t,i)=>doc.text(t,M+2*k+l.rw,yy+i*lh2));yy+=l.v.length*lh2}
  y+=bh+3*k;
+ // V1.9.3: aviso das alterações deste iPhone que o Painel ainda não tem (quem recebe o PDF impresso ou por mensagem vê logo)
+ let nAlt=new Set(u.G.flatMap(g=>g[2]).filter(p=>p._m).map(p=>p.id)).size;
+ if(nAlt){doc.setFont('helvetica','bold');doc.setFontSize(8.5*k);let av=doc.splitTextToSize(`Atenção: ${nAlt} pendência(s) deste PDF têm alterações feitas neste iPhone que ainda não chegaram ao Painel (marcadas “não enviada” ou “enviada” na coluna Situação).`,CW-4*k),ah=av.length*lh2+3*k;
+  doc.setFillColor(253,236,234);doc.setDrawColor(...RED);doc.setLineWidth(.3);doc.roundedRect(M,y,CW,ah,1,1,'FD');doc.setTextColor(...RED);av.forEach((t,i)=>doc.text(t,M+2*k,y+1.5*k+mm(8.5*k)*.85+i*lh2));y+=ah+3*k}
  // colunas (as mesmas do Painel)
  let cols=[['orc','Orçamento / etapa',.19]];if(todas||porResp)cols.push(['resp','Responsáveis',.12]);
  cols.push(['oq','O que precisa ser feito — passo a passo',0],['pz','Prazo /\nAgenda',.11],['st','Situação',.10],['pr','Prioridade',.09]);  // V1.9.2 (pedido de 25/12/2026): sem a coluna Passos; o espaço vai para o passo a passo
@@ -1452,8 +1457,9 @@ function pPdfMontar(){const {jsPDF}=window.jspdf;let u=pPdfGrupos(),hj=pHoje(),p
    didDrawCell:d=>{if(d.section==='body')desenha(d)}});
   y=doc.lastAutoTable.finalY+5*k}
  let n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8*k);doc.setTextColor(102,102,102);
-  doc.text('“Agenda” é a data do orçamento/etapa no módulo Agenda (prazo máximo).',M,H-M/2-1*k);doc.text(`Página ${i} de ${n}`,W-M,H-M/2-1*k,{align:'right'})}
- let nome=`Pendencias_${(P.dados.eu.nome||'').split(' ')[0].normalize('NFD').replace(/[^A-Za-z0-9]/g,'')}_${hj}.pdf`;
+  /* V1.9.3: sem a nota “Agenda é a data…” (pedido de 25/12/2026) */doc.text(`Uso interno · Construcap · Página ${i} de ${n}`,W-M,H-M/2-1*k,{align:'right'})}
+ let ag=new Date(),hm=String(ag.getHours()).padStart(2,'0')+String(ag.getMinutes()).padStart(2,'0');  // V1.9.3: com a hora e o tipo, para um PDF não substituir outro do mesmo dia
+ let nome=`Pendencias_${(P.dados.eu.nome||'').split(' ')[0].normalize('NFD').replace(/[^A-Za-z0-9]/g,'')}_${hj}_${hm}${porResp?'_por-responsavel':''}.pdf`;
  return new File([doc.output('blob')],nome,{type:'application/pdf'})}
 
 /* ---------- nova / editar ---------- */
