@@ -115,6 +115,22 @@ async def t_maiusculas(b, url):
     ok('texto digitado ou colado vai em MAIÚSCULAS; busca, e-mail e código ficam como digitados',
        r[0] == 'AÇÃO TÉCNICA Ç COLADO' and r[1] == 'AÇÃO TÉCNICA Ç É' and r[2:] == ['ação técnica ç'] * 4 and all(livres), str(r)); await ctx.close()
 
+async def t_apos(b, url):
+    """V1.9.10: cada alteração leva os envios anteriores da mesma pessoa no mesmo cartão, orçamento ou pendência."""
+    ctx, pg = await nova(b, url)
+    r = await pg.evaluate("""()=>{
+      S.enviadas=[{arq:'A.painel',itens:{c5:{tipo:'alterado',id:5},o9:{tipo:'orcamento',numero:'9'}}},{arq:'B.painel',itens:{c5:{tipo:'alterado',id:5}}},{arq:'',itens:{c5:{}}}];
+      S.pend={c5:{tipo:'alterado',id:5},n1:{tipo:'novo'},c7:{tipo:'alterado',id:7},o9:{tipo:'orcamento',numero:'9'}};
+      let a=comApos();
+      P.enviadas=[{arq:'x',itens:{a:{cid:'k1',tipo:'atualizacao',pendencia_id:'p1'}}}];
+      P.pend={e:{cid:'k3',tipo:'editar',pendencia_id:'p1',base_versao:3,ord:2},t:{cid:'k2',tipo:'atualizacao',pendencia_id:'p1',ord:1},
+              o:{cid:'k4',tipo:'editar',pendencia_id:'p2',base_versao:1,ord:3},n:{cid:'k5',tipo:'editar',pendencia_id:'cel-1',ord:4}};
+      let p=pComApos();
+      return {a:a.map(x=>x.apos||null),p:p.map(x=>[x.cid,x.apos||null]),intacto:!S.pend.c5.apos&&!P.pend.e.apos}}""")
+    ok('envio leva os envios anteriores no mesmo registro (cartão, orçamento e pendência)',
+       r["a"] == [["A.painel", "B.painel"], None, None, ["A.painel"]]
+       and r["p"] == [["k2", None], ["k3", ["k1", "k2"]], ["k4", None], ["k5", None]] and r["intacto"], str(r)); await ctx.close()
+
 async def t_codigo_anterior(b, url):
     ctx, pg = await nova(b, url); await pg.evaluate(AM_P)
     await pg.evaluate("""async()=>{MODO='pend';P.dados=window.__snap;renderPend();
@@ -172,7 +188,7 @@ async def main():
     async with async_playwright() as p:
         chrome = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if Path('/usr/bin/google-chrome').exists() else None)
         b = await p.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if chrome else await p.chromium.launch()
-        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_domingo, t_maiusculas, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
+        for t in [t_abre, t_pdf_pendencias, t_compartilhar, t_nao_enviadas, t_pdf_agenda, t_domingo, t_maiusculas, t_apos, t_codigo_anterior, t_sem_espaco, t_diagnostico, t_seguranca, t_carga]:
             try: await t(b, url)
             except Exception as e: ok(t.__name__, False, str(e)[:300])
         await b.close()
