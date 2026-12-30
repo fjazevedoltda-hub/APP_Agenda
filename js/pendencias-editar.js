@@ -101,8 +101,12 @@ function pTelaEnviar(){let it=Object.values(P.pend).sort((a,b)=>a.ord-b.ord),nEn
 async function pDescartar(k){if(!confirm('Descartar esta alteração? Ela não será enviada.'))return;delete P.pend[k];await pSalvarPend();$('telaPEnv')?.remove();pTelaEnviar();renderPend()}
 async function pDescartarTudo(){if(!confirm('Descartar as alterações guardadas no iPhone?'))return;P.pend={};await pSalvarPend();renderPend()}
 async function pEsquecer(){if(!confirm('Parar de mostrar as enviadas?'))return;P.enviadas=[];await pSalvarPend();$('telaPEnv')?.remove();pTelaEnviar();renderPend()}
+/* V1.9.10 (com o Painel V33.0.6): a edição de uma pendência leva as alterações anteriores da mesma pessoa nessa pendência
+   (enviadas e não recebidas, ou antes dela neste envio); o Painel aceita a edição se só elas mudaram a pendência. */
+function pComApos(){let lst=Object.values(P.pend).sort((a,b)=>a.ord-b.ord),ant=[];(P.enviadas||[]).forEach(l=>Object.values(l.itens||{}).forEach(x=>ant.push(x)));
+ return lst.map(ch=>{let r=ch;if(ch.tipo==='editar'&&ch.base_versao!=null){let apos=ant.filter(x=>x.pendencia_id===ch.pendencia_id&&x.cid).map(x=>x.cid);if(apos.length)r={...ch,apos}}ant.push(ch);return r})}
 async function pEnviar(){let ag=new Date(),hh=n=>String(n).padStart(2,'0');let nomeArq=`pendencias_alteracoes_${iso(ag)}_${hh(ag.getHours())}${hh(ag.getMinutes())}${hh(ag.getSeconds())}_${Math.random().toString(36).slice(2,6)}.painel`;
- let corpo={formato:'pendencias-celular-alteracoes',versao:1,usuario_email:pEu(),base_gerado_em:P.dados.gerado_em,criado_em:ag.toISOString(),alteracoes:Object.values(P.pend).sort((a,b)=>a.ord-b.ord)};
+ let corpo={formato:'pendencias-celular-alteracoes',versao:1,usuario_email:pEu(),base_gerado_em:P.dados.gerado_em,criado_em:ag.toISOString(),alteracoes:pComApos()};
  let env=await fechar(corpo,P.codigo,{usuario_email:pEu(),modo:'pendencias-alteracoes'});let texto=JSON.stringify(env);
  const mover=async()=>{P.enviadas.push({arq:nomeArq,em:ag.toISOString(),itens:P.pend});P.pend={};await pSalvarPend();pFechar()};
  if(origem()==='onedrive'&&odLogado()&&odPasta()){try{await odGravar(nomeArq,texto);await mover();msg('Enviado ao OneDrive. Entra no módulo Pendências quando o Painel ler o arquivo.',5000);return}catch(e){if(!confirm('Não foi possível gravar no OneDrive ('+e.message+'). Salvar como arquivo?'))return}}
